@@ -1,0 +1,1461 @@
+{
+  "graph_nodes": 120,
+  "small_shortlist": 8,
+  "offered_shortlist": [
+    {
+      "anchor_ref": "N0",
+      "source_node": "N0",
+      "node_kind": "situation",
+      "anchor_brief": "A repaired an archive cabinet.",
+      "anchor_origin": "claim",
+      "anchor_epistemic_status": "claim_asserted",
+      "relation": "isAfter",
+      "relation_group": "event",
+      "source_refs": [
+        "N0"
+      ],
+      "selection_reason": "new_delta",
+      "last_exposed_round": null,
+      "related_idea_ids": [
+        "H1"
+      ],
+      "tried": false,
+      "cached": false
+    },
+    {
+      "anchor_ref": "N0",
+      "source_node": "N0",
+      "node_kind": "situation",
+      "anchor_brief": "A repaired an archive cabinet.",
+      "anchor_origin": "claim",
+      "anchor_epistemic_status": "claim_asserted",
+      "relation": "HasSubEvent",
+      "relation_group": "event",
+      "source_refs": [
+        "N0"
+      ],
+      "selection_reason": "new_delta",
+      "last_exposed_round": null,
+      "related_idea_ids": [
+        "H1"
+      ],
+      "tried": false,
+      "cached": false
+    },
+    {
+      "anchor_ref": "N0",
+      "source_node": "N0",
+      "node_kind": "situation",
+      "anchor_brief": "A repaired an archive cabinet.",
+      "anchor_origin": "claim",
+      "anchor_epistemic_status": "claim_asserted",
+      "relation": "isBefore",
+      "relation_group": "event",
+      "source_refs": [
+        "N0"
+      ],
+      "selection_reason": "new_delta",
+      "last_exposed_round": null,
+      "related_idea_ids": [
+        "H1"
+      ],
+      "tried": false,
+      "cached": false
+    },
+    {
+      "anchor_ref": "N105",
+      "source_node": "N105",
+      "node_kind": "situation",
+      "anchor_brief": "A checked the archival hinge.",
+      "anchor_origin": "expansion",
+      "anchor_epistemic_status": "hypothetical",
+      "relation": "HinderedBy",
+      "relation_group": "event",
+      "source_refs": [
+        "N105"
+      ],
+      "selection_reason": "active_idea",
+      "last_exposed_round": null,
+      "related_idea_ids": [
+        "H1"
+      ],
+      "tried": false,
+      "cached": false
+    },
+    {
+      "anchor_ref": "N105",
+      "source_node": "N105",
+      "node_kind": "situation",
+      "anchor_brief": "A checked the archival hinge.",
+      "anchor_origin": "expansion",
+      "anchor_epistemic_status": "hypothetical",
+      "relation": "Causes",
+      "relation_group": "event",
+      "source_refs": [
+        "N105"
+      ],
+      "selection_reason": "active_idea",
+      "last_exposed_round": null,
+      "related_idea_ids": [
+        "H1"
+      ],
+      "tried": false,
+      "cached": false
+    },
+    {
+      "anchor_ref": "N105",
+      "source_node": "N105",
+      "node_kind": "situation",
+      "anchor_brief": "A checked the archival hinge.",
+      "anchor_origin": "expansion",
+      "anchor_epistemic_status": "hypothetical",
+      "relation": "xReason",
+      "relation_group": "event",
+      "source_refs": [
+        "N105"
+      ],
+      "selection_reason": "active_idea",
+      "last_exposed_round": null,
+      "related_idea_ids": [
+        "H1"
+      ],
+      "tried": false,
+      "cached": false
+    },
+    {
+      "anchor_ref": "N1",
+      "source_node": "N1",
+      "node_kind": "situation",
+      "anchor_brief": "A handled an unrelated object aa.",
+      "anchor_origin": "expansion",
+      "anchor_epistemic_status": "hypothetical",
+      "relation": "xNeed",
+      "relation_group": "social",
+      "source_refs": [
+        "N1"
+      ],
+      "selection_reason": "historical_relevance",
+      "last_exposed_round": null,
+      "related_idea_ids": [],
+      "tried": false,
+      "cached": false
+    },
+    {
+      "anchor_ref": "N2",
+      "source_node": "N2",
+      "node_kind": "situation",
+      "anchor_brief": "A handled an unrelated object ab.",
+      "anchor_origin": "expansion",
+      "anchor_epistemic_status": "hypothetical",
+      "relation": "xAttr",
+      "relation_group": "social",
+      "source_refs": [
+        "N2"
+      ],
+      "selection_reason": "historical_rotation",
+      "last_exposed_round": null,
+      "related_idea_ids": [],
+      "tried": false,
+      "cached": false
+    }
+  ],
+  "chosen": {
+    "anchor_ref": "N105",
+    "relation": "HinderedBy",
+    "idea_id": "H1",
+    "purpose": "Revisit the archival hinge.",
+    "focus_text": null,
+    "assumptions": []
+  },
+  "actual_input_bytes": 3751,
+  "rotations": [
+    {
+      "round": 2,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HinderedBy",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "Causes",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xReason",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object aa.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xAttr",
+          "relation_group": "social",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "historical_relevance",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N2",
+          "source_node": "N2",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object ab.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xNeed",
+          "relation_group": "social",
+          "source_refs": [
+            "N2"
+          ],
+          "selection_reason": "historical_rotation",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xNeed",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xAttr",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xReact",
+          "relation_group": "social",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xWant",
+          "relation_group": "social",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xIntent",
+          "relation_group": "social",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object aa.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "historical_relevance",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N2",
+          "source_node": "N2",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object ab.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N2"
+          ],
+          "selection_reason": "historical_rotation",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xReact",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xWant",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xIntent",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xNeed",
+          "relation_group": "social",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xAttr",
+          "relation_group": "social",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object aa.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "historical_relevance",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N2",
+          "source_node": "N2",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object ab.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N2"
+          ],
+          "selection_reason": "historical_rotation",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 1,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 1,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 1,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "Causes",
+          "relation_group": "event",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 1,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xReason",
+          "relation_group": "event",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 1,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xReact",
+          "relation_group": "social",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 3,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object aa.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HinderedBy",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "historical_relevance",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N2",
+          "source_node": "N2",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object ab.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N2"
+          ],
+          "selection_reason": "historical_rotation",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HinderedBy",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 2,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "Causes",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 2,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xReason",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 2,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 2,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 2,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 2,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object aa.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "historical_relevance",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N2",
+          "source_node": "N2",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object ab.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xReact",
+          "relation_group": "social",
+          "source_refs": [
+            "N2"
+          ],
+          "selection_reason": "historical_rotation",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xNeed",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 3,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xAttr",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 3,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 3,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xWant",
+          "relation_group": "social",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 3,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xIntent",
+          "relation_group": "social",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 3,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "Causes",
+          "relation_group": "event",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 5,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object aa.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "historical_relevance",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N2",
+          "source_node": "N2",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object ab.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HinderedBy",
+          "relation_group": "event",
+          "source_refs": [
+            "N2"
+          ],
+          "selection_reason": "historical_rotation",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xReact",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 4,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xWant",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 4,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xIntent",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 4,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xNeed",
+          "relation_group": "social",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 4,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xAttr",
+          "relation_group": "social",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 4,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 4,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object aa.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "Causes",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "historical_relevance",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N2",
+          "source_node": "N2",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object ab.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N2"
+          ],
+          "selection_reason": "historical_rotation",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 5,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 5,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A repaired an archive cabinet.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": 5,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xReason",
+          "relation_group": "event",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 5,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xReact",
+          "relation_group": "social",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 5,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N105",
+          "source_node": "N105",
+          "node_kind": "situation",
+          "anchor_brief": "A checked the archival hinge.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "Causes",
+          "relation_group": "event",
+          "source_refs": [
+            "N105"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": 7,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object aa.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xWant",
+          "relation_group": "social",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "historical_relevance",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N2",
+          "source_node": "N2",
+          "node_kind": "situation",
+          "anchor_brief": "A handled an unrelated object ab.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xIntent",
+          "relation_group": "social",
+          "source_refs": [
+            "N2"
+          ],
+          "selection_reason": "historical_rotation",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        }
+      ]
+    }
+  ]
+}

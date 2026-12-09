@@ -1,0 +1,2330 @@
+{
+  "manifest": {
+    "schema_version": "semantic-coexploration-v1-targeted",
+    "run_id": "8b5046483f58474faaadb6e26248fa5b",
+    "code_revision": "1965d0c5fc6e70ed09ced617e7ffe0fa1f380e40",
+    "started_at": "2026-12-09T07:59:08.486298+00:00",
+    "finished_at": "2026-12-09T07:59:16.212354+00:00",
+    "mode": "scripted_co_explore",
+    "config_hash": "2f0ff4e90b33f7665e1033f4892db7d4439b9a31206d734afb78422192f2cf16",
+    "registry_hash": "1fa8e9405347bdb0d94ed68a41b57ea060792224dbb5eaa0bb35f925dc283d49",
+    "prompt_version": "semantic-coexploration-v1-targeted",
+    "prompt_hash": "ee294b87c5a48576983ec814bea96ce185e6379f8b6eee5404f24dcd40c311a7",
+    "seed": 42,
+    "model": "fixture",
+    "provider": null,
+    "fgd": {
+      "mode": "real_local",
+      "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+      "remote_fallback": false,
+      "setup_seconds": 11.477022600010969,
+      "reason": null,
+      "policy": "eager_all"
+    }
+  },
+  "claim_id": "ownership",
+  "claim": "我有一辆车。",
+  "status": "completed",
+  "analysis_status": "ok",
+  "graph": {
+    "root_id": "N0",
+    "nodes": [
+      {
+        "id": "N0",
+        "text": "A owns a car.",
+        "kind": "state",
+        "x": "A",
+        "others": [],
+        "depth": 0,
+        "origin": "claim",
+        "epistemic_status": "claim_asserted",
+        "step": 0,
+        "context": [],
+        "fgd_status": "fgd_ok",
+        "frame_observation_ids": [
+          "F0.1",
+          "F0.2"
+        ]
+      },
+      {
+        "id": "N1",
+        "text": "A car can be used to transport people.",
+        "kind": "state",
+        "x": null,
+        "others": [],
+        "depth": 1,
+        "origin": "expansion",
+        "epistemic_status": "hypothetical",
+        "step": 1,
+        "context": [],
+        "fgd_status": "fgd_ok",
+        "frame_observation_ids": [
+          "F1.1",
+          "F1.2",
+          "F1.3",
+          "F1.4",
+          "F1.5"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "E1",
+        "head": "N0",
+        "tail": "N1",
+        "relation": "ObjectUse",
+        "step": 1,
+        "anchor_ref": "M1",
+        "assumptions": [],
+        "source_kind": "state",
+        "reading_status": "source_text",
+        "extra_conditions": [],
+        "mention_text": "a car",
+        "conditions": []
+      }
+    ],
+    "slots": [
+      {
+        "detection": 1,
+        "frame": "Possession",
+        "fe": "Owner",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "A",
+        "definition": "The entity that owns a posession.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S1",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Vehicle",
+        "fe": "Vehicle",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "car",
+        "definition": "Vehicle is the transportation device that the human beings use to travel.This FE is incorporated into each LU in this frame.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S2",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Possession",
+        "fe": "Possession",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "a car.",
+        "definition": "The thing which is owned by the Owner. Ex.:  I have twenty bucks. (This does not include bodyparts or medical conditions, but does include intellectual property, etc.)",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S3",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Possession",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The way that the Owner possesses the Possession.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S4",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Vehicle",
+        "fe": "Descriptor",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies a characteristic or description of the Vehicle.  'Kim drove a  used car.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S5",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Possession",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE indicates the Time interval during which the Owner has a possession.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S6",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Vehicle",
+        "fe": "Itinerary",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The frame element tells about the time and route of the service of the transportation device. 'You must take the midnight train to get there by tomorrow noon.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S7",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Vehicle",
+        "fe": "Possessor",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This Frame Element denotes the Possessor of the Vehicle. 'His car crashed into a tree'.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S8",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Vehicle",
+        "fe": "Use",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The task which the Vehicle is put to.  Normally, this includes the transportation of some kind.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S9",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Vehicle",
+        "fe": "Vehicle",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "car",
+        "definition": "Vehicle is the transportation device that the human beings use to travel.This FE is incorporated into each LU in this frame.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S10",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Capability",
+        "fe": "Entity",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "A car",
+        "definition": "The Entity whose meeting or falling short of pre-conditions is assessed.  'Little Tommy ca n't read'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S11",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Using",
+        "fe": "Instrument",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "A car",
+        "definition": "An entity directed by the Agent that serves to bring about the Purpose of the Agent.  'For cold conditions, we recommend using a heat gun or a hair dryer to make the adhesive work better. '",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S12",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Theme",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "people",
+        "definition": "The objects being carried. 'Karl toted the books to the car.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S13",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 5,
+        "frame": "People",
+        "fe": "Person",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "people",
+        "definition": "The Person is the human being.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S14",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Using",
+        "fe": "Purpose",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "to transport people",
+        "definition": "This FE identifies the purpose for which an Agent uses the Instrument.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S15",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Using",
+        "fe": "Agent",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Agent uses the Instrument to achieve their Purpose.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S16",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Agent",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Agent is a sentient being who physically controls the movement of the Theme via the carrier, accompanying the Theme. 'Karl carried the books across the campus to the library.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S17",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Area",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Area is used for descriprion of a general area in which the carrying action takes place when the motion is understood to be irregular or not to consist of a single, linear path.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S18",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Carrier",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Carrier provides support for the Theme.  Movement of the Carrier results in movement of the Theme. 'The boat ferried the troops across the river.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S19",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Goal",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Goal identifies the endpoint of the path.    'Karl carried the books to the library.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S20",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Path",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Path along which carrying occurs. 'Karl carried the books across the campus.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S21",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Source",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Source indicates the beginning of the path along which the Theme travels.    'Karl hauled the books from the library  to the office.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S22",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Vehicle",
+        "fe": "Descriptor",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies a characteristic or description of the Vehicle.  'Kim drove a  used car.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S23",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Capability",
+        "fe": "Degree",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The extent to which the Entity exceeds or falls short of the minimum requirements for participating in the Event.  'Blind parents are very capable of raising children'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S24",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Using",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Any description of the intentional act which is not covered by more specific FEs, including secondary effects (quietly, loudly), and general descriptions comparing events (the same way). In addition, it may indicate salient characteristics of an Agent that also affect the action ( deliberately, eagerly, carefully).",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S25",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Constant_location",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Constant_location expresses the location of the Theme relative to the Carrier.  This relationship holds for the entire length of the carrying event.  'Karl took the books to the library in his car.' 'Karl carried the books to the library in his arms.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S26",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Vehicle",
+        "fe": "Itinerary",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The frame element tells about the time and route of the service of the transportation device. 'You must take the midnight train to get there by tomorrow noon.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S27",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Capability",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The time at which the Entity is capable of the Event.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S28",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Using",
+        "fe": "Means",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the Means by which an Agent uses the Instrument.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S29",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Distance",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the Distance the Theme is carried.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S30",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Vehicle",
+        "fe": "Possessor",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This Frame Element denotes the Possessor of the Vehicle. 'His car crashed into a tree'.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S31",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Using",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the place where the Agent uses the Instrument.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S32",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the Manner  in which the Carrier or Agent carries the Theme .",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S33",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Vehicle",
+        "fe": "Use",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The task which the Vehicle is put to.  Normally, this includes the transportation of some kind.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S34",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Using",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the time when the Agent uses the Instrument.  'I went and used that ball yesterday and i bowled 5 games and i left about 14 ten pins with it.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S35",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Means",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The actions the Agent takes to move the Theme. 'The books were taken to the library by helicopter deliveries.' 'I haul books by putting them on top of my head.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S36",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Place is the general area that serves as a setting for the specific motion of the Agent and Theme (with Source, Path, or Goal).   'Even in such a small port, these boats would transport many tons of trade-goods in to shore annually.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S37",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Purpose",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Purpose for which the Carrier or Agent carries the Theme . 'We had to carry the heavy weights all the way to the top of the hillto show our strength.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S38",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Speed",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Speed is the rate at which the carrying or transporting occurs.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S39",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Bringing",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The time in which the carrying event takes place.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S40",
+        "node_id": "N1",
+        "step": 1
+      }
+    ],
+    "eligibility": {
+      "N0": {
+        "isAfter": "eligible",
+        "HasSubEvent": "eligible",
+        "isBefore": "eligible",
+        "HinderedBy": "eligible",
+        "Causes": "eligible",
+        "xReason": "eligible",
+        "isFilledBy": "filler_only",
+        "xNeed": "eligible",
+        "xAttr": "eligible",
+        "xEffect": "eligible",
+        "xReact": "eligible",
+        "xWant": "eligible",
+        "xIntent": "eligible",
+        "oEffect": "head_roles_or_scope",
+        "oReact": "head_roles_or_scope",
+        "oWant": "head_roles_or_scope",
+        "ObjectUse": "entity_anchor_required",
+        "AtLocation": "entity_anchor_required",
+        "MadeUpOf": "entity_anchor_required",
+        "HasProperty": "entity_anchor_required",
+        "CapableOf": "entity_anchor_required",
+        "Desires": "entity_anchor_required",
+        "NotDesires": "entity_anchor_required"
+      },
+      "N1": {
+        "isAfter": "eligible",
+        "HasSubEvent": "eligible",
+        "isBefore": "eligible",
+        "HinderedBy": "eligible",
+        "Causes": "eligible",
+        "xReason": "eligible",
+        "isFilledBy": "filler_only",
+        "xNeed": "head_roles_or_scope",
+        "xAttr": "head_roles_or_scope",
+        "xEffect": "head_roles_or_scope",
+        "xReact": "head_roles_or_scope",
+        "xWant": "head_roles_or_scope",
+        "xIntent": "head_roles_or_scope",
+        "oEffect": "head_roles_or_scope",
+        "oReact": "head_roles_or_scope",
+        "oWant": "head_roles_or_scope",
+        "ObjectUse": "entity_anchor_required",
+        "AtLocation": "entity_anchor_required",
+        "MadeUpOf": "entity_anchor_required",
+        "HasProperty": "entity_anchor_required",
+        "CapableOf": "entity_anchor_required",
+        "Desires": "entity_anchor_required",
+        "NotDesires": "entity_anchor_required"
+      },
+      "M1": {
+        "isAfter": "proposition_anchor_required",
+        "HasSubEvent": "proposition_anchor_required",
+        "isBefore": "proposition_anchor_required",
+        "HinderedBy": "proposition_anchor_required",
+        "Causes": "proposition_anchor_required",
+        "xReason": "proposition_anchor_required",
+        "isFilledBy": "filler_only",
+        "xNeed": "proposition_anchor_required",
+        "xAttr": "proposition_anchor_required",
+        "xEffect": "proposition_anchor_required",
+        "xReact": "proposition_anchor_required",
+        "xWant": "proposition_anchor_required",
+        "xIntent": "proposition_anchor_required",
+        "oEffect": "proposition_anchor_required",
+        "oReact": "proposition_anchor_required",
+        "oWant": "proposition_anchor_required",
+        "ObjectUse": "eligible",
+        "AtLocation": "eligible",
+        "MadeUpOf": "eligible",
+        "HasProperty": "eligible",
+        "CapableOf": "entity_subkind_required",
+        "Desires": "entity_subkind_required",
+        "NotDesires": "entity_subkind_required"
+      }
+    },
+    "entity_anchors": [
+      {
+        "id": "M1",
+        "source_node_id": "N0",
+        "mention_text": "a car",
+        "span": [
+          7,
+          12
+        ],
+        "source_ref": "N0",
+        "epistemic_status": "claim_asserted",
+        "entity_subkind": "object"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "node_id": "N0",
+      "relation": "ObjectUse",
+      "added": [
+        "N1"
+      ],
+      "edges_added": [
+        "E1"
+      ],
+      "candidates": [
+        {
+          "index": 0,
+          "status": "node_created",
+          "node_id": "N1",
+          "edge_id": "E1",
+          "created": true,
+          "semantic_review": "unchecked"
+        }
+      ],
+      "rejected": [],
+      "call_ids": [
+        "L00003"
+      ],
+      "attempt": 1,
+      "action_key": [
+        "M1",
+        "",
+        "ObjectUse",
+        []
+      ],
+      "anchor_ref": "M1",
+      "focus_text": null,
+      "assumptions": [],
+      "source_kind": "state",
+      "reading_status": "source_text",
+      "status": "ok",
+      "step": 1
+    }
+  ],
+  "fgd": [
+    {
+      "status": "fgd_ok",
+      "frames": [
+        {
+          "detection": 1,
+          "frame": "Possession",
+          "trigger": "owns",
+          "offset": 2,
+          "values": [
+            {
+              "fe": "Owner",
+              "text": "A"
+            },
+            {
+              "fe": "Possession",
+              "text": "a car."
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 2,
+          "frame": "Vehicle",
+          "trigger": "car",
+          "offset": 9,
+          "values": [
+            {
+              "fe": "Vehicle",
+              "text": "car"
+            }
+          ],
+          "values_available": true
+        }
+      ],
+      "errors": [],
+      "cached": false,
+      "truncated_count": 0,
+      "seconds": 2.717347800033167,
+      "node_id": "N0",
+      "slot_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6"
+    },
+    {
+      "status": "fgd_ok",
+      "frames": [
+        {
+          "detection": 1,
+          "frame": "Vehicle",
+          "trigger": "car",
+          "offset": 2,
+          "values": [
+            {
+              "fe": "Vehicle",
+              "text": "car"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 2,
+          "frame": "Capability",
+          "trigger": "can",
+          "offset": 6,
+          "values": [
+            {
+              "fe": "Entity",
+              "text": "A car"
+            },
+            {
+              "fe": "Event",
+              "text": "be used to transport people"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 3,
+          "frame": "Using",
+          "trigger": "used",
+          "offset": 13,
+          "values": [
+            {
+              "fe": "Instrument",
+              "text": "A car"
+            },
+            {
+              "fe": "Purpose",
+              "text": "to transport people"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 4,
+          "frame": "Bringing",
+          "trigger": "transport",
+          "offset": 21,
+          "values": [
+            {
+              "fe": "Theme",
+              "text": "people"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 5,
+          "frame": "People",
+          "trigger": "people",
+          "offset": 31,
+          "values": [
+            {
+              "fe": "Person",
+              "text": "people"
+            }
+          ],
+          "values_available": true
+        }
+      ],
+      "errors": [],
+      "cached": false,
+      "truncated_count": 0,
+      "seconds": 4.916806499939412,
+      "node_id": "N1",
+      "slot_ids": [
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26",
+        "S27",
+        "S28",
+        "S29",
+        "S30",
+        "S31",
+        "S32",
+        "S33",
+        "S34",
+        "S35",
+        "S36",
+        "S37",
+        "S38",
+        "S39",
+        "S40"
+      ],
+      "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6"
+    }
+  ],
+  "usage": {
+    "model_calls": 4,
+    "input_tokens": 6417,
+    "output_tokens": 361,
+    "total_tokens": 6778,
+    "elapsed_seconds": 0.00034719996619969606,
+    "succeeded": 4,
+    "failed": 0,
+    "retry_calls": 0,
+    "estimated_calls": 4,
+    "budget_overrun": false,
+    "expansions": 1,
+    "attempted_expansions": 1,
+    "local_fgd_seconds": 7.634154299972579
+  },
+  "claim_input": {
+    "original_claim": "我有一辆车。",
+    "semantic_text": "A owns a car.",
+    "role_legend": {
+      "A": "claimant",
+      "B": "verifier"
+    },
+    "provided_context": ""
+  },
+  "frame_annotations": {
+    "N0": {
+      "node_id": "N0",
+      "status": "fgd_ok",
+      "observations": [
+        {
+          "id": "F0.1",
+          "node_id": "N0",
+          "frame": "Possession",
+          "trigger": "owns",
+          "offset": 2,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Owner",
+              "text": "A"
+            },
+            {
+              "fe": "Possession",
+              "text": "a car."
+            }
+          ],
+          "elements": [
+            {
+              "id": "S1",
+              "fe_name": "Owner",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "A",
+              "definition": "The entity that owns a posession.",
+              "source": "framenet"
+            },
+            {
+              "id": "S3",
+              "fe_name": "Possession",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "a car.",
+              "definition": "The thing which is owned by the Owner. Ex.:  I have twenty bucks. (This does not include bodyparts or medical conditions, but does include intellectual property, etc.)",
+              "source": "framenet"
+            },
+            {
+              "id": "S4",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The way that the Owner possesses the Possession.",
+              "source": "framenet"
+            },
+            {
+              "id": "S6",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE indicates the Time interval during which the Owner has a possession.",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F0.2",
+          "node_id": "N0",
+          "frame": "Vehicle",
+          "trigger": "car",
+          "offset": 9,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Vehicle",
+              "text": "car"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S2",
+              "fe_name": "Vehicle",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "car",
+              "definition": "Vehicle is the transportation device that the human beings use to travel.This FE is incorporated into each LU in this frame.",
+              "source": "framenet"
+            },
+            {
+              "id": "S5",
+              "fe_name": "Descriptor",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies a characteristic or description of the Vehicle.  'Kim drove a  used car.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S7",
+              "fe_name": "Itinerary",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The frame element tells about the time and route of the service of the transportation device. 'You must take the midnight train to get there by tomorrow noon.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S8",
+              "fe_name": "Possessor",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This Frame Element denotes the Possessor of the Vehicle. 'His car crashed into a tree'.",
+              "source": "framenet"
+            },
+            {
+              "id": "S9",
+              "fe_name": "Use",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The task which the Vehicle is put to.  Normally, this includes the transportation of some kind.",
+              "source": "framenet"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    "N1": {
+      "node_id": "N1",
+      "status": "fgd_ok",
+      "observations": [
+        {
+          "id": "F1.1",
+          "node_id": "N1",
+          "frame": "Vehicle",
+          "trigger": "car",
+          "offset": 2,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Vehicle",
+              "text": "car"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S10",
+              "fe_name": "Vehicle",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "car",
+              "definition": "Vehicle is the transportation device that the human beings use to travel.This FE is incorporated into each LU in this frame.",
+              "source": "framenet"
+            },
+            {
+              "id": "S23",
+              "fe_name": "Descriptor",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies a characteristic or description of the Vehicle.  'Kim drove a  used car.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S27",
+              "fe_name": "Itinerary",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The frame element tells about the time and route of the service of the transportation device. 'You must take the midnight train to get there by tomorrow noon.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S31",
+              "fe_name": "Possessor",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This Frame Element denotes the Possessor of the Vehicle. 'His car crashed into a tree'.",
+              "source": "framenet"
+            },
+            {
+              "id": "S34",
+              "fe_name": "Use",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The task which the Vehicle is put to.  Normally, this includes the transportation of some kind.",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F1.2",
+          "node_id": "N1",
+          "frame": "Capability",
+          "trigger": "can",
+          "offset": 6,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Entity",
+              "text": "A car"
+            },
+            {
+              "fe": "Event",
+              "text": "be used to transport people"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S11",
+              "fe_name": "Entity",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "A car",
+              "definition": "The Entity whose meeting or falling short of pre-conditions is assessed.  'Little Tommy ca n't read'",
+              "source": "framenet"
+            },
+            {
+              "id": "S24",
+              "fe_name": "Degree",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The extent to which the Entity exceeds or falls short of the minimum requirements for participating in the Event.  'Blind parents are very capable of raising children'",
+              "source": "framenet"
+            },
+            {
+              "id": "S28",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The time at which the Entity is capable of the Event.",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F1.3",
+          "node_id": "N1",
+          "frame": "Using",
+          "trigger": "used",
+          "offset": 13,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Instrument",
+              "text": "A car"
+            },
+            {
+              "fe": "Purpose",
+              "text": "to transport people"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S12",
+              "fe_name": "Instrument",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "A car",
+              "definition": "An entity directed by the Agent that serves to bring about the Purpose of the Agent.  'For cold conditions, we recommend using a heat gun or a hair dryer to make the adhesive work better. '",
+              "source": "framenet"
+            },
+            {
+              "id": "S15",
+              "fe_name": "Purpose",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "to transport people",
+              "definition": "This FE identifies the purpose for which an Agent uses the Instrument.",
+              "source": "framenet"
+            },
+            {
+              "id": "S16",
+              "fe_name": "Agent",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Agent uses the Instrument to achieve their Purpose.",
+              "source": "framenet"
+            },
+            {
+              "id": "S25",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Any description of the intentional act which is not covered by more specific FEs, including secondary effects (quietly, loudly), and general descriptions comparing events (the same way). In addition, it may indicate salient characteristics of an Agent that also affect the action ( deliberately, eagerly, carefully).",
+              "source": "framenet"
+            },
+            {
+              "id": "S29",
+              "fe_name": "Means",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the Means by which an Agent uses the Instrument.",
+              "source": "framenet"
+            },
+            {
+              "id": "S32",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the place where the Agent uses the Instrument.",
+              "source": "framenet"
+            },
+            {
+              "id": "S35",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the time when the Agent uses the Instrument.  'I went and used that ball yesterday and i bowled 5 games and i left about 14 ten pins with it.'",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F1.4",
+          "node_id": "N1",
+          "frame": "Bringing",
+          "trigger": "transport",
+          "offset": 21,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Theme",
+              "text": "people"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S13",
+              "fe_name": "Theme",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "people",
+              "definition": "The objects being carried. 'Karl toted the books to the car.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S17",
+              "fe_name": "Agent",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Agent is a sentient being who physically controls the movement of the Theme via the carrier, accompanying the Theme. 'Karl carried the books across the campus to the library.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S18",
+              "fe_name": "Area",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Area is used for descriprion of a general area in which the carrying action takes place when the motion is understood to be irregular or not to consist of a single, linear path.",
+              "source": "framenet"
+            },
+            {
+              "id": "S19",
+              "fe_name": "Carrier",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Carrier provides support for the Theme.  Movement of the Carrier results in movement of the Theme. 'The boat ferried the troops across the river.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S20",
+              "fe_name": "Goal",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Goal identifies the endpoint of the path.    'Karl carried the books to the library.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S21",
+              "fe_name": "Path",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Path along which carrying occurs. 'Karl carried the books across the campus.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S22",
+              "fe_name": "Source",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Source indicates the beginning of the path along which the Theme travels.    'Karl hauled the books from the library  to the office.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S26",
+              "fe_name": "Constant_location",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Constant_location expresses the location of the Theme relative to the Carrier.  This relationship holds for the entire length of the carrying event.  'Karl took the books to the library in his car.' 'Karl carried the books to the library in his arms.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S30",
+              "fe_name": "Distance",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the Distance the Theme is carried.",
+              "source": "framenet"
+            },
+            {
+              "id": "S33",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the Manner  in which the Carrier or Agent carries the Theme .",
+              "source": "framenet"
+            },
+            {
+              "id": "S36",
+              "fe_name": "Means",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The actions the Agent takes to move the Theme. 'The books were taken to the library by helicopter deliveries.' 'I haul books by putting them on top of my head.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S37",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Place is the general area that serves as a setting for the specific motion of the Agent and Theme (with Source, Path, or Goal).   'Even in such a small port, these boats would transport many tons of trade-goods in to shore annually.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S38",
+              "fe_name": "Purpose",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Purpose for which the Carrier or Agent carries the Theme . 'We had to carry the heavy weights all the way to the top of the hillto show our strength.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S39",
+              "fe_name": "Speed",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Speed is the rate at which the carrying or transporting occurs.",
+              "source": "framenet"
+            },
+            {
+              "id": "S40",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The time in which the carrying event takes place.",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F1.5",
+          "node_id": "N1",
+          "frame": "People",
+          "trigger": "people",
+          "offset": 31,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Person",
+              "text": "people"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S14",
+              "fe_name": "Person",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "people",
+              "definition": "The Person is the human being.",
+              "source": "framenet"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    }
+  },
+  "semantic_deltas": [
+    {
+      "action": {
+        "node_id": "N0",
+        "relation": "ObjectUse",
+        "status": "ok",
+        "purpose": "Look only at ordinary uses of the car concept.",
+        "reason": null,
+        "call_ids": [
+          "L00003"
+        ],
+        "cached_result": null,
+        "idea_id": "H1",
+        "anchor_ref": "M1",
+        "focus_text": null,
+        "assumptions": [],
+        "source_kind": "state",
+        "reading_status": "source_text"
+      },
+      "new_nodes": [
+        {
+          "id": "N1",
+          "text": "A car can be used to transport people.",
+          "kind": "state",
+          "role_bindings": {
+            "x": null,
+            "others": []
+          },
+          "origin": "expansion",
+          "epistemic_status": "hypothetical",
+          "conditions": [],
+          "local_path": "N0: A owns a car. → ObjectUse → N1"
+        }
+      ],
+      "new_edges": [
+        {
+          "id": "E1",
+          "head": "N0",
+          "tail": "N1",
+          "relation": "ObjectUse",
+          "step": 1,
+          "anchor_ref": "M1",
+          "assumptions": [],
+          "source_kind": "state",
+          "reading_status": "source_text",
+          "extra_conditions": [],
+          "mention_text": "a car",
+          "conditions": []
+        }
+      ],
+      "new_fgd": [
+        {
+          "node_id": "N1",
+          "status": "fgd_ok",
+          "observations": [
+            {
+              "id": "F1.1",
+              "node_id": "N1",
+              "frame": "Vehicle",
+              "trigger": "car",
+              "offset": 2,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Vehicle",
+                  "text": "car"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S10",
+                  "fe_name": "Vehicle",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "car",
+                  "definition": "Vehicle is the transportation device that the human beings use to travel.This FE is incorporated into each LU in this frame.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S23",
+                  "fe_name": "Descriptor",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies a characteristic or description of the Vehicle.  'Kim drove a  used car.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S27",
+                  "fe_name": "Itinerary",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The frame element tells about the time and route of the service of the transportation device. 'You must take the midnight train to get there by tomorrow noon.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S31",
+                  "fe_name": "Possessor",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This Frame Element denotes the Possessor of the Vehicle. 'His car crashed into a tree'.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S34",
+                  "fe_name": "Use",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The task which the Vehicle is put to.  Normally, this includes the transportation of some kind.",
+                  "source": "framenet"
+                }
+              ]
+            },
+            {
+              "id": "F1.2",
+              "node_id": "N1",
+              "frame": "Capability",
+              "trigger": "can",
+              "offset": 6,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Entity",
+                  "text": "A car"
+                },
+                {
+                  "fe": "Event",
+                  "text": "be used to transport people"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S11",
+                  "fe_name": "Entity",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "A car",
+                  "definition": "The Entity whose meeting or falling short of pre-conditions is assessed.  'Little Tommy ca n't read'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S24",
+                  "fe_name": "Degree",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The extent to which the Entity exceeds or falls short of the minimum requirements for participating in the Event.  'Blind parents are very capable of raising children'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S28",
+                  "fe_name": "Time",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The time at which the Entity is capable of the Event.",
+                  "source": "framenet"
+                }
+              ]
+            },
+            {
+              "id": "F1.3",
+              "node_id": "N1",
+              "frame": "Using",
+              "trigger": "used",
+              "offset": 13,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Instrument",
+                  "text": "A car"
+                },
+                {
+                  "fe": "Purpose",
+                  "text": "to transport people"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S12",
+                  "fe_name": "Instrument",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "A car",
+                  "definition": "An entity directed by the Agent that serves to bring about the Purpose of the Agent.  'For cold conditions, we recommend using a heat gun or a hair dryer to make the adhesive work better. '",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S15",
+                  "fe_name": "Purpose",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "to transport people",
+                  "definition": "This FE identifies the purpose for which an Agent uses the Instrument.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S16",
+                  "fe_name": "Agent",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Agent uses the Instrument to achieve their Purpose.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S25",
+                  "fe_name": "Manner",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Any description of the intentional act which is not covered by more specific FEs, including secondary effects (quietly, loudly), and general descriptions comparing events (the same way). In addition, it may indicate salient characteristics of an Agent that also affect the action ( deliberately, eagerly, carefully).",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S29",
+                  "fe_name": "Means",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the Means by which an Agent uses the Instrument.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S32",
+                  "fe_name": "Place",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the place where the Agent uses the Instrument.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S35",
+                  "fe_name": "Time",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the time when the Agent uses the Instrument.  'I went and used that ball yesterday and i bowled 5 games and i left about 14 ten pins with it.'",
+                  "source": "framenet"
+                }
+              ]
+            },
+            {
+              "id": "F1.4",
+              "node_id": "N1",
+              "frame": "Bringing",
+              "trigger": "transport",
+              "offset": 21,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Theme",
+                  "text": "people"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S13",
+                  "fe_name": "Theme",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "people",
+                  "definition": "The objects being carried. 'Karl toted the books to the car.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S17",
+                  "fe_name": "Agent",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Agent is a sentient being who physically controls the movement of the Theme via the carrier, accompanying the Theme. 'Karl carried the books across the campus to the library.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S18",
+                  "fe_name": "Area",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Area is used for descriprion of a general area in which the carrying action takes place when the motion is understood to be irregular or not to consist of a single, linear path.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S19",
+                  "fe_name": "Carrier",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Carrier provides support for the Theme.  Movement of the Carrier results in movement of the Theme. 'The boat ferried the troops across the river.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S20",
+                  "fe_name": "Goal",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Goal identifies the endpoint of the path.    'Karl carried the books to the library.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S21",
+                  "fe_name": "Path",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Path along which carrying occurs. 'Karl carried the books across the campus.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S22",
+                  "fe_name": "Source",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Source indicates the beginning of the path along which the Theme travels.    'Karl hauled the books from the library  to the office.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S26",
+                  "fe_name": "Constant_location",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Constant_location expresses the location of the Theme relative to the Carrier.  This relationship holds for the entire length of the carrying event.  'Karl took the books to the library in his car.' 'Karl carried the books to the library in his arms.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S30",
+                  "fe_name": "Distance",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the Distance the Theme is carried.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S33",
+                  "fe_name": "Manner",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the Manner  in which the Carrier or Agent carries the Theme .",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S36",
+                  "fe_name": "Means",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The actions the Agent takes to move the Theme. 'The books were taken to the library by helicopter deliveries.' 'I haul books by putting them on top of my head.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S37",
+                  "fe_name": "Place",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Place is the general area that serves as a setting for the specific motion of the Agent and Theme (with Source, Path, or Goal).   'Even in such a small port, these boats would transport many tons of trade-goods in to shore annually.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S38",
+                  "fe_name": "Purpose",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Purpose for which the Carrier or Agent carries the Theme . 'We had to carry the heavy weights all the way to the top of the hillto show our strength.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S39",
+                  "fe_name": "Speed",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Speed is the rate at which the carrying or transporting occurs.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S40",
+                  "fe_name": "Time",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The time in which the carrying event takes place.",
+                  "source": "framenet"
+                }
+              ]
+            },
+            {
+              "id": "F1.5",
+              "node_id": "N1",
+              "frame": "People",
+              "trigger": "people",
+              "offset": 31,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Person",
+                  "text": "people"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S14",
+                  "fe_name": "Person",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "people",
+                  "definition": "The Person is the human being.",
+                  "source": "framenet"
+                }
+              ]
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "newly_supported_old_nodes_or_edges": [],
+      "rejected_summary": {}
+    }
+  ],
+  "reasoning": [
+    {
+      "round": 1,
+      "status": "ok",
+      "call_ids": [
+        "L00002"
+      ],
+      "updates": [
+        {
+          "op": "add",
+          "idea_id": "H1",
+          "status": "applied",
+          "cited": [
+            "N0"
+          ],
+          "supporting_path_refs": [],
+          "hypothetical_refs": [],
+          "extra_conditions": [],
+          "new_evidence": []
+        }
+      ],
+      "next_action": {
+        "anchor_ref": "M1",
+        "relation": "ObjectUse",
+        "idea_id": "H1",
+        "purpose": "Look only at ordinary uses of the car concept.",
+        "focus_text": null,
+        "assumptions": []
+      },
+      "lookup": [],
+      "input_bytes": 4034,
+      "omitted_fes": 0,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A owns a car.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A owns a car.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A owns a car.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A owns a car.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HinderedBy",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A owns a car.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "Causes",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A owns a car.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xReason",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A owns a car.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xNeed",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A owns a car.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xAttr",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        }
+      ],
+      "mentions": [
+        "M1"
+      ],
+      "action_visibility": "offered",
+      "stop_reason": null
+    },
+    {
+      "round": 2,
+      "status": "ok",
+      "call_ids": [
+        "L00004"
+      ],
+      "updates": [
+        {
+          "op": "no_gain",
+          "idea_id": "H1",
+          "status": "logged",
+          "reason": "This is ordinary knowledge and does not imply that A bought or used the car.",
+          "new_evidence": []
+        }
+      ],
+      "next_action": null,
+      "lookup": [],
+      "input_bytes": 5259,
+      "omitted_fes": 21,
+      "shortlist": [
+        {
+          "anchor_ref": "M1",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "a car",
+          "anchor_origin": "entity_mention",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "AtLocation",
+          "relation_group": "physical",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "state",
+          "anchor_brief": "A car can be used to transport people.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "M1",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "a car",
+          "anchor_origin": "entity_mention",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "MadeUpOf",
+          "relation_group": "physical",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A owns a car.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A owns a car.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xReact",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A owns a car.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xWant",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "state",
+          "anchor_brief": "A car can be used to transport people.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "M1",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "a car",
+          "anchor_origin": "entity_mention",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HasProperty",
+          "relation_group": "physical",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        }
+      ],
+      "mentions": [],
+      "stop_reason": null
+    }
+  ],
+  "frontier": {
+    "indexed_items": 22,
+    "exposed_items": 16,
+    "idea_sources": {
+      "H1": [
+        "N0"
+      ]
+    }
+  },
+  "ideas": [
+    {
+      "id": "H1",
+      "hypothesis": "A may know something about this car through use.",
+      "need": "Separate ordinary uses from evidence of actual ownership or purchase.",
+      "status": "active",
+      "parents": [],
+      "updated": 1,
+      "source_refs": [
+        "N0"
+      ],
+      "supporting_path_refs": [],
+      "hypothetical_refs": [],
+      "extra_conditions": []
+    }
+  ],
+  "knowledge_candidates": [],
+  "outcome": {
+    "stop_reason": "reasoning_stop",
+    "engineering_completed": true,
+    "discovery_found": false,
+    "target_ready": false
+  }
+}

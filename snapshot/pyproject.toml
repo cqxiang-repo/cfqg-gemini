@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cfqg-v1"
+version = "1.0.0"
+description = "Budgeted counterfactual conversational challenge generation"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+co-explore = ["pydantic>=2.8,<3"]
+
+[project.scripts]
+cfqg = "cfqg.cli:main"
+co_explore_v03 = "cfqg.co_explore_v03.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

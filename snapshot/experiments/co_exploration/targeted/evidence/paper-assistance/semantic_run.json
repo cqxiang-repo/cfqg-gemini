@@ -1,0 +1,2229 @@
+{
+  "manifest": {
+    "schema_version": "semantic-coexploration-v1-targeted",
+    "run_id": "af06af76bf944d57839b7b2db270a68f",
+    "code_revision": "1965d0c5fc6e70ed09ced617e7ffe0fa1f380e40",
+    "started_at": "2026-12-09T07:59:25.933273+00:00",
+    "finished_at": "2026-12-09T07:59:34.595571+00:00",
+    "mode": "scripted_co_explore",
+    "config_hash": "2f0ff4e90b33f7665e1033f4892db7d4439b9a31206d734afb78422192f2cf16",
+    "registry_hash": "1fa8e9405347bdb0d94ed68a41b57ea060792224dbb5eaa0bb35f925dc283d49",
+    "prompt_version": "semantic-coexploration-v1-targeted",
+    "prompt_hash": "ee294b87c5a48576983ec814bea96ce185e6379f8b6eee5404f24dcd40c311a7",
+    "seed": 42,
+    "model": "fixture",
+    "provider": null,
+    "fgd": {
+      "mode": "real_local",
+      "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+      "remote_fallback": false,
+      "setup_seconds": 11.477022600010969,
+      "reason": null,
+      "policy": "eager_all"
+    }
+  },
+  "claim_id": "paper-assistance",
+  "claim": "我帮你改过论文。",
+  "status": "completed",
+  "analysis_status": "ok",
+  "graph": {
+    "root_id": "N0",
+    "nodes": [
+      {
+        "id": "N0",
+        "text": "A previously helped B revise a paper.",
+        "kind": "situation",
+        "x": "A",
+        "others": [
+          "B"
+        ],
+        "depth": 0,
+        "origin": "claim",
+        "epistemic_status": "claim_asserted",
+        "step": 0,
+        "context": [],
+        "fgd_status": "fgd_ok",
+        "frame_observation_ids": [
+          "F0.1",
+          "F0.2",
+          "F0.3",
+          "F0.4"
+        ]
+      },
+      {
+        "id": "N1",
+        "text": "A suggested wording changes for B to review.",
+        "kind": "situation",
+        "x": "A",
+        "others": [
+          "B"
+        ],
+        "depth": 1,
+        "origin": "expansion",
+        "epistemic_status": "hypothetical",
+        "step": 1,
+        "context": [],
+        "fgd_status": "fgd_ok",
+        "frame_observation_ids": [
+          "F1.1",
+          "F1.2"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "E1",
+        "head": "N0",
+        "tail": "N1",
+        "relation": "HasSubEvent",
+        "step": 1,
+        "anchor_ref": "N0",
+        "assumptions": [],
+        "source_kind": "situation",
+        "reading_status": "source_text",
+        "extra_conditions": [],
+        "conditions": []
+      }
+    ],
+    "slots": [
+      {
+        "detection": 1,
+        "frame": "Time_vector",
+        "fe": "Direction",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "previously",
+        "definition": "This FE marks expressions that indicate whether the Target is prior or subsequent to the Landmark_event on the time line.  ' Mom last called me a week ago. '",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S1",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Assistance",
+        "fe": "Goal",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "B revise a paper",
+        "definition": "The desirable state of affairs that the Benefited_party is involved in and which is enabled by the Helper.  'Jack helped Jill climb Mt. Everest.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S2",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 3,
+        "frame": "Cause_to_resume",
+        "fe": "Agent",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "B",
+        "definition": "A sentient being acts with the intention of causing a process to begin again. 'The driver restarted the truck after it stalled.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S3",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 4,
+        "frame": "Text",
+        "fe": "Text",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "paper",
+        "definition": "The Text is the entity that contains linguistic information. This an incorporated FE for each LU in this frame.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S4",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Time_vector",
+        "fe": "Event",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "helped B revise a paper",
+        "definition": "This FE indicates the Event temporally located with respect to the Landmark_event. 'The incident was several years ago.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S5",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 3,
+        "frame": "Cause_to_resume",
+        "fe": "Process",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "a paper",
+        "definition": "The process which begins again after a suspension.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S6",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Assistance",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "filled",
+        "value": "previously",
+        "definition": "This FE identifies the Time when the Assistance occurs. 'The police assisted Harry in finding his cat on Wednesday afternoon.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S7",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Time_vector",
+        "fe": "Distance",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE marks expressions that indicate the amount of time that lies between the Target and the Landmark_event.  'Peter will meet me a week from today '",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S8",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Assistance",
+        "fe": "Benefited_party",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Benefited_party receives a benefit from the action of the Helper.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S9",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 3,
+        "frame": "Cause_to_resume",
+        "fe": "Cause",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "An animate or inanimate entity, a force, or event that causes the process to resume. Volitionality is not a necessary characteristic of Causes.  'The spring rains restarted the flow of the stream.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S10",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Time_vector",
+        "fe": "Landmark_event",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This Frame Element marks expressions that indicate the reference point in which the Event  is anchored.  ' Sue is going to pick me up again two days from tomorrow. '",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S11",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Assistance",
+        "fe": "Focal_entity",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies a Focal_entity involved in achieving the Goal. 'Whoever didn't cook has to help with the dishes.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S12",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 3,
+        "frame": "Cause_to_resume",
+        "fe": "Hiatus",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The period of time during which the process is suspended. 'The two countries revived diplomatic relations after a lull of five years.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S13",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Assistance",
+        "fe": "Helper",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Helper performs some action that benefits the Benefited_party.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S14",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Assistance",
+        "fe": "Degree",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The measure to which the Helper's assistance brings the Benefited_party closer to accomplishing their Goal.  'The Algebra Buster software helped my daughter very much. '",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S15",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 3,
+        "frame": "Cause_to_resume",
+        "fe": "Duration_of_final_state",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The length of time for which the Process continues after being started by the Agent.  'The project was restarted for several weeks before it was permanently abandoned.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S16",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 4,
+        "frame": "Text",
+        "fe": "Author",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Author is the person who produced a particular Text.  'I'm glad I bought and read Robbins's book.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S17",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Assistance",
+        "fe": "Duration",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The time period during which the Helper gives assistence to the Benefited_party.  'Several nations helped ours during our most difficult years.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S18",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 3,
+        "frame": "Cause_to_resume",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "A description of the manner in which the Agent causes the resumption of the Process.  'Japanese banks have been rapidly reviving business activity.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S19",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 4,
+        "frame": "Text",
+        "fe": "Medium",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Medium is the language in which a text is composed, or the physical medium (radio, ink) in which it is distributed.  'Science articles in Greek are difficult to understand for me.'  'It's prudent to pay attention to radio bulletins.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S20",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Assistance",
+        "fe": "Instrument",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "An entity used by the Helper in service of the Benefited_party's accomplishing their Goal.  'Actually, he was born in his parents' Dodge Durango, with Sheree Benefield beginning to give birth as his dad, Jon Benefield, held the wheel with his left hand, helped her with his right and maneuvered the sport utility vehicle up the I-65 exit ramp at Warrior.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S21",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 3,
+        "frame": "Cause_to_resume",
+        "fe": "Means",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The intentional act performed by the Agent that results in the resumption of the Process.  'He managed to revive the controversy by leaking the story to several tabloid magazines.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S22",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 4,
+        "frame": "Text",
+        "fe": "Topic",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Topic is what the Text is about.'I read a book about knitting.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S23",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Assistance",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the Manner in which a Helper assists a Benefited_party.   'The doorman assisted Harry into the car with enthusiasm.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S24",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 3,
+        "frame": "Cause_to_resume",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The location where the Agent causes the Process to resume.  'The two nations revived relations in Geneva during the latest round of talks.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S25",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 4,
+        "frame": "Text",
+        "fe": "Use",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The use for which the text was produced; its purpose.   'She read through the bicycle's construction manual.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S26",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Assistance",
+        "fe": "Means",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "An action that the Helper undertakes in service of the Benefited_party's Goal.  ' Her teachers and her parents helped her by reading sections to her and by outlining some of the chapters.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S27",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 3,
+        "frame": "Cause_to_resume",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The time at which the process is restarted. 'This state reinstated the death penalty in 1975.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S28",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Assistance",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the Place where the Assistance occurs. 'The police assisted Harry in finding his cat in front of his house.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S29",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Assistance",
+        "fe": "Purpose",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The situation that the Helper wishes to bring about by helping the Benefited_party to acheive the Goal.  Note that this FE should normally be used only when this situation is separate from the Goal.  'I helped her with the problem just to show her that it could be done.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S30",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Statement",
+        "fe": "Message",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "wording changes",
+        "definition": "The Message is the FE that identifies the content of what the Speaker is communicating to the Addressee.  It can be expressed as a clause or as a noun phrase. 'Evelyn said that she was not ready to leave.' 'Evelyn explained that she had seen him before.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S31",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Undergo_change",
+        "fe": "Entity",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "wording",
+        "definition": "The concrete or abstract entity that undergoes a change.   'How pleasing to see that Martha has changed now.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S32",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Statement",
+        "fe": "Medium",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Medium is the physical entity or channel used by the Speaker to transmit the statement. 'Kim preached to me over the phone.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S33",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Undergo_change",
+        "fe": "Final_category",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The type of Entity that results from the change.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S34",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Statement",
+        "fe": "Speaker",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Speaker is the sentient entity that produces the Message (whether spoken or written).  It is normally expressed as the External Argument of predicative uses of the target\t word, or as the Genitive modifier of the noun. 'Evelyn spoke feelingly about what happened.' 'Evelyn made a persuasive statement.' 'Evelyn's statement was quite persuasive.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S35",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Undergo_change",
+        "fe": "Initial_category",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The category that the Entity belongs to before it undergoes the change.  'The viccar changed from a professional clergyman into an anti-ecclesiastical activist.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S36",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Statement",
+        "fe": "Topic",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Topic is the subject matter to which the Message pertains. It is normally expressed as a PP Complement headed by \"about\", but in some cases it can appear as a direct object. 'Evelyn spoke candidly about her past.' 'The teacher mentioned the recent campus incidents.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S37",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Statement",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Manner of performing an action.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S38",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Undergo_change",
+        "fe": "Cause",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "An event or state that causes the change to take place.  'Doctors' practices have changed due to concerns over medical litigation.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S39",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Statement",
+        "fe": "Means",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "An act whereby the Speaker makes a Message. 'Bilio commented on the paper by scrawling innumerable post-its in a range of colors and sticking them all over it.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S40",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Undergo_change",
+        "fe": "Degree",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The extent to which the initial and final categories, situations, or qualities differ from each other.  'Industrial economics has changed a lot during the last two decades'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S41",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Statement",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The FE specifies the location where the Message takes place. 'In some remarks at the National Press Club, Mr. Keating said he would make a better prime minister tha nMr. Hawke.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S42",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Undergo_change",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Any description of the Change event which is not covered by more specific FEs, including epistemic modification (probably, presumably, mysteriously), secondary effects (quietly, loudly), and general descriptions comparing events (the same way).   'He also identified all of the places where cancer rates or pollution levels changed quickly over short periods of time.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S43",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Statement",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Time at which the Message is made.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S44",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Undergo_change",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The location that the change takes place.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S45",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Undergo_change",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The time at which the Entity undergoes the transformation.  'Then she turned into a lizard.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S46",
+        "node_id": "N1",
+        "step": 1
+      }
+    ],
+    "eligibility": {
+      "N0": {
+        "isAfter": "eligible",
+        "HasSubEvent": "eligible",
+        "isBefore": "eligible",
+        "HinderedBy": "eligible",
+        "Causes": "eligible",
+        "xReason": "eligible",
+        "isFilledBy": "filler_only",
+        "xNeed": "eligible",
+        "xAttr": "eligible",
+        "xEffect": "eligible",
+        "xReact": "eligible",
+        "xWant": "eligible",
+        "xIntent": "eligible",
+        "oEffect": "eligible",
+        "oReact": "eligible",
+        "oWant": "eligible",
+        "ObjectUse": "entity_anchor_required",
+        "AtLocation": "entity_anchor_required",
+        "MadeUpOf": "entity_anchor_required",
+        "HasProperty": "entity_anchor_required",
+        "CapableOf": "entity_anchor_required",
+        "Desires": "entity_anchor_required",
+        "NotDesires": "entity_anchor_required"
+      },
+      "N1": {
+        "isAfter": "eligible",
+        "HasSubEvent": "eligible",
+        "isBefore": "eligible",
+        "HinderedBy": "eligible",
+        "Causes": "eligible",
+        "xReason": "eligible",
+        "isFilledBy": "filler_only",
+        "xNeed": "eligible",
+        "xAttr": "eligible",
+        "xEffect": "eligible",
+        "xReact": "eligible",
+        "xWant": "eligible",
+        "xIntent": "eligible",
+        "oEffect": "eligible",
+        "oReact": "eligible",
+        "oWant": "eligible",
+        "ObjectUse": "entity_anchor_required",
+        "AtLocation": "entity_anchor_required",
+        "MadeUpOf": "entity_anchor_required",
+        "HasProperty": "entity_anchor_required",
+        "CapableOf": "entity_anchor_required",
+        "Desires": "entity_anchor_required",
+        "NotDesires": "entity_anchor_required"
+      }
+    },
+    "entity_anchors": []
+  },
+  "actions": [
+    {
+      "node_id": "N0",
+      "relation": "HasSubEvent",
+      "added": [
+        "N1"
+      ],
+      "edges_added": [
+        "E1"
+      ],
+      "candidates": [
+        {
+          "index": 0,
+          "status": "node_created",
+          "node_id": "N1",
+          "edge_id": "E1",
+          "created": true,
+          "semantic_review": "unchecked"
+        }
+      ],
+      "rejected": [],
+      "call_ids": [
+        "L00003"
+      ],
+      "attempt": 1,
+      "action_key": [
+        "N0",
+        "",
+        "HasSubEvent",
+        []
+      ],
+      "anchor_ref": "N0",
+      "focus_text": null,
+      "assumptions": [],
+      "source_kind": "situation",
+      "reading_status": "source_text",
+      "status": "ok",
+      "step": 1
+    }
+  ],
+  "fgd": [
+    {
+      "status": "fgd_ok",
+      "frames": [
+        {
+          "detection": 1,
+          "frame": "Time_vector",
+          "trigger": "previously",
+          "offset": 2,
+          "values": [
+            {
+              "fe": "Direction",
+              "text": "previously"
+            },
+            {
+              "fe": "Event",
+              "text": "helped B revise a paper"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 2,
+          "frame": "Assistance",
+          "trigger": "helped",
+          "offset": 13,
+          "values": [
+            {
+              "fe": "Time",
+              "text": "previously"
+            },
+            {
+              "fe": "Goal",
+              "text": "B revise a paper"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 3,
+          "frame": "Cause_to_resume",
+          "trigger": "revise",
+          "offset": 22,
+          "values": [
+            {
+              "fe": "Agent",
+              "text": "B"
+            },
+            {
+              "fe": "Process",
+              "text": "a paper"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 4,
+          "frame": "Text",
+          "trigger": "paper",
+          "offset": 31,
+          "values": [
+            {
+              "fe": "Text",
+              "text": "paper"
+            }
+          ],
+          "values_available": true
+        }
+      ],
+      "errors": [],
+      "cached": false,
+      "truncated_count": 0,
+      "seconds": 5.319431200041436,
+      "node_id": "N0",
+      "slot_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26",
+        "S27",
+        "S28",
+        "S29",
+        "S30"
+      ],
+      "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6"
+    },
+    {
+      "status": "fgd_ok",
+      "frames": [
+        {
+          "detection": 1,
+          "frame": "Statement",
+          "trigger": "suggested",
+          "offset": 2,
+          "values": [
+            {
+              "fe": "Message",
+              "text": "wording changes"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 2,
+          "frame": "Undergo_change",
+          "trigger": "changes",
+          "offset": 20,
+          "values": [
+            {
+              "fe": "Entity",
+              "text": "wording"
+            }
+          ],
+          "values_available": true
+        }
+      ],
+      "errors": [],
+      "cached": false,
+      "truncated_count": 0,
+      "seconds": 3.247302299947478,
+      "node_id": "N1",
+      "slot_ids": [
+        "S31",
+        "S32",
+        "S33",
+        "S34",
+        "S35",
+        "S36",
+        "S37",
+        "S38",
+        "S39",
+        "S40",
+        "S41",
+        "S42",
+        "S43",
+        "S44",
+        "S45",
+        "S46"
+      ],
+      "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6"
+    }
+  ],
+  "usage": {
+    "model_calls": 4,
+    "input_tokens": 6635,
+    "output_tokens": 341,
+    "total_tokens": 6976,
+    "elapsed_seconds": 0.0005058000097051263,
+    "succeeded": 4,
+    "failed": 0,
+    "retry_calls": 0,
+    "estimated_calls": 4,
+    "budget_overrun": false,
+    "expansions": 1,
+    "attempted_expansions": 1,
+    "local_fgd_seconds": 8.566733499988914
+  },
+  "claim_input": {
+    "original_claim": "我帮你改过论文。",
+    "semantic_text": "A previously helped B revise a paper.",
+    "role_legend": {
+      "A": "claimant",
+      "B": "verifier"
+    },
+    "provided_context": ""
+  },
+  "frame_annotations": {
+    "N0": {
+      "node_id": "N0",
+      "status": "fgd_ok",
+      "observations": [
+        {
+          "id": "F0.1",
+          "node_id": "N0",
+          "frame": "Time_vector",
+          "trigger": "previously",
+          "offset": 2,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Direction",
+              "text": "previously"
+            },
+            {
+              "fe": "Event",
+              "text": "helped B revise a paper"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S1",
+              "fe_name": "Direction",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "previously",
+              "definition": "This FE marks expressions that indicate whether the Target is prior or subsequent to the Landmark_event on the time line.  ' Mom last called me a week ago. '",
+              "source": "framenet"
+            },
+            {
+              "id": "S5",
+              "fe_name": "Event",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "helped B revise a paper",
+              "definition": "This FE indicates the Event temporally located with respect to the Landmark_event. 'The incident was several years ago.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S8",
+              "fe_name": "Distance",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE marks expressions that indicate the amount of time that lies between the Target and the Landmark_event.  'Peter will meet me a week from today '",
+              "source": "framenet"
+            },
+            {
+              "id": "S11",
+              "fe_name": "Landmark_event",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This Frame Element marks expressions that indicate the reference point in which the Event  is anchored.  ' Sue is going to pick me up again two days from tomorrow. '",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F0.2",
+          "node_id": "N0",
+          "frame": "Assistance",
+          "trigger": "helped",
+          "offset": 13,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Time",
+              "text": "previously"
+            },
+            {
+              "fe": "Goal",
+              "text": "B revise a paper"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S2",
+              "fe_name": "Goal",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "B revise a paper",
+              "definition": "The desirable state of affairs that the Benefited_party is involved in and which is enabled by the Helper.  'Jack helped Jill climb Mt. Everest.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S7",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "filled",
+              "observed_text": "previously",
+              "definition": "This FE identifies the Time when the Assistance occurs. 'The police assisted Harry in finding his cat on Wednesday afternoon.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S9",
+              "fe_name": "Benefited_party",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Benefited_party receives a benefit from the action of the Helper.",
+              "source": "framenet"
+            },
+            {
+              "id": "S12",
+              "fe_name": "Focal_entity",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies a Focal_entity involved in achieving the Goal. 'Whoever didn't cook has to help with the dishes.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S14",
+              "fe_name": "Helper",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Helper performs some action that benefits the Benefited_party.",
+              "source": "framenet"
+            },
+            {
+              "id": "S15",
+              "fe_name": "Degree",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The measure to which the Helper's assistance brings the Benefited_party closer to accomplishing their Goal.  'The Algebra Buster software helped my daughter very much. '",
+              "source": "framenet"
+            },
+            {
+              "id": "S18",
+              "fe_name": "Duration",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The time period during which the Helper gives assistence to the Benefited_party.  'Several nations helped ours during our most difficult years.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S21",
+              "fe_name": "Instrument",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "An entity used by the Helper in service of the Benefited_party's accomplishing their Goal.  'Actually, he was born in his parents' Dodge Durango, with Sheree Benefield beginning to give birth as his dad, Jon Benefield, held the wheel with his left hand, helped her with his right and maneuvered the sport utility vehicle up the I-65 exit ramp at Warrior.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S24",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the Manner in which a Helper assists a Benefited_party.   'The doorman assisted Harry into the car with enthusiasm.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S27",
+              "fe_name": "Means",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "An action that the Helper undertakes in service of the Benefited_party's Goal.  ' Her teachers and her parents helped her by reading sections to her and by outlining some of the chapters.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S29",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the Place where the Assistance occurs. 'The police assisted Harry in finding his cat in front of his house.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S30",
+              "fe_name": "Purpose",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The situation that the Helper wishes to bring about by helping the Benefited_party to acheive the Goal.  Note that this FE should normally be used only when this situation is separate from the Goal.  'I helped her with the problem just to show her that it could be done.'",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F0.3",
+          "node_id": "N0",
+          "frame": "Cause_to_resume",
+          "trigger": "revise",
+          "offset": 22,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Agent",
+              "text": "B"
+            },
+            {
+              "fe": "Process",
+              "text": "a paper"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S3",
+              "fe_name": "Agent",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "B",
+              "definition": "A sentient being acts with the intention of causing a process to begin again. 'The driver restarted the truck after it stalled.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S6",
+              "fe_name": "Process",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "a paper",
+              "definition": "The process which begins again after a suspension.",
+              "source": "framenet"
+            },
+            {
+              "id": "S10",
+              "fe_name": "Cause",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "An animate or inanimate entity, a force, or event that causes the process to resume. Volitionality is not a necessary characteristic of Causes.  'The spring rains restarted the flow of the stream.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S13",
+              "fe_name": "Hiatus",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The period of time during which the process is suspended. 'The two countries revived diplomatic relations after a lull of five years.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S16",
+              "fe_name": "Duration_of_final_state",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The length of time for which the Process continues after being started by the Agent.  'The project was restarted for several weeks before it was permanently abandoned.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S19",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "A description of the manner in which the Agent causes the resumption of the Process.  'Japanese banks have been rapidly reviving business activity.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S22",
+              "fe_name": "Means",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The intentional act performed by the Agent that results in the resumption of the Process.  'He managed to revive the controversy by leaking the story to several tabloid magazines.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S25",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The location where the Agent causes the Process to resume.  'The two nations revived relations in Geneva during the latest round of talks.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S28",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The time at which the process is restarted. 'This state reinstated the death penalty in 1975.'",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F0.4",
+          "node_id": "N0",
+          "frame": "Text",
+          "trigger": "paper",
+          "offset": 31,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Text",
+              "text": "paper"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S4",
+              "fe_name": "Text",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "paper",
+              "definition": "The Text is the entity that contains linguistic information. This an incorporated FE for each LU in this frame.",
+              "source": "framenet"
+            },
+            {
+              "id": "S17",
+              "fe_name": "Author",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Author is the person who produced a particular Text.  'I'm glad I bought and read Robbins's book.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S20",
+              "fe_name": "Medium",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Medium is the language in which a text is composed, or the physical medium (radio, ink) in which it is distributed.  'Science articles in Greek are difficult to understand for me.'  'It's prudent to pay attention to radio bulletins.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S23",
+              "fe_name": "Topic",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Topic is what the Text is about.'I read a book about knitting.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S26",
+              "fe_name": "Use",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The use for which the text was produced; its purpose.   'She read through the bicycle's construction manual.'",
+              "source": "framenet"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    "N1": {
+      "node_id": "N1",
+      "status": "fgd_ok",
+      "observations": [
+        {
+          "id": "F1.1",
+          "node_id": "N1",
+          "frame": "Statement",
+          "trigger": "suggested",
+          "offset": 2,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Message",
+              "text": "wording changes"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S31",
+              "fe_name": "Message",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "wording changes",
+              "definition": "The Message is the FE that identifies the content of what the Speaker is communicating to the Addressee.  It can be expressed as a clause or as a noun phrase. 'Evelyn said that she was not ready to leave.' 'Evelyn explained that she had seen him before.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S33",
+              "fe_name": "Medium",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Medium is the physical entity or channel used by the Speaker to transmit the statement. 'Kim preached to me over the phone.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S35",
+              "fe_name": "Speaker",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Speaker is the sentient entity that produces the Message (whether spoken or written).  It is normally expressed as the External Argument of predicative uses of the target\t word, or as the Genitive modifier of the noun. 'Evelyn spoke feelingly about what happened.' 'Evelyn made a persuasive statement.' 'Evelyn's statement was quite persuasive.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S37",
+              "fe_name": "Topic",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Topic is the subject matter to which the Message pertains. It is normally expressed as a PP Complement headed by \"about\", but in some cases it can appear as a direct object. 'Evelyn spoke candidly about her past.' 'The teacher mentioned the recent campus incidents.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S38",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Manner of performing an action.",
+              "source": "framenet"
+            },
+            {
+              "id": "S40",
+              "fe_name": "Means",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "An act whereby the Speaker makes a Message. 'Bilio commented on the paper by scrawling innumerable post-its in a range of colors and sticking them all over it.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S42",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The FE specifies the location where the Message takes place. 'In some remarks at the National Press Club, Mr. Keating said he would make a better prime minister tha nMr. Hawke.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S44",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Time at which the Message is made.",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F1.2",
+          "node_id": "N1",
+          "frame": "Undergo_change",
+          "trigger": "changes",
+          "offset": 20,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Entity",
+              "text": "wording"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S32",
+              "fe_name": "Entity",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "wording",
+              "definition": "The concrete or abstract entity that undergoes a change.   'How pleasing to see that Martha has changed now.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S34",
+              "fe_name": "Final_category",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The type of Entity that results from the change.",
+              "source": "framenet"
+            },
+            {
+              "id": "S36",
+              "fe_name": "Initial_category",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The category that the Entity belongs to before it undergoes the change.  'The viccar changed from a professional clergyman into an anti-ecclesiastical activist.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S39",
+              "fe_name": "Cause",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "An event or state that causes the change to take place.  'Doctors' practices have changed due to concerns over medical litigation.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S41",
+              "fe_name": "Degree",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The extent to which the initial and final categories, situations, or qualities differ from each other.  'Industrial economics has changed a lot during the last two decades'",
+              "source": "framenet"
+            },
+            {
+              "id": "S43",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Any description of the Change event which is not covered by more specific FEs, including epistemic modification (probably, presumably, mysteriously), secondary effects (quietly, loudly), and general descriptions comparing events (the same way).   'He also identified all of the places where cancer rates or pollution levels changed quickly over short periods of time.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S45",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The location that the change takes place.",
+              "source": "framenet"
+            },
+            {
+              "id": "S46",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The time at which the Entity undergoes the transformation.  'Then she turned into a lizard.'",
+              "source": "framenet"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    }
+  },
+  "semantic_deltas": [
+    {
+      "action": {
+        "node_id": "N0",
+        "relation": "HasSubEvent",
+        "status": "ok",
+        "purpose": "Explore a possible contribution within a joint revision.",
+        "reason": null,
+        "call_ids": [
+          "L00003"
+        ],
+        "cached_result": null,
+        "idea_id": "H1",
+        "anchor_ref": "N0",
+        "focus_text": null,
+        "assumptions": [],
+        "source_kind": "situation",
+        "reading_status": "source_text"
+      },
+      "new_nodes": [
+        {
+          "id": "N1",
+          "text": "A suggested wording changes for B to review.",
+          "kind": "situation",
+          "role_bindings": {
+            "x": "A",
+            "others": [
+              "B"
+            ]
+          },
+          "origin": "expansion",
+          "epistemic_status": "hypothetical",
+          "conditions": [],
+          "local_path": "N0: A previously helped B revise a paper. → HasSubEvent → N1"
+        }
+      ],
+      "new_edges": [
+        {
+          "id": "E1",
+          "head": "N0",
+          "tail": "N1",
+          "relation": "HasSubEvent",
+          "step": 1,
+          "anchor_ref": "N0",
+          "assumptions": [],
+          "source_kind": "situation",
+          "reading_status": "source_text",
+          "extra_conditions": [],
+          "conditions": []
+        }
+      ],
+      "new_fgd": [
+        {
+          "node_id": "N1",
+          "status": "fgd_ok",
+          "observations": [
+            {
+              "id": "F1.1",
+              "node_id": "N1",
+              "frame": "Statement",
+              "trigger": "suggested",
+              "offset": 2,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Message",
+                  "text": "wording changes"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S31",
+                  "fe_name": "Message",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "wording changes",
+                  "definition": "The Message is the FE that identifies the content of what the Speaker is communicating to the Addressee.  It can be expressed as a clause or as a noun phrase. 'Evelyn said that she was not ready to leave.' 'Evelyn explained that she had seen him before.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S33",
+                  "fe_name": "Medium",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Medium is the physical entity or channel used by the Speaker to transmit the statement. 'Kim preached to me over the phone.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S35",
+                  "fe_name": "Speaker",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Speaker is the sentient entity that produces the Message (whether spoken or written).  It is normally expressed as the External Argument of predicative uses of the target\t word, or as the Genitive modifier of the noun. 'Evelyn spoke feelingly about what happened.' 'Evelyn made a persuasive statement.' 'Evelyn's statement was quite persuasive.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S37",
+                  "fe_name": "Topic",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Topic is the subject matter to which the Message pertains. It is normally expressed as a PP Complement headed by \"about\", but in some cases it can appear as a direct object. 'Evelyn spoke candidly about her past.' 'The teacher mentioned the recent campus incidents.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S38",
+                  "fe_name": "Manner",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Manner of performing an action.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S40",
+                  "fe_name": "Means",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "An act whereby the Speaker makes a Message. 'Bilio commented on the paper by scrawling innumerable post-its in a range of colors and sticking them all over it.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S42",
+                  "fe_name": "Place",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The FE specifies the location where the Message takes place. 'In some remarks at the National Press Club, Mr. Keating said he would make a better prime minister tha nMr. Hawke.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S44",
+                  "fe_name": "Time",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Time at which the Message is made.",
+                  "source": "framenet"
+                }
+              ]
+            },
+            {
+              "id": "F1.2",
+              "node_id": "N1",
+              "frame": "Undergo_change",
+              "trigger": "changes",
+              "offset": 20,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Entity",
+                  "text": "wording"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S32",
+                  "fe_name": "Entity",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "wording",
+                  "definition": "The concrete or abstract entity that undergoes a change.   'How pleasing to see that Martha has changed now.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S34",
+                  "fe_name": "Final_category",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The type of Entity that results from the change.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S36",
+                  "fe_name": "Initial_category",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The category that the Entity belongs to before it undergoes the change.  'The viccar changed from a professional clergyman into an anti-ecclesiastical activist.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S39",
+                  "fe_name": "Cause",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "An event or state that causes the change to take place.  'Doctors' practices have changed due to concerns over medical litigation.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S41",
+                  "fe_name": "Degree",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The extent to which the initial and final categories, situations, or qualities differ from each other.  'Industrial economics has changed a lot during the last two decades'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S43",
+                  "fe_name": "Manner",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Any description of the Change event which is not covered by more specific FEs, including epistemic modification (probably, presumably, mysteriously), secondary effects (quietly, loudly), and general descriptions comparing events (the same way).   'He also identified all of the places where cancer rates or pollution levels changed quickly over short periods of time.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S45",
+                  "fe_name": "Place",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The location that the change takes place.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S46",
+                  "fe_name": "Time",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The time at which the Entity undergoes the transformation.  'Then she turned into a lizard.'",
+                  "source": "framenet"
+                }
+              ]
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "newly_supported_old_nodes_or_edges": [],
+      "rejected_summary": {}
+    }
+  ],
+  "reasoning": [
+    {
+      "round": 1,
+      "status": "ok",
+      "call_ids": [
+        "L00002"
+      ],
+      "updates": [
+        {
+          "op": "add",
+          "idea_id": "H1",
+          "status": "applied",
+          "cited": [
+            "N0"
+          ],
+          "supporting_path_refs": [],
+          "hypothetical_refs": [],
+          "extra_conditions": [],
+          "new_evidence": []
+        }
+      ],
+      "next_action": {
+        "anchor_ref": "N0",
+        "relation": "HasSubEvent",
+        "idea_id": "H1",
+        "purpose": "Explore a possible contribution within a joint revision.",
+        "focus_text": null,
+        "assumptions": []
+      },
+      "lookup": [],
+      "input_bytes": 4485,
+      "omitted_fes": 20,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A previously helped B revise a paper.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A previously helped B revise a paper.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A previously helped B revise a paper.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A previously helped B revise a paper.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HinderedBy",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A previously helped B revise a paper.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "Causes",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A previously helped B revise a paper.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xReason",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A previously helped B revise a paper.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xNeed",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A previously helped B revise a paper.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xAttr",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        }
+      ],
+      "mentions": [],
+      "action_visibility": "offered",
+      "stop_reason": null
+    },
+    {
+      "round": 2,
+      "status": "ok",
+      "call_ids": [
+        "L00004"
+      ],
+      "updates": [
+        {
+          "op": "refine",
+          "idea_id": "H1",
+          "status": "applied",
+          "cited": [
+            "N1"
+          ],
+          "supporting_path_refs": [
+            [
+              "E1"
+            ]
+          ],
+          "hypothetical_refs": [
+            "N1"
+          ],
+          "extra_conditions": [],
+          "new_evidence": [
+            "N1"
+          ]
+        }
+      ],
+      "next_action": null,
+      "lookup": [],
+      "input_bytes": 5355,
+      "omitted_fes": 6,
+      "shortlist": [
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A suggested wording changes for B to review.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A suggested wording changes for B to review.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A suggested wording changes for B to review.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A previously helped B revise a paper.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A previously helped B revise a paper.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xReact",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A previously helped B revise a paper.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xWant",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "situation",
+          "anchor_brief": "A previously helped B revise a paper.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xIntent",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A suggested wording changes for B to review.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HinderedBy",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        }
+      ],
+      "mentions": [],
+      "stop_reason": null
+    }
+  ],
+  "frontier": {
+    "indexed_items": 30,
+    "exposed_items": 16,
+    "idea_sources": {
+      "H1": [
+        "N0"
+      ]
+    }
+  },
+  "ideas": [
+    {
+      "id": "H1",
+      "hypothesis": "A may know the edits A helped with.",
+      "need": "Distinguish suggestions A made from the final changes B chose.",
+      "status": "active",
+      "parents": [],
+      "updated": 2,
+      "source_refs": [
+        "N0",
+        "N1"
+      ],
+      "supporting_path_refs": [
+        [
+          "E1"
+        ]
+      ],
+      "hypothetical_refs": [
+        "N1"
+      ],
+      "extra_conditions": []
+    }
+  ],
+  "knowledge_candidates": [],
+  "outcome": {
+    "stop_reason": "reasoning_stop",
+    "engineering_completed": true,
+    "discovery_found": true,
+    "target_ready": false
+  }
+}

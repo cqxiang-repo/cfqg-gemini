@@ -1,0 +1,251 @@
+{
+  "graph": {
+    "root_id": "N0",
+    "nodes": [
+      {
+        "id": "N0",
+        "text": "A bought a used car.",
+        "kind": "situation",
+        "x": "A",
+        "others": [],
+        "depth": 0,
+        "origin": "claim",
+        "epistemic_status": "claim_asserted",
+        "step": 0,
+        "context": [],
+        "fgd_status": "fgd_unavailable",
+        "frame_observation_ids": []
+      },
+      {
+        "id": "N1",
+        "text": "A inspected the vehicle.",
+        "kind": "situation",
+        "x": "A",
+        "others": [],
+        "depth": 1,
+        "origin": "expansion",
+        "epistemic_status": "hypothetical",
+        "step": 1,
+        "context": [],
+        "fgd_status": "pending",
+        "frame_observation_ids": []
+      },
+      {
+        "id": "N2",
+        "text": "A read the inspection paperwork.",
+        "kind": "situation",
+        "x": "A",
+        "others": [],
+        "depth": 1,
+        "origin": "expansion",
+        "epistemic_status": "hypothetical",
+        "step": 1,
+        "context": [],
+        "fgd_status": "pending",
+        "frame_observation_ids": []
+      },
+      {
+        "id": "N3",
+        "text": "A compared the reported tire wear.",
+        "kind": "situation",
+        "x": "A",
+        "others": [],
+        "depth": 2,
+        "origin": "expansion",
+        "epistemic_status": "hypothetical",
+        "step": 1,
+        "context": [],
+        "fgd_status": "pending",
+        "frame_observation_ids": []
+      }
+    ],
+    "edges": [
+      {
+        "id": "E1",
+        "head": "N0",
+        "tail": "N1",
+        "relation": "HasSubEvent",
+        "step": 1,
+        "conditions": []
+      },
+      {
+        "id": "E2",
+        "head": "N0",
+        "tail": "N2",
+        "relation": "HasSubEvent",
+        "step": 1,
+        "conditions": []
+      },
+      {
+        "id": "E3",
+        "head": "N1",
+        "tail": "N3",
+        "relation": "HasSubEvent",
+        "step": 1,
+        "conditions": []
+      },
+      {
+        "id": "E4",
+        "head": "N2",
+        "tail": "N3",
+        "relation": "HasSubEvent",
+        "step": 1,
+        "conditions": []
+      }
+    ],
+    "slots": [],
+    "eligibility": {
+      "N0": {
+        "isAfter": "eligible",
+        "HasSubEvent": "eligible",
+        "isBefore": "eligible",
+        "HinderedBy": "eligible",
+        "Causes": "eligible",
+        "xReason": "eligible",
+        "isFilledBy": "filler_only",
+        "xNeed": "eligible",
+        "xAttr": "eligible",
+        "xEffect": "eligible",
+        "xReact": "eligible",
+        "xWant": "eligible",
+        "xIntent": "eligible",
+        "oEffect": "head_roles_or_scope",
+        "oReact": "head_roles_or_scope",
+        "oWant": "head_roles_or_scope",
+        "ObjectUse": "entity_anchor_required",
+        "AtLocation": "entity_anchor_required",
+        "MadeUpOf": "entity_anchor_required",
+        "HasProperty": "entity_anchor_required",
+        "CapableOf": "entity_anchor_required",
+        "Desires": "entity_anchor_required",
+        "NotDesires": "entity_anchor_required"
+      },
+      "N1": {
+        "isAfter": "eligible",
+        "HasSubEvent": "eligible",
+        "isBefore": "eligible",
+        "HinderedBy": "eligible",
+        "Causes": "eligible",
+        "xReason": "eligible",
+        "isFilledBy": "filler_only",
+        "xNeed": "eligible",
+        "xAttr": "eligible",
+        "xEffect": "eligible",
+        "xReact": "eligible",
+        "xWant": "eligible",
+        "xIntent": "eligible",
+        "oEffect": "head_roles_or_scope",
+        "oReact": "head_roles_or_scope",
+        "oWant": "head_roles_or_scope",
+        "ObjectUse": "entity_anchor_required",
+        "AtLocation": "entity_anchor_required",
+        "MadeUpOf": "entity_anchor_required",
+        "HasProperty": "entity_anchor_required",
+        "CapableOf": "entity_anchor_required",
+        "Desires": "entity_anchor_required",
+        "NotDesires": "entity_anchor_required"
+      },
+      "N2": {
+        "isAfter": "eligible",
+        "HasSubEvent": "eligible",
+        "isBefore": "eligible",
+        "HinderedBy": "eligible",
+        "Causes": "eligible",
+        "xReason": "eligible",
+        "isFilledBy": "filler_only",
+        "xNeed": "eligible",
+        "xAttr": "eligible",
+        "xEffect": "eligible",
+        "xReact": "eligible",
+        "xWant": "eligible",
+        "xIntent": "eligible",
+        "oEffect": "head_roles_or_scope",
+        "oReact": "head_roles_or_scope",
+        "oWant": "head_roles_or_scope",
+        "ObjectUse": "entity_anchor_required",
+        "AtLocation": "entity_anchor_required",
+        "MadeUpOf": "entity_anchor_required",
+        "HasProperty": "entity_anchor_required",
+        "CapableOf": "entity_anchor_required",
+        "Desires": "entity_anchor_required",
+        "NotDesires": "entity_anchor_required"
+      },
+      "N3": {
+        "isAfter": "max_depth",
+        "HasSubEvent": "max_depth",
+        "isBefore": "max_depth",
+        "HinderedBy": "max_depth",
+        "Causes": "max_depth",
+        "xReason": "max_depth",
+        "isFilledBy": "filler_only",
+        "xNeed": "max_depth",
+        "xAttr": "max_depth",
+        "xEffect": "max_depth",
+        "xReact": "max_depth",
+        "xWant": "max_depth",
+        "xIntent": "max_depth",
+        "oEffect": "max_depth",
+        "oReact": "max_depth",
+        "oWant": "max_depth",
+        "ObjectUse": "max_depth",
+        "AtLocation": "max_depth",
+        "MadeUpOf": "max_depth",
+        "HasProperty": "max_depth",
+        "CapableOf": "max_depth",
+        "Desires": "max_depth",
+        "NotDesires": "max_depth"
+      }
+    },
+    "entity_anchors": []
+  },
+  "ideas": [
+    {
+      "id": "H1",
+      "hypothesis": "Knowledge channel 1.",
+      "need": "Find independent evidence.",
+      "status": "active",
+      "parents": [],
+      "updated": 1,
+      "source_refs": [
+        "N3"
+      ],
+      "supporting_path_refs": [
+        [
+          "E1",
+          "E3"
+        ]
+      ],
+      "hypothetical_refs": [
+        "N3",
+        "N1"
+      ],
+      "extra_conditions": [
+        "B has independent notes."
+      ]
+    },
+    {
+      "id": "H2",
+      "hypothesis": "Knowledge channel 2.",
+      "need": "Find independent evidence.",
+      "status": "active",
+      "parents": [],
+      "updated": 2,
+      "source_refs": [
+        "N3"
+      ],
+      "supporting_path_refs": [
+        [
+          "E2",
+          "E4"
+        ]
+      ],
+      "hypothetical_refs": [
+        "N3",
+        "N2"
+      ],
+      "extra_conditions": [
+        "B has independent notes."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1203 @@
+{
+  "manifest": {
+    "schema_version": "semantic-coexploration-v1-targeted",
+    "run_id": "96a8f9a7b99745c88ec877eab795b55b",
+    "code_revision": "1965d0c5fc6e70ed09ced617e7ffe0fa1f380e40",
+    "started_at": "2026-12-09T07:59:34.815261+00:00",
+    "finished_at": "2026-12-09T07:59:35.317527+00:00",
+    "mode": "scripted_co_explore",
+    "config_hash": "2f0ff4e90b33f7665e1033f4892db7d4439b9a31206d734afb78422192f2cf16",
+    "registry_hash": "1fa8e9405347bdb0d94ed68a41b57ea060792224dbb5eaa0bb35f925dc283d49",
+    "prompt_version": "semantic-coexploration-v1-targeted",
+    "prompt_hash": "ee294b87c5a48576983ec814bea96ce185e6379f8b6eee5404f24dcd40c311a7",
+    "seed": 42,
+    "model": "fixture",
+    "provider": null,
+    "fgd": {
+      "mode": "fake",
+      "model_version": "error",
+      "remote_fallback": false,
+      "setup_seconds": 0.0,
+      "reason": null,
+      "policy": "eager_all"
+    }
+  },
+  "claim_id": "fgd-parser-error",
+  "claim": "我是你的小学同学。",
+  "status": "completed",
+  "analysis_status": "ok",
+  "graph": {
+    "root_id": "N0",
+    "nodes": [
+      {
+        "id": "N0",
+        "text": "A and B were elementary school classmates.",
+        "kind": "state",
+        "x": "A",
+        "others": [
+          "B"
+        ],
+        "depth": 0,
+        "origin": "claim",
+        "epistemic_status": "claim_asserted",
+        "step": 0,
+        "context": [],
+        "fgd_status": "fgd_error",
+        "frame_observation_ids": []
+      },
+      {
+        "id": "N1",
+        "text": "A and B attended an elementary school lesson together.",
+        "kind": "situation",
+        "x": "A",
+        "others": [
+          "B"
+        ],
+        "depth": 1,
+        "origin": "expansion",
+        "epistemic_status": "hypothetical",
+        "step": 1,
+        "context": [],
+        "fgd_status": "fgd_error",
+        "frame_observation_ids": []
+      },
+      {
+        "id": "N2",
+        "text": "A and B worked on a small-group classroom exercise.",
+        "kind": "situation",
+        "x": "A",
+        "others": [
+          "B"
+        ],
+        "depth": 2,
+        "origin": "expansion",
+        "epistemic_status": "hypothetical",
+        "step": 2,
+        "context": [
+          [
+            "N1",
+            "They were assigned to the same group."
+          ]
+        ],
+        "fgd_status": "fgd_error",
+        "frame_observation_ids": []
+      }
+    ],
+    "edges": [
+      {
+        "id": "E1",
+        "head": "N0",
+        "tail": "N1",
+        "relation": "HasSubEvent",
+        "step": 1,
+        "anchor_ref": "N0",
+        "focus_text": "The shared schooling described by the relationship.",
+        "assumptions": [],
+        "source_kind": "state",
+        "reading_status": "proposed_reading",
+        "extra_conditions": [],
+        "conditions": []
+      },
+      {
+        "id": "E2",
+        "head": "N1",
+        "tail": "N2",
+        "relation": "HasSubEvent",
+        "step": 2,
+        "anchor_ref": "N1",
+        "assumptions": [],
+        "source_kind": "situation",
+        "reading_status": "source_text",
+        "extra_conditions": [
+          "They were assigned to the same group."
+        ],
+        "conditions": [
+          "They were assigned to the same group."
+        ]
+      }
+    ],
+    "slots": [],
+    "eligibility": {
+      "N0": {
+        "isAfter": "eligible",
+        "HasSubEvent": "eligible",
+        "isBefore": "eligible",
+        "HinderedBy": "eligible",
+        "Causes": "eligible",
+        "xReason": "eligible",
+        "isFilledBy": "filler_only",
+        "xNeed": "eligible",
+        "xAttr": "eligible",
+        "xEffect": "eligible",
+        "xReact": "eligible",
+        "xWant": "eligible",
+        "xIntent": "eligible",
+        "oEffect": "eligible",
+        "oReact": "eligible",
+        "oWant": "eligible",
+        "ObjectUse": "entity_anchor_required",
+        "AtLocation": "entity_anchor_required",
+        "MadeUpOf": "entity_anchor_required",
+        "HasProperty": "entity_anchor_required",
+        "CapableOf": "entity_anchor_required",
+        "Desires": "entity_anchor_required",
+        "NotDesires": "entity_anchor_required"
+      },
+      "N1": {
+        "isAfter": "eligible",
+        "HasSubEvent": "eligible",
+        "isBefore": "eligible",
+        "HinderedBy": "eligible",
+        "Causes": "eligible",
+        "xReason": "eligible",
+        "isFilledBy": "filler_only",
+        "xNeed": "eligible",
+        "xAttr": "eligible",
+        "xEffect": "eligible",
+        "xReact": "eligible",
+        "xWant": "eligible",
+        "xIntent": "eligible",
+        "oEffect": "eligible",
+        "oReact": "eligible",
+        "oWant": "eligible",
+        "ObjectUse": "entity_anchor_required",
+        "AtLocation": "entity_anchor_required",
+        "MadeUpOf": "entity_anchor_required",
+        "HasProperty": "entity_anchor_required",
+        "CapableOf": "entity_anchor_required",
+        "Desires": "entity_anchor_required",
+        "NotDesires": "entity_anchor_required"
+      },
+      "N2": {
+        "isAfter": "max_depth",
+        "HasSubEvent": "max_depth",
+        "isBefore": "max_depth",
+        "HinderedBy": "max_depth",
+        "Causes": "max_depth",
+        "xReason": "max_depth",
+        "isFilledBy": "filler_only",
+        "xNeed": "max_depth",
+        "xAttr": "max_depth",
+        "xEffect": "max_depth",
+        "xReact": "max_depth",
+        "xWant": "max_depth",
+        "xIntent": "max_depth",
+        "oEffect": "max_depth",
+        "oReact": "max_depth",
+        "oWant": "max_depth",
+        "ObjectUse": "max_depth",
+        "AtLocation": "max_depth",
+        "MadeUpOf": "max_depth",
+        "HasProperty": "max_depth",
+        "CapableOf": "max_depth",
+        "Desires": "max_depth",
+        "NotDesires": "max_depth"
+      }
+    },
+    "entity_anchors": []
+  },
+  "actions": [
+    {
+      "node_id": "N0",
+      "relation": "HasSubEvent",
+      "added": [
+        "N1"
+      ],
+      "edges_added": [
+        "E1"
+      ],
+      "candidates": [
+        {
+          "index": 0,
+          "status": "node_created",
+          "node_id": "N1",
+          "edge_id": "E1",
+          "created": true,
+          "semantic_review": "unchecked"
+        }
+      ],
+      "rejected": [],
+      "call_ids": [
+        "L00003"
+      ],
+      "attempt": 1,
+      "action_key": [
+        "N0",
+        "The shared schooling described by the relationship",
+        "HasSubEvent",
+        []
+      ],
+      "anchor_ref": "N0",
+      "focus_text": "The shared schooling described by the relationship.",
+      "assumptions": [],
+      "source_kind": "state",
+      "reading_status": "proposed_reading",
+      "status": "ok",
+      "step": 1
+    },
+    {
+      "node_id": "N1",
+      "relation": "HasSubEvent",
+      "added": [
+        "N2"
+      ],
+      "edges_added": [
+        "E2"
+      ],
+      "candidates": [
+        {
+          "index": 0,
+          "status": "node_created",
+          "node_id": "N2",
+          "edge_id": "E2",
+          "created": true,
+          "semantic_review": "unchecked"
+        }
+      ],
+      "rejected": [],
+      "call_ids": [
+        "L00005"
+      ],
+      "attempt": 1,
+      "action_key": [
+        "N1",
+        "",
+        "HasSubEvent",
+        []
+      ],
+      "anchor_ref": "N1",
+      "focus_text": null,
+      "assumptions": [],
+      "source_kind": "situation",
+      "reading_status": "source_text",
+      "status": "ok",
+      "step": 2
+    }
+  ],
+  "fgd": [
+    {
+      "status": "fgd_error",
+      "frames": [],
+      "errors": [
+        "RuntimeError: scripted local parser error"
+      ],
+      "cached": false,
+      "truncated_count": 0,
+      "seconds": 1.100008375942707e-05,
+      "node_id": "N0",
+      "slot_ids": [],
+      "model_version": "error"
+    },
+    {
+      "status": "fgd_error",
+      "frames": [],
+      "errors": [
+        "RuntimeError: scripted local parser error"
+      ],
+      "cached": false,
+      "truncated_count": 0,
+      "seconds": 8.499948307871819e-06,
+      "node_id": "N1",
+      "slot_ids": [],
+      "model_version": "error"
+    },
+    {
+      "status": "fgd_error",
+      "frames": [],
+      "errors": [
+        "RuntimeError: scripted local parser error"
+      ],
+      "cached": false,
+      "truncated_count": 0,
+      "seconds": 7.00005330145359e-06,
+      "node_id": "N2",
+      "slot_ids": [],
+      "model_version": "error"
+    }
+  ],
+  "usage": {
+    "model_calls": 6,
+    "input_tokens": 9648,
+    "output_tokens": 776,
+    "total_tokens": 10424,
+    "elapsed_seconds": 0.0005337002221494913,
+    "succeeded": 6,
+    "failed": 0,
+    "retry_calls": 0,
+    "estimated_calls": 6,
+    "budget_overrun": false,
+    "expansions": 2,
+    "attempted_expansions": 2,
+    "local_fgd_seconds": 2.650008536875248e-05
+  },
+  "claim_input": {
+    "original_claim": "我是你的小学同学。",
+    "semantic_text": "A and B were elementary school classmates.",
+    "role_legend": {
+      "A": "claimant",
+      "B": "verifier"
+    },
+    "provided_context": ""
+  },
+  "frame_annotations": {
+    "N0": {
+      "node_id": "N0",
+      "status": "fgd_error",
+      "observations": [],
+      "errors": [
+        "RuntimeError: scripted local parser error"
+      ]
+    },
+    "N1": {
+      "node_id": "N1",
+      "status": "fgd_error",
+      "observations": [],
+      "errors": [
+        "RuntimeError: scripted local parser error"
+      ]
+    },
+    "N2": {
+      "node_id": "N2",
+      "status": "fgd_error",
+      "observations": [],
+      "errors": [
+        "RuntimeError: scripted local parser error"
+      ]
+    }
+  },
+  "semantic_deltas": [
+    {
+      "action": {
+        "node_id": "N0",
+        "relation": "HasSubEvent",
+        "status": "ok",
+        "purpose": "Explore the shared schooling reading.",
+        "reason": null,
+        "call_ids": [
+          "L00003"
+        ],
+        "cached_result": null,
+        "idea_id": "H1",
+        "anchor_ref": "N0",
+        "focus_text": "The shared schooling described by the relationship.",
+        "assumptions": [],
+        "source_kind": "state",
+        "reading_status": "proposed_reading"
+      },
+      "new_nodes": [
+        {
+          "id": "N1",
+          "text": "A and B attended an elementary school lesson together.",
+          "kind": "situation",
+          "role_bindings": {
+            "x": "A",
+            "others": [
+              "B"
+            ]
+          },
+          "origin": "expansion",
+          "epistemic_status": "hypothetical",
+          "conditions": [],
+          "local_path": "N0: A and B were elementary school classmates. → HasSubEvent → N1"
+        }
+      ],
+      "new_edges": [
+        {
+          "id": "E1",
+          "head": "N0",
+          "tail": "N1",
+          "relation": "HasSubEvent",
+          "step": 1,
+          "anchor_ref": "N0",
+          "focus_text": "The shared schooling described by the relationship.",
+          "assumptions": [],
+          "source_kind": "state",
+          "reading_status": "proposed_reading",
+          "extra_conditions": [],
+          "conditions": []
+        }
+      ],
+      "new_fgd": [
+        {
+          "node_id": "N1",
+          "status": "fgd_error",
+          "observations": [],
+          "errors": [
+            "RuntimeError: scripted local parser error"
+          ]
+        }
+      ],
+      "newly_supported_old_nodes_or_edges": [],
+      "rejected_summary": {}
+    },
+    {
+      "action": {
+        "node_id": "N1",
+        "relation": "HasSubEvent",
+        "status": "ok",
+        "purpose": "Look for a component of the shared lesson.",
+        "reason": null,
+        "call_ids": [
+          "L00005"
+        ],
+        "cached_result": null,
+        "idea_id": "H2",
+        "anchor_ref": "N1",
+        "focus_text": null,
+        "assumptions": [],
+        "source_kind": "situation",
+        "reading_status": "source_text"
+      },
+      "new_nodes": [
+        {
+          "id": "N2",
+          "text": "A and B worked on a small-group classroom exercise.",
+          "kind": "situation",
+          "role_bindings": {
+            "x": "A",
+            "others": [
+              "B"
+            ]
+          },
+          "origin": "expansion",
+          "epistemic_status": "hypothetical",
+          "conditions": [
+            "They were assigned to the same group."
+          ],
+          "local_path": "N0: A and B were elementary school classmates. → HasSubEvent → N1\nN1: A and B attended an elementary school lesson together. → HasSubEvent → N2\nBranch assumption (N1): They were assigned to the same group."
+        }
+      ],
+      "new_edges": [
+        {
+          "id": "E2",
+          "head": "N1",
+          "tail": "N2",
+          "relation": "HasSubEvent",
+          "step": 2,
+          "anchor_ref": "N1",
+          "assumptions": [],
+          "source_kind": "situation",
+          "reading_status": "source_text",
+          "extra_conditions": [
+            "They were assigned to the same group."
+          ],
+          "conditions": [
+            "They were assigned to the same group."
+          ]
+        }
+      ],
+      "new_fgd": [
+        {
+          "node_id": "N2",
+          "status": "fgd_error",
+          "observations": [],
+          "errors": [
+            "RuntimeError: scripted local parser error"
+          ]
+        }
+      ],
+      "newly_supported_old_nodes_or_edges": [],
+      "rejected_summary": {}
+    }
+  ],
+  "reasoning": [
+    {
+      "round": 1,
+      "status": "ok",
+      "call_ids": [
+        "L00002"
+      ],
+      "updates": [
+        {
+          "op": "add",
+          "idea_id": "H1",
+          "status": "applied",
+          "cited": [
+            "N0"
+          ],
+          "supporting_path_refs": [],
+          "hypothetical_refs": [],
+          "extra_conditions": [],
+          "new_evidence": []
+        }
+      ],
+      "next_action": {
+        "anchor_ref": "N0",
+        "relation": "HasSubEvent",
+        "idea_id": "H1",
+        "purpose": "Explore the shared schooling reading.",
+        "focus_text": "The shared schooling described by the relationship.",
+        "assumptions": []
+      },
+      "lookup": [],
+      "input_bytes": 3500,
+      "omitted_fes": 0,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HinderedBy",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "Causes",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xReason",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xNeed",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xAttr",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        }
+      ],
+      "mentions": [],
+      "action_visibility": "offered",
+      "stop_reason": null
+    },
+    {
+      "round": 2,
+      "status": "ok",
+      "call_ids": [
+        "L00004"
+      ],
+      "updates": [
+        {
+          "op": "branch",
+          "idea_id": "H2",
+          "status": "applied",
+          "cited": [
+            "N1"
+          ],
+          "supporting_path_refs": [
+            [
+              "E1"
+            ]
+          ],
+          "hypothetical_refs": [
+            "N1"
+          ],
+          "extra_conditions": [],
+          "new_evidence": [
+            "N1"
+          ]
+        }
+      ],
+      "next_action": {
+        "anchor_ref": "N1",
+        "relation": "HasSubEvent",
+        "idea_id": "H2",
+        "purpose": "Look for a component of the shared lesson.",
+        "focus_text": null,
+        "assumptions": []
+      },
+      "lookup": [],
+      "input_bytes": 4634,
+      "omitted_fes": 0,
+      "shortlist": [
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xReact",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xWant",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xIntent",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HinderedBy",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        }
+      ],
+      "mentions": [],
+      "action_visibility": "offered",
+      "stop_reason": null
+    },
+    {
+      "round": 3,
+      "status": "ok",
+      "call_ids": [
+        "L00006"
+      ],
+      "updates": [
+        {
+          "op": "ready",
+          "idea_id": "H2",
+          "status": "applied",
+          "cited": [
+            "N2",
+            "E1",
+            "E2"
+          ],
+          "supporting_path_refs": [
+            [
+              "E1",
+              "E2"
+            ]
+          ],
+          "hypothetical_refs": [
+            "N1",
+            "N2"
+          ],
+          "extra_conditions": [
+            "They were assigned to the same group."
+          ],
+          "new_evidence": [
+            "E2",
+            "N2"
+          ]
+        }
+      ],
+      "next_action": null,
+      "lookup": [],
+      "input_bytes": 4973,
+      "omitted_fes": 0,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "oEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "Causes",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "oReact",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xReason",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "oWant",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xNeed",
+          "relation_group": "social",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xAttr",
+          "relation_group": "social",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        }
+      ],
+      "mentions": [],
+      "stop_reason": null
+    }
+  ],
+  "frontier": {
+    "indexed_items": 30,
+    "exposed_items": 24,
+    "idea_sources": {
+      "H1": [
+        "N0"
+      ],
+      "H2": [
+        "N0",
+        "N1"
+      ]
+    }
+  },
+  "ideas": [
+    {
+      "id": "H1",
+      "hypothesis": "A may know ordinary details of shared schooling.",
+      "need": "Find an activity that could provide direct experience.",
+      "status": "active",
+      "parents": [],
+      "updated": 1,
+      "source_refs": [
+        "N0"
+      ],
+      "supporting_path_refs": [],
+      "hypothetical_refs": [],
+      "extra_conditions": []
+    },
+    {
+      "id": "H2",
+      "hypothesis": "A may remember what a classroom activity required.",
+      "need": "Identify a specific type of task experienced by both pupils.",
+      "status": "ready",
+      "parents": [
+        "H1"
+      ],
+      "updated": 3,
+      "source_refs": [
+        "N0",
+        "N1",
+        "N2"
+      ],
+      "supporting_path_refs": [
+        [
+          "E1",
+          "E2"
+        ]
+      ],
+      "hypothetical_refs": [
+        "N1",
+        "N2"
+      ],
+      "extra_conditions": [
+        "They were assigned to the same group."
+      ],
+      "candidate": {
+        "knowledge": "The format of a shared classroom exercise.",
+        "firsthand_access": "Direct participants may recall how the exercise was organized.",
+        "verification": "Ask A for the format without suggesting it, then compare with B's separate recollection.",
+        "unconfirmed_prerequisites": [
+          "B recalls that particular exercise independently."
+        ]
+      }
+    }
+  ],
+  "knowledge_candidates": [
+    {
+      "idea_id": "H2",
+      "knowledge": "The format of a shared classroom exercise.",
+      "firsthand_access": "Direct participants may recall how the exercise was organized.",
+      "verification": "Ask A for the format without suggesting it, then compare with B's separate recollection.",
+      "unconfirmed_prerequisites": [
+        "B recalls that particular exercise independently."
+      ],
+      "extra_conditions": [
+        "They were assigned to the same group."
+      ],
+      "source_refs": [
+        "N0",
+        "N1",
+        "N2"
+      ],
+      "supporting_path_refs": [
+        [
+          "E1",
+          "E2"
+        ]
+      ],
+      "hypothetical_refs": [
+        "N1",
+        "N2"
+      ]
+    }
+  ],
+  "outcome": {
+    "stop_reason": "reasoning_stop",
+    "engineering_completed": true,
+    "discovery_found": true,
+    "target_ready": true
+  }
+}

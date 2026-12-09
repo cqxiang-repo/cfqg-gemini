@@ -1,0 +1,493 @@
+{
+  "fgd-empty": {
+    "claim": "我是你的小学同学。",
+    "status": "completed",
+    "outcome": {
+      "stop_reason": "reasoning_stop",
+      "engineering_completed": true,
+      "discovery_found": true,
+      "target_ready": true
+    },
+    "graph_nodes": 3,
+    "stage_calls": {
+      "analysis": 1,
+      "reasoning": 3,
+      "expansion": 2
+    },
+    "local_fgd": "fake",
+    "token_budget": 18000,
+    "fgd": [
+      {
+        "node_id": "N0",
+        "status": "fgd_empty",
+        "slots": 0
+      },
+      {
+        "node_id": "N1",
+        "status": "fgd_empty",
+        "slots": 0
+      },
+      {
+        "node_id": "N2",
+        "status": "fgd_empty",
+        "slots": 0
+      }
+    ],
+    "estimated_tokens": {
+      "input_tokens": 9648,
+      "output_tokens": 776,
+      "total_tokens": 10424
+    },
+    "remote_llm_calls": 0
+  },
+  "fgd-fixture-success": {
+    "claim": "我是你的小学同学。",
+    "status": "completed",
+    "outcome": {
+      "stop_reason": "reasoning_stop",
+      "engineering_completed": true,
+      "discovery_found": true,
+      "target_ready": true
+    },
+    "graph_nodes": 3,
+    "stage_calls": {
+      "analysis": 1,
+      "reasoning": 3,
+      "expansion": 2
+    },
+    "local_fgd": "fake",
+    "token_budget": 18000,
+    "fgd": [
+      {
+        "node_id": "N0",
+        "status": "fgd_ok",
+        "slots": 1
+      },
+      {
+        "node_id": "N1",
+        "status": "fgd_ok",
+        "slots": 1
+      },
+      {
+        "node_id": "N2",
+        "status": "fgd_ok",
+        "slots": 1
+      }
+    ],
+    "estimated_tokens": {
+      "input_tokens": 9790,
+      "output_tokens": 776,
+      "total_tokens": 10566
+    },
+    "remote_llm_calls": 0
+  },
+  "fgd-parser-error": {
+    "claim": "我是你的小学同学。",
+    "status": "completed",
+    "outcome": {
+      "stop_reason": "reasoning_stop",
+      "engineering_completed": true,
+      "discovery_found": true,
+      "target_ready": true
+    },
+    "graph_nodes": 3,
+    "stage_calls": {
+      "analysis": 1,
+      "reasoning": 3,
+      "expansion": 2
+    },
+    "local_fgd": "fake",
+    "token_budget": 18000,
+    "fgd": [
+      {
+        "node_id": "N0",
+        "status": "fgd_error",
+        "slots": 0
+      },
+      {
+        "node_id": "N1",
+        "status": "fgd_error",
+        "slots": 0
+      },
+      {
+        "node_id": "N2",
+        "status": "fgd_error",
+        "slots": 0
+      }
+    ],
+    "estimated_tokens": {
+      "input_tokens": 9648,
+      "output_tokens": 776,
+      "total_tokens": 10424
+    },
+    "remote_llm_calls": 0
+  },
+  "fgd-unavailable": {
+    "claim": "我是你的小学同学。",
+    "status": "completed",
+    "outcome": {
+      "stop_reason": "reasoning_stop",
+      "engineering_completed": true,
+      "discovery_found": true,
+      "target_ready": true
+    },
+    "graph_nodes": 3,
+    "stage_calls": {
+      "analysis": 1,
+      "reasoning": 3,
+      "expansion": 2
+    },
+    "local_fgd": "unavailable",
+    "token_budget": 18000,
+    "fgd": [
+      {
+        "node_id": "N0",
+        "status": "fgd_unavailable",
+        "slots": 0
+      },
+      {
+        "node_id": "N1",
+        "status": "fgd_unavailable",
+        "slots": 0
+      },
+      {
+        "node_id": "N2",
+        "status": "fgd_unavailable",
+        "slots": 0
+      }
+    ],
+    "estimated_tokens": {
+      "input_tokens": 9655,
+      "output_tokens": 776,
+      "total_tokens": 10431
+    },
+    "remote_llm_calls": 0
+  },
+  "frontier-probe": {
+    "claim": "A repaired an archive cabinet.",
+    "status": "completed",
+    "outcome": {
+      "stop_reason": null,
+      "engineering_completed": true,
+      "discovery_found": false,
+      "target_ready": false
+    },
+    "graph_nodes": 120,
+    "stage_calls": {
+      "reasoning": 1,
+      "expansion": 1
+    },
+    "local_fgd": "unavailable",
+    "token_budget": 12000,
+    "fgd": [
+      {
+        "node_id": "N0",
+        "status": "fgd_unavailable",
+        "slots": 0
+      }
+    ],
+    "estimated_tokens": {
+      "input_tokens": 3157,
+      "output_tokens": 88,
+      "total_tokens": 3245
+    },
+    "remote_llm_calls": 0
+  },
+  "modal-neighbor": {
+    "claim": "我可能是你以前的邻居。",
+    "status": "completed",
+    "outcome": {
+      "stop_reason": "reasoning_stop",
+      "engineering_completed": true,
+      "discovery_found": true,
+      "target_ready": false
+    },
+    "graph_nodes": 2,
+    "stage_calls": {
+      "analysis": 1,
+      "reasoning": 2,
+      "expansion": 1
+    },
+    "local_fgd": "real_local",
+    "token_budget": 18000,
+    "fgd": [
+      {
+        "node_id": "N0",
+        "status": "fgd_ok",
+        "slots": 9
+      },
+      {
+        "node_id": "N1",
+        "status": "fgd_ok",
+        "slots": 17
+      }
+    ],
+    "estimated_tokens": {
+      "input_tokens": 6622,
+      "output_tokens": 367,
+      "total_tokens": 6989
+    },
+    "remote_llm_calls": 0
+  },
+  "negated-colleague": {
+    "claim": "我不是你的同事。",
+    "status": "completed",
+    "outcome": {
+      "stop_reason": "reasoning_stop",
+      "engineering_completed": true,
+      "discovery_found": false,
+      "target_ready": false
+    },
+    "graph_nodes": 1,
+    "stage_calls": {
+      "analysis": 1,
+      "reasoning": 1
+    },
+    "local_fgd": "real_local",
+    "token_budget": 18000,
+    "fgd": [
+      {
+        "node_id": "N0",
+        "status": "fgd_ok",
+        "slots": 6
+      }
+    ],
+    "estimated_tokens": {
+      "input_tokens": 2617,
+      "output_tokens": 105,
+      "total_tokens": 2722
+    },
+    "remote_llm_calls": 0
+  },
+  "ownership": {
+    "claim": "我有一辆车。",
+    "status": "completed",
+    "outcome": {
+      "stop_reason": "reasoning_stop",
+      "engineering_completed": true,
+      "discovery_found": false,
+      "target_ready": false
+    },
+    "graph_nodes": 2,
+    "stage_calls": {
+      "analysis": 1,
+      "reasoning": 2,
+      "expansion": 1
+    },
+    "local_fgd": "real_local",
+    "token_budget": 18000,
+    "fgd": [
+      {
+        "node_id": "N0",
+        "status": "fgd_ok",
+        "slots": 9
+      },
+      {
+        "node_id": "N1",
+        "status": "fgd_ok",
+        "slots": 31
+      }
+    ],
+    "estimated_tokens": {
+      "input_tokens": 6417,
+      "output_tokens": 361,
+      "total_tokens": 6778
+    },
+    "remote_llm_calls": 0
+  },
+  "paper-assistance": {
+    "claim": "我帮你改过论文。",
+    "status": "completed",
+    "outcome": {
+      "stop_reason": "reasoning_stop",
+      "engineering_completed": true,
+      "discovery_found": true,
+      "target_ready": false
+    },
+    "graph_nodes": 2,
+    "stage_calls": {
+      "analysis": 1,
+      "reasoning": 2,
+      "expansion": 1
+    },
+    "local_fgd": "real_local",
+    "token_budget": 18000,
+    "fgd": [
+      {
+        "node_id": "N0",
+        "status": "fgd_ok",
+        "slots": 30
+      },
+      {
+        "node_id": "N1",
+        "status": "fgd_ok",
+        "slots": 16
+      }
+    ],
+    "estimated_tokens": {
+      "input_tokens": 6635,
+      "output_tokens": 341,
+      "total_tokens": 6976
+    },
+    "remote_llm_calls": 0
+  },
+  "school-entity": {
+    "claim": "我是你的小学同学。",
+    "status": "completed",
+    "outcome": {
+      "stop_reason": "reasoning_stop",
+      "engineering_completed": true,
+      "discovery_found": false,
+      "target_ready": false
+    },
+    "graph_nodes": 2,
+    "stage_calls": {
+      "analysis": 1,
+      "reasoning": 2,
+      "expansion": 1
+    },
+    "local_fgd": "real_local",
+    "token_budget": 18000,
+    "fgd": [
+      {
+        "node_id": "N0",
+        "status": "fgd_ok",
+        "slots": 21
+      },
+      {
+        "node_id": "N1",
+        "status": "fgd_ok",
+        "slots": 7
+      }
+    ],
+    "estimated_tokens": {
+      "input_tokens": 6627,
+      "output_tokens": 393,
+      "total_tokens": 7020
+    },
+    "remote_llm_calls": 0
+  },
+  "school-experience": {
+    "claim": "我是你的小学同学。",
+    "status": "completed",
+    "outcome": {
+      "stop_reason": "reasoning_stop",
+      "engineering_completed": true,
+      "discovery_found": true,
+      "target_ready": true
+    },
+    "graph_nodes": 3,
+    "stage_calls": {
+      "analysis": 1,
+      "reasoning": 3,
+      "expansion": 2
+    },
+    "local_fgd": "real_local",
+    "token_budget": 18000,
+    "fgd": [
+      {
+        "node_id": "N0",
+        "status": "fgd_ok",
+        "slots": 21
+      },
+      {
+        "node_id": "N1",
+        "status": "fgd_ok",
+        "slots": 46
+      },
+      {
+        "node_id": "N2",
+        "status": "fgd_ok",
+        "slots": 18
+      }
+    ],
+    "estimated_tokens": {
+      "input_tokens": 10808,
+      "output_tokens": 776,
+      "total_tokens": 11584
+    },
+    "remote_llm_calls": 0
+  },
+  "used-car": {
+    "claim": "我之前买过一辆二手车。",
+    "status": "completed",
+    "outcome": {
+      "stop_reason": "reasoning_stop",
+      "engineering_completed": true,
+      "discovery_found": true,
+      "target_ready": false
+    },
+    "graph_nodes": 3,
+    "stage_calls": {
+      "analysis": 1,
+      "reasoning": 2,
+      "expansion": 1
+    },
+    "local_fgd": "real_local",
+    "token_budget": 18000,
+    "fgd": [
+      {
+        "node_id": "N0",
+        "status": "fgd_ok",
+        "slots": 16
+      },
+      {
+        "node_id": "N1",
+        "status": "fgd_ok",
+        "slots": 23
+      },
+      {
+        "node_id": "N2",
+        "status": "fgd_ok",
+        "slots": 24
+      }
+    ],
+    "estimated_tokens": {
+      "input_tokens": 7175,
+      "output_tokens": 413,
+      "total_tokens": 7588
+    },
+    "remote_llm_calls": 0
+  },
+  "school-experience-default-budget": {
+    "claim": "我是你的小学同学。",
+    "status": "budget_exhausted",
+    "outcome": {
+      "stop_reason": "budget",
+      "engineering_completed": false,
+      "discovery_found": true,
+      "target_ready": false
+    },
+    "graph_nodes": 3,
+    "stage_calls": {
+      "analysis": 1,
+      "reasoning": 2,
+      "expansion": 2
+    },
+    "local_fgd": "real_local",
+    "token_budget": 12000,
+    "fgd": [
+      {
+        "node_id": "N0",
+        "status": "fgd_ok",
+        "slots": 21
+      },
+      {
+        "node_id": "N1",
+        "status": "fgd_ok",
+        "slots": 46
+      },
+      {
+        "node_id": "N2",
+        "status": "fgd_ok",
+        "slots": 18
+      }
+    ],
+    "estimated_tokens": {
+      "input_tokens": 7681,
+      "output_tokens": 538,
+      "total_tokens": 8219
+    },
+    "remote_llm_calls": 0
+  }
+}

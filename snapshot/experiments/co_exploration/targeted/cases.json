@@ -1,0 +1,515 @@
+[
+  {
+    "id": "school-experience",
+    "claim": "我是你的小学同学。",
+    "replies": [
+      {
+        "stage": "analysis",
+        "response": {
+          "text": "A and B were elementary school classmates.",
+          "kind": "state",
+          "others": [
+            "B"
+          ],
+          "x": "A"
+        }
+      },
+      {
+        "stage": "reasoning",
+        "response": {
+          "updates": [
+            {
+              "op": "add",
+              "hypothesis": "A may know ordinary details of shared schooling.",
+              "need": "Find an activity that could provide direct experience.",
+              "source_refs": [
+                "N0"
+              ]
+            }
+          ],
+          "next_action": {
+            "anchor_ref": "N0",
+            "relation": "HasSubEvent",
+            "idea_id": "H1",
+            "purpose": "Explore the shared schooling reading.",
+            "focus_text": "The shared schooling described by the relationship."
+          },
+          "mentions": []
+        }
+      },
+      {
+        "stage": "expansion",
+        "response": {
+          "candidates": [
+            {
+              "text": "A and B attended an elementary school lesson together.",
+              "kind": "situation",
+              "others": [
+                "B"
+              ],
+              "x": "A"
+            }
+          ]
+        }
+      },
+      {
+        "stage": "reasoning",
+        "response": {
+          "updates": [
+            {
+              "op": "branch",
+              "parent_idea_id": "H1",
+              "hypothesis": "A may remember what a classroom activity required.",
+              "need": "Identify a specific type of task experienced by both pupils.",
+              "source_refs": [
+                "N1"
+              ]
+            }
+          ],
+          "next_action": {
+            "anchor_ref": "N1",
+            "relation": "HasSubEvent",
+            "idea_id": "H2",
+            "purpose": "Look for a component of the shared lesson."
+          },
+          "mentions": []
+        }
+      },
+      {
+        "stage": "expansion",
+        "response": {
+          "candidates": [
+            {
+              "text": "A and B worked on a small-group classroom exercise.",
+              "kind": "situation",
+              "others": [
+                "B"
+              ],
+              "x": "A",
+              "conditions": [
+                "They were assigned to the same group."
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "stage": "reasoning",
+        "response": {
+          "updates": [
+            {
+              "op": "ready",
+              "idea_id": "H2",
+              "knowledge": "The format of a shared classroom exercise.",
+              "firsthand_access": "Direct participants may recall how the exercise was organized.",
+              "verification": "Ask A for the format without suggesting it, then compare with B's separate recollection.",
+              "unconfirmed_prerequisites": [
+                "B recalls that particular exercise independently."
+              ],
+              "source_refs": [
+                "N2"
+              ],
+              "supporting_path_refs": [
+                [
+                  "E1",
+                  "E2"
+                ]
+              ],
+              "extra_conditions": [
+                "If A and B worked on a small-group classroom exercise."
+              ]
+            }
+          ],
+          "next_action": null,
+          "mentions": []
+        }
+      }
+    ]
+  },
+  {
+    "id": "school-entity",
+    "claim": "我是你的小学同学。",
+    "replies": [
+      {
+        "stage": "analysis",
+        "response": {
+          "text": "A and B were elementary school classmates.",
+          "kind": "state",
+          "others": [
+            "B"
+          ],
+          "x": "A"
+        }
+      },
+      {
+        "stage": "reasoning",
+        "response": {
+          "updates": [
+            {
+              "op": "add",
+              "hypothesis": "A may know details of a school they actually attended.",
+              "need": "Distinguish generic location patterns from knowledge of a particular school.",
+              "source_refs": [
+                "N0"
+              ]
+            }
+          ],
+          "next_action": {
+            "anchor_ref": "M1",
+            "relation": "AtLocation",
+            "idea_id": "H1",
+            "purpose": "Explore a generic location pattern without assuming a real school address."
+          },
+          "mentions": [
+            {
+              "source_ref": "N0",
+              "mention_text": "elementary school"
+            }
+          ]
+        }
+      },
+      {
+        "stage": "expansion",
+        "response": {
+          "candidates": [
+            {
+              "text": "An elementary school can be located in a residential neighborhood.",
+              "kind": "state",
+              "others": [],
+              "x": null
+            }
+          ]
+        }
+      },
+      {
+        "stage": "reasoning",
+        "response": {
+          "updates": [
+            {
+              "op": "no_gain",
+              "idea_id": "H1",
+              "reason": "A generic neighborhood pattern does not distinguish participation."
+            }
+          ],
+          "next_action": null,
+          "mentions": []
+        }
+      }
+    ]
+  },
+  {
+    "id": "used-car",
+    "claim": "我之前买过一辆二手车。",
+    "replies": [
+      {
+        "stage": "analysis",
+        "response": {
+          "text": "A previously bought a used car.",
+          "kind": "situation",
+          "others": [],
+          "x": "A"
+        }
+      },
+      {
+        "stage": "reasoning",
+        "response": {
+          "updates": [
+            {
+              "op": "add",
+              "hypothesis": "A may know purchase details from participating in the transaction.",
+              "need": "Find processes that would expose A to details.",
+              "source_refs": [
+                "N0"
+              ]
+            }
+          ],
+          "next_action": {
+            "anchor_ref": "N0",
+            "relation": "HasSubEvent",
+            "idea_id": "H1",
+            "purpose": "Explore possible steps in the purchase."
+          },
+          "mentions": []
+        }
+      },
+      {
+        "stage": "expansion",
+        "response": {
+          "candidates": [
+            {
+              "text": "A inspected the condition of the used car.",
+              "kind": "situation",
+              "others": [],
+              "x": "A"
+            },
+            {
+              "text": "A discussed the price with the seller.",
+              "kind": "situation",
+              "others": [
+                "B"
+              ],
+              "x": "A"
+            }
+          ]
+        }
+      },
+      {
+        "stage": "reasoning",
+        "response": {
+          "updates": [
+            {
+              "op": "branch",
+              "parent_idea_id": "H1",
+              "hypothesis": "A could know what they personally inspected.",
+              "need": "Separate a buyer's direct observations from general vehicle knowledge.",
+              "source_refs": [
+                "N1"
+              ]
+            }
+          ],
+          "next_action": null,
+          "mentions": []
+        }
+      }
+    ]
+  },
+  {
+    "id": "ownership",
+    "claim": "我有一辆车。",
+    "replies": [
+      {
+        "stage": "analysis",
+        "response": {
+          "text": "A owns a car.",
+          "kind": "state",
+          "others": [],
+          "x": "A"
+        }
+      },
+      {
+        "stage": "reasoning",
+        "response": {
+          "updates": [
+            {
+              "op": "add",
+              "hypothesis": "A may know something about this car through use.",
+              "need": "Separate ordinary uses from evidence of actual ownership or purchase.",
+              "source_refs": [
+                "N0"
+              ]
+            }
+          ],
+          "next_action": {
+            "anchor_ref": "M1",
+            "relation": "ObjectUse",
+            "idea_id": "H1",
+            "purpose": "Look only at ordinary uses of the car concept."
+          },
+          "mentions": [
+            {
+              "source_ref": "N0",
+              "mention_text": "a car",
+              "entity_subkind": "object"
+            }
+          ]
+        }
+      },
+      {
+        "stage": "expansion",
+        "response": {
+          "candidates": [
+            {
+              "text": "A car can be used to transport people.",
+              "kind": "state",
+              "others": [],
+              "x": null
+            }
+          ]
+        }
+      },
+      {
+        "stage": "reasoning",
+        "response": {
+          "updates": [
+            {
+              "op": "no_gain",
+              "idea_id": "H1",
+              "reason": "This is ordinary knowledge and does not imply that A bought or used the car."
+            }
+          ],
+          "next_action": null,
+          "mentions": []
+        }
+      }
+    ]
+  },
+  {
+    "id": "modal-neighbor",
+    "claim": "我可能是你以前的邻居。",
+    "replies": [
+      {
+        "stage": "analysis",
+        "response": {
+          "text": "A may have been B's neighbor.",
+          "kind": "state",
+          "others": [
+            "B"
+          ],
+          "x": "A"
+        }
+      },
+      {
+        "stage": "reasoning",
+        "response": {
+          "updates": [
+            {
+              "op": "add",
+              "hypothesis": "A could know features of the area if A actually lived there.",
+              "need": "Keep the residence premise explicit.",
+              "source_refs": [
+                "N0"
+              ]
+            }
+          ],
+          "next_action": {
+            "anchor_ref": "N0",
+            "relation": "Causes",
+            "idea_id": "H1",
+            "purpose": "Explore a consequence only under the additional premise.",
+            "assumptions": [
+              "A actually lived near B and used a shared entrance."
+            ]
+          },
+          "mentions": []
+        }
+      },
+      {
+        "stage": "expansion",
+        "response": {
+          "candidates": [
+            {
+              "text": "A became familiar with the shared entrance.",
+              "kind": "state",
+              "others": [],
+              "x": "A"
+            }
+          ]
+        }
+      },
+      {
+        "stage": "reasoning",
+        "response": {
+          "updates": [
+            {
+              "op": "refine",
+              "idea_id": "H1",
+              "new_need": "Check if B could independently recognize the same entrance.",
+              "source_refs": [
+                "N1"
+              ]
+            }
+          ],
+          "next_action": null,
+          "mentions": []
+        }
+      }
+    ]
+  },
+  {
+    "id": "negated-colleague",
+    "claim": "我不是你的同事。",
+    "replies": [
+      {
+        "stage": "analysis",
+        "response": {
+          "text": "A was not B's colleague.",
+          "kind": "state",
+          "others": [
+            "B"
+          ],
+          "x": "A"
+        }
+      },
+      {
+        "stage": "reasoning",
+        "response": {
+          "updates": [],
+          "next_action": null,
+          "mentions": [],
+          "stop_reason": "The claim denies a shared employment relationship."
+        }
+      }
+    ]
+  },
+  {
+    "id": "paper-assistance",
+    "claim": "我帮你改过论文。",
+    "replies": [
+      {
+        "stage": "analysis",
+        "response": {
+          "text": "A previously helped B revise a paper.",
+          "kind": "situation",
+          "others": [
+            "B"
+          ],
+          "x": "A"
+        }
+      },
+      {
+        "stage": "reasoning",
+        "response": {
+          "updates": [
+            {
+              "op": "add",
+              "hypothesis": "A may know the edits A helped with.",
+              "need": "Identify the limited form of assistance.",
+              "source_refs": [
+                "N0"
+              ]
+            }
+          ],
+          "next_action": {
+            "anchor_ref": "N0",
+            "relation": "HasSubEvent",
+            "idea_id": "H1",
+            "purpose": "Explore a possible contribution within a joint revision."
+          },
+          "mentions": []
+        }
+      },
+      {
+        "stage": "expansion",
+        "response": {
+          "candidates": [
+            {
+              "text": "A suggested wording changes for B to review.",
+              "kind": "situation",
+              "others": [
+                "B"
+              ],
+              "x": "A"
+            }
+          ]
+        }
+      },
+      {
+        "stage": "reasoning",
+        "response": {
+          "updates": [
+            {
+              "op": "refine",
+              "idea_id": "H1",
+              "new_need": "Distinguish suggestions A made from the final changes B chose.",
+              "source_refs": [
+                "N1"
+              ]
+            }
+          ],
+          "next_action": null,
+          "mentions": []
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,4197 @@
+{
+  "manifest": {
+    "schema_version": "semantic-coexploration-v1-targeted",
+    "run_id": "391039c79959440a927dca13cb3834af",
+    "code_revision": "1965d0c5fc6e70ed09ced617e7ffe0fa1f380e40",
+    "started_at": "2026-12-09T07:56:32.386513+00:00",
+    "finished_at": "2026-12-09T07:57:16.359713+00:00",
+    "mode": "scripted_co_explore",
+    "config_hash": "5af5410216c4e830b1014d92f5d8a89004a82a956956898ec184fe403e73721d",
+    "registry_hash": "1fa8e9405347bdb0d94ed68a41b57ea060792224dbb5eaa0bb35f925dc283d49",
+    "prompt_version": "semantic-coexploration-v1-targeted",
+    "prompt_hash": "ee294b87c5a48576983ec814bea96ce185e6379f8b6eee5404f24dcd40c311a7",
+    "seed": 42,
+    "model": "fixture",
+    "provider": null,
+    "fgd": {
+      "mode": "real_local",
+      "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+      "remote_fallback": false,
+      "setup_seconds": 13.96334590006154,
+      "reason": null,
+      "policy": "eager_all"
+    }
+  },
+  "claim_id": "school-experience",
+  "claim": "我是你的小学同学。",
+  "status": "budget_exhausted",
+  "analysis_status": "ok",
+  "graph": {
+    "root_id": "N0",
+    "nodes": [
+      {
+        "id": "N0",
+        "text": "A and B were elementary school classmates.",
+        "kind": "state",
+        "x": "A",
+        "others": [
+          "B"
+        ],
+        "depth": 0,
+        "origin": "claim",
+        "epistemic_status": "claim_asserted",
+        "step": 0,
+        "context": [],
+        "fgd_status": "fgd_ok",
+        "frame_observation_ids": [
+          "F0.1",
+          "F0.2"
+        ]
+      },
+      {
+        "id": "N1",
+        "text": "A and B attended an elementary school lesson together.",
+        "kind": "situation",
+        "x": "A",
+        "others": [
+          "B"
+        ],
+        "depth": 1,
+        "origin": "expansion",
+        "epistemic_status": "hypothetical",
+        "step": 1,
+        "context": [],
+        "fgd_status": "fgd_ok",
+        "frame_observation_ids": [
+          "F1.1",
+          "F1.2",
+          "F1.3",
+          "F1.4"
+        ]
+      },
+      {
+        "id": "N2",
+        "text": "A and B worked on a small-group classroom exercise.",
+        "kind": "situation",
+        "x": "A",
+        "others": [
+          "B"
+        ],
+        "depth": 2,
+        "origin": "expansion",
+        "epistemic_status": "hypothetical",
+        "step": 2,
+        "context": [
+          [
+            "N1",
+            "They were assigned to the same group."
+          ]
+        ],
+        "fgd_status": "fgd_ok",
+        "frame_observation_ids": [
+          "F2.1",
+          "F2.2"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "E1",
+        "head": "N0",
+        "tail": "N1",
+        "relation": "HasSubEvent",
+        "step": 1,
+        "anchor_ref": "N0",
+        "focus_text": "The shared schooling described by the relationship.",
+        "assumptions": [],
+        "source_kind": "state",
+        "reading_status": "proposed_reading",
+        "extra_conditions": [],
+        "conditions": []
+      },
+      {
+        "id": "E2",
+        "head": "N1",
+        "tail": "N2",
+        "relation": "HasSubEvent",
+        "step": 2,
+        "anchor_ref": "N1",
+        "assumptions": [],
+        "source_kind": "situation",
+        "reading_status": "source_text",
+        "extra_conditions": [
+          "They were assigned to the same group."
+        ],
+        "conditions": [
+          "They were assigned to the same group."
+        ]
+      }
+    ],
+    "slots": [
+      {
+        "detection": 1,
+        "frame": "Aggregate",
+        "fe": "Aggregate",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "school",
+        "definition": "This FE identifies the collection of entities that are the Aggregate. 'A crowd of hoodlums filled the plaza.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S1",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Student",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "classmates",
+        "definition": "One who is instructed by a Teacher in skills or knowledge.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S2",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Level",
+        "fe_type": "peripheral",
+        "fill_status": "filled",
+        "value": "elementary school",
+        "definition": "This FE identifies the Level of a student in his/her education. This is  distinct from the goal or qualification towards which a student is working (Qualification ). 'a graduate student ' 'a fourth grade student ' The above are both Levels, in contrast to: 'a doctoral Student ' 'an MA Student '",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S3",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Aggregate",
+        "fe": "Individuals",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the people or things that form  the Aggregate. 'A crowd of hoodlums filled the plaza.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S4",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Course",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "FN: a program of lectures or other matter dealing with a subject",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S5",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Fact",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "A piece of information that the Student is informed of by the Teacher.  'When I was two she taught me that a quarter was 25 cents and a dime was 10 cents.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S6",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Institution",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "An educational establishment, such as a school or college.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S7",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Material",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Educational Material, such as books, tapes, or videos, used by a Teacher or a Student to acquire skills or knowledge.  'All employees have received a booklet INSTRUCTING them on how to report ` anything from unwanted touching and uncalled-for blue jokes to overt demands for sexual favours . \"'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S8",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Precept",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "A guideline for correct behavior. In most cases, this concerns morally or socially desirable actions.  'My brother taught me not to be mean to guys when I'm not interested in them.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S9",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Qualification",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "A formal Qualification such as an academic degree or a certificate for which a student is aiming.   'She's Studying for a Master's degree' 'She's an MA Student'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S10",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Role",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "A role, typically professional or vocational,  that the Student is meant to be able to fill as a result of their training.  ' When his father died he went to live with an uncle in Ka'u who trained him as a warrior during his teenage years'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S11",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Skill",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "An action which the Student is able to perform as a result of instruction.   'Taut with worry, Dad taught us how to drive. '",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S12",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Subject",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The area of knowledge or skill which is taught by a Teacher or to a Student.  'She's a French Teacher'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S13",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Teacher",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "One who instructs a Student in some area of knowledge or skill.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S14",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Degree",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Degree to which event occurs",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S15",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Duration",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The amount of time for which a state holds or a process is ongoing.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S16",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Manner of performing an action",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S17",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Means",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "An intentional action performed by the actor (Student or Teacher depending on the profiling of particular words) that lets them achieve the instruction or learning they are attempting.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S18",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Place is the location within which the teaching takes place.  <!--Consider whether a possible Place phrase is really where the training took place or is rather part of a description of the Institution. -->",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S19",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Purpose",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The state-of-affairs that the Teacher hopes to bring about by teaching.  'I teach so that I can see the little light-bulb light up.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S20",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The time when the teaching occurs.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S21",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Attending",
+        "fe": "Agent",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "A and B",
+        "definition": "The  Agent is the person who chooses to make himself present at the Event.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S22",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Collaboration",
+        "fe": "Partners",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "A and B",
+        "definition": "This frame element marks expressions that express the parties that work together in an Undertaking.  ' Smithers and Chief Wiggum collaborated well '",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S23",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Attending",
+        "fe": "Event",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "an elementary school lesson",
+        "definition": "The Event is the deliberate set of happenings given at a particular time and place.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S24",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Collaboration",
+        "fe": "Undertaking",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "attended an elementary school lesson",
+        "definition": "This frame element marks constituents that express the project in which the Partners are collaborating.   ' The two artists collaborated on a mosaic.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S25",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Attending",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "filled",
+        "value": "together",
+        "definition": "The way in which the Agent went about going to the Event.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S26",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Level",
+        "fe_type": "peripheral",
+        "fill_status": "filled",
+        "value": "elementary",
+        "definition": "This FE identifies the Level of a student in his/her education. This is  distinct from the goal or qualification towards which a student is working (Qualification ). 'a graduate student ' 'a fourth grade student ' The above are both Levels, in contrast to: 'a doctoral Student ' 'an MA Student '",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S27",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Studying",
+        "fe": "Level",
+        "fe_type": "peripheral",
+        "fill_status": "filled",
+        "value": "elementary school",
+        "definition": "This FE identifies the Level of a <fen name=\"Student\">student in his/her education.  'a graduate student' 'a fourth grade student'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S28",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Course",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "FN: a program of lectures or other matter dealing with a subject",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S29",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Studying",
+        "fe": "Institution",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "An educational establishment, such as a school or college.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S30",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Collaboration",
+        "fe": "Partner_1",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "When the parties in a collaboration are expressed separately, this Frame Element marks constituents that express the one that is grammatically more prominent, i.e., the one that is the subject of an active clause.  ' Smithers collaborated with Chief Wiggum '",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S31",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Fact",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "A piece of information that the Student is informed of by the Teacher.  'When I was two she taught me that a quarter was 25 cents and a dime was 10 cents.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S32",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Studying",
+        "fe": "Student",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "One who receives instruction from a Teacher or Institution.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S33",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Collaboration",
+        "fe": "Partner_2",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This Frame element marks constituents expressing the grammatically  less prominent, typically oblique, party in a collaboration.  ' Britain is collaborating with France and West Germany in the development of anti-tank missiles'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S34",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Institution",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "An educational establishment, such as a school or college.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S35",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Studying",
+        "fe": "Subject",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The area of knowledge or skill which is taught  to a Student.  'She studies astrophysics.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S36",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Material",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Educational Material, such as books, tapes, or videos, used by a Teacher or a Student to acquire skills or knowledge.  'All employees have received a booklet INSTRUCTING them on how to report ` anything from unwanted touching and uncalled-for blue jokes to overt demands for sexual favours . \"'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S37",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Studying",
+        "fe": "Teacher",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "One who instructs a Student in some area of knowledge or skill.  'She studied from him for years.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S38",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Precept",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "A guideline for correct behavior. In most cases, this concerns morally or socially desirable actions.  'My brother taught me not to be mean to guys when I'm not interested in them.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S39",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Qualification",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "A formal Qualification such as an academic degree or a certificate for which a student is aiming.   'She's Studying for a Master's degree' 'She's an MA Student'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S40",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Role",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "A role, typically professional or vocational,  that the Student is meant to be able to fill as a result of their training.  ' When his father died he went to live with an uncle in Ka'u who trained him as a warrior during his teenage years'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S41",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Skill",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "An action which the Student is able to perform as a result of instruction.   'Taut with worry, Dad taught us how to drive. '",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S42",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Student",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "One who is instructed by a Teacher in skills or knowledge.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S43",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Subject",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The area of knowledge or skill which is taught by a Teacher or to a Student.  'She's a French Teacher'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S44",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Teacher",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "One who instructs a Student in some area of knowledge or skill.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S45",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Attending",
+        "fe": "Duration",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Duration denotes the length of time from the beginning of a continuous situation (the one denoted by the target) to its end.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S46",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Degree",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Degree to which event occurs",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S47",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Studying",
+        "fe": "Duration",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The amount of time for which the process of study is ongoing.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S48",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Collaboration",
+        "fe": "Degree",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE marks expressions that indicate to what extent the Partners are cooperating.  'The French government cooperated fully with the New Zealand police.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S49",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Attending",
+        "fe": "Means",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Through what strategies and efforts the Agent made possible his attendance at the Event.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S50",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Duration",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The amount of time for which a state holds or a process is ongoing.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S51",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Studying",
+        "fe": "Intended_academic_credit",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Student's motivation for studying.    'He is studying for his Master's .'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S52",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Collaboration",
+        "fe": "Duration",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the amount of time the Partners collaborate.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S53",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Attending",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The location where the Agent attends the Event.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S54",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Manner of performing an action",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S55",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Studying",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The manner of studying that the Student has.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S56",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Collaboration",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the Manner in which Partner_1 collaborates with Partner_2 or in which the Partners collaborate.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S57",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Attending",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "When the Agent attends the Event.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S58",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Means",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "An intentional action performed by the actor (Student or Teacher depending on the profiling of particular words) that lets them achieve the instruction or learning they are attempting.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S59",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Studying",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Place is the location within which the studying takes place.  NOTE: Consider whether a possible Place phrase is really where the training took place or is rather part of a description of the Institution.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S60",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Collaboration",
+        "fe": "Means",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The action taken by the Partners that lets them accomplish the collaboration.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S61",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Place is the location within which the teaching takes place.  <!--Consider whether a possible Place phrase is really where the training took place or is rather part of a description of the Institution. -->",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S62",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Studying",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The time when the student is studying.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S63",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Collaboration",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the Place where the collaboration occurs.  ' In New Braunfels Paul and John collaborated in the design of a new Guggenheim '",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S64",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Purpose",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The state-of-affairs that the Teacher hopes to bring about by teaching.  'I teach so that I can see the little light-bulb light up.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S65",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 4,
+        "frame": "Collaboration",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the time when the Partners are engaged in their collaboration.  'Last year some of my colleagues collaborated in the design of a theme-park.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S66",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Education_teaching",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The time when the teaching occurs.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S67",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Work",
+        "fe": "Agent",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "A and B",
+        "definition": "The Agent puts effort into reaching Goal.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S68",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 2,
+        "frame": "Practice",
+        "fe": "Action",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "exercise",
+        "definition": "This FE identifies the Action that the Agent performs intentionally in order to prepare for a later Occasion.  'Little Dieter practiced playing the piano all day.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S69",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 1,
+        "frame": "Work",
+        "fe": "Goal",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "on a small-group classroom exercise",
+        "definition": "The Goal is what the Agent expends effort to achieve.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S70",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 2,
+        "frame": "Practice",
+        "fe": "Agent",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "A and B",
+        "definition": "The Agent performs the Action in preparation for later performances of the same type.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S71",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 2,
+        "frame": "Practice",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "filled",
+        "value": "small-group classroom",
+        "definition": "This FE identifies the place where the practicing occurs.  'Our band practices on the football field.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S72",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 1,
+        "frame": "Work",
+        "fe": "Salient_entity",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "An entity that is centrally involved in the Goal that the Agent is attempting to acheive.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S73",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 2,
+        "frame": "Practice",
+        "fe": "Occasion",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The later enactment or enactments that the Agent expects to perform. Note that the Agent does not have to have specific Occasions in mind.  'For our brother's wedding we had to rehearse the dinner twenty times.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S74",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 1,
+        "frame": "Work",
+        "fe": "Degree",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the Degree to which an attempt occurs.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S75",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 2,
+        "frame": "Practice",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Any description of the practicing which is not covered by more specific FEs, including secondary effects (quietly, loudly), and general descriptions comparing events (the same way). In addition, it may indicate salient characteristics of an Agent that also affect the Action (presumptuously, coldly, deliberately, eagerly, carefully).   'We ran through the song at quarter speed.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S76",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 1,
+        "frame": "Work",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Manner in which the Agent puts in effort in acheiving the Goal.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S77",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 2,
+        "frame": "Practice",
+        "fe": "Means",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the Means by which an Agent  practices.  'We practiced the slam dunk by bouncing on a trampoline.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S78",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 1,
+        "frame": "Work",
+        "fe": "Means",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the Means by which the effort is done.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S79",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 2,
+        "frame": "Practice",
+        "fe": "Purpose",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the purpose for which an Agent performs an intentional act. 'John practiced typing to receive a raise.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S80",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 1,
+        "frame": "Work",
+        "fe": "Outcome",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Outcome is the failure or success of an attempt to achieve a Goal.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S81",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 2,
+        "frame": "Practice",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the time when the Agent practices.  'We practiced the play on Tuesday.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S82",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 1,
+        "frame": "Work",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The place where the work is done.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S83",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 1,
+        "frame": "Work",
+        "fe": "Purpose",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The reason for which the Agent puts effort into achieving the Goal.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S84",
+        "node_id": "N2",
+        "step": 2
+      },
+      {
+        "detection": 1,
+        "frame": "Work",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the Time when the effort occurs.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S85",
+        "node_id": "N2",
+        "step": 2
+      }
+    ],
+    "eligibility": {
+      "N0": {
+        "isAfter": "eligible",
+        "HasSubEvent": "eligible",
+        "isBefore": "eligible",
+        "HinderedBy": "eligible",
+        "Causes": "eligible",
+        "xReason": "eligible",
+        "isFilledBy": "filler_only",
+        "xNeed": "eligible",
+        "xAttr": "eligible",
+        "xEffect": "eligible",
+        "xReact": "eligible",
+        "xWant": "eligible",
+        "xIntent": "eligible",
+        "oEffect": "eligible",
+        "oReact": "eligible",
+        "oWant": "eligible",
+        "ObjectUse": "entity_anchor_required",
+        "AtLocation": "entity_anchor_required",
+        "MadeUpOf": "entity_anchor_required",
+        "HasProperty": "entity_anchor_required",
+        "CapableOf": "entity_anchor_required",
+        "Desires": "entity_anchor_required",
+        "NotDesires": "entity_anchor_required"
+      },
+      "N1": {
+        "isAfter": "eligible",
+        "HasSubEvent": "eligible",
+        "isBefore": "eligible",
+        "HinderedBy": "eligible",
+        "Causes": "eligible",
+        "xReason": "eligible",
+        "isFilledBy": "filler_only",
+        "xNeed": "eligible",
+        "xAttr": "eligible",
+        "xEffect": "eligible",
+        "xReact": "eligible",
+        "xWant": "eligible",
+        "xIntent": "eligible",
+        "oEffect": "eligible",
+        "oReact": "eligible",
+        "oWant": "eligible",
+        "ObjectUse": "entity_anchor_required",
+        "AtLocation": "entity_anchor_required",
+        "MadeUpOf": "entity_anchor_required",
+        "HasProperty": "entity_anchor_required",
+        "CapableOf": "entity_anchor_required",
+        "Desires": "entity_anchor_required",
+        "NotDesires": "entity_anchor_required"
+      },
+      "N2": {
+        "isAfter": "max_depth",
+        "HasSubEvent": "max_depth",
+        "isBefore": "max_depth",
+        "HinderedBy": "max_depth",
+        "Causes": "max_depth",
+        "xReason": "max_depth",
+        "isFilledBy": "filler_only",
+        "xNeed": "max_depth",
+        "xAttr": "max_depth",
+        "xEffect": "max_depth",
+        "xReact": "max_depth",
+        "xWant": "max_depth",
+        "xIntent": "max_depth",
+        "oEffect": "max_depth",
+        "oReact": "max_depth",
+        "oWant": "max_depth",
+        "ObjectUse": "max_depth",
+        "AtLocation": "max_depth",
+        "MadeUpOf": "max_depth",
+        "HasProperty": "max_depth",
+        "CapableOf": "max_depth",
+        "Desires": "max_depth",
+        "NotDesires": "max_depth"
+      }
+    },
+    "entity_anchors": []
+  },
+  "actions": [
+    {
+      "node_id": "N0",
+      "relation": "HasSubEvent",
+      "added": [
+        "N1"
+      ],
+      "edges_added": [
+        "E1"
+      ],
+      "candidates": [
+        {
+          "index": 0,
+          "status": "node_created",
+          "node_id": "N1",
+          "edge_id": "E1",
+          "created": true,
+          "semantic_review": "unchecked"
+        }
+      ],
+      "rejected": [],
+      "call_ids": [
+        "L00003"
+      ],
+      "attempt": 1,
+      "action_key": [
+        "N0",
+        "The shared schooling described by the relationship",
+        "HasSubEvent",
+        []
+      ],
+      "anchor_ref": "N0",
+      "focus_text": "The shared schooling described by the relationship.",
+      "assumptions": [],
+      "source_kind": "state",
+      "reading_status": "proposed_reading",
+      "status": "ok",
+      "step": 1
+    },
+    {
+      "node_id": "N1",
+      "relation": "HasSubEvent",
+      "added": [
+        "N2"
+      ],
+      "edges_added": [
+        "E2"
+      ],
+      "candidates": [
+        {
+          "index": 0,
+          "status": "node_created",
+          "node_id": "N2",
+          "edge_id": "E2",
+          "created": true,
+          "semantic_review": "unchecked"
+        }
+      ],
+      "rejected": [],
+      "call_ids": [
+        "L00005"
+      ],
+      "attempt": 1,
+      "action_key": [
+        "N1",
+        "",
+        "HasSubEvent",
+        []
+      ],
+      "anchor_ref": "N1",
+      "focus_text": null,
+      "assumptions": [],
+      "source_kind": "situation",
+      "reading_status": "source_text",
+      "status": "ok",
+      "step": 2
+    }
+  ],
+  "fgd": [
+    {
+      "status": "fgd_ok",
+      "frames": [
+        {
+          "detection": 1,
+          "frame": "Aggregate",
+          "trigger": "school",
+          "offset": 24,
+          "values": [
+            {
+              "fe": "Aggregate_property",
+              "text": "elementary"
+            },
+            {
+              "fe": "Aggregate",
+              "text": "school"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 2,
+          "frame": "Education_teaching",
+          "trigger": "classmates",
+          "offset": 31,
+          "values": [
+            {
+              "fe": "Level",
+              "text": "elementary school"
+            },
+            {
+              "fe": "Student",
+              "text": "classmates"
+            }
+          ],
+          "values_available": true
+        }
+      ],
+      "errors": [],
+      "cached": false,
+      "truncated_count": 0,
+      "seconds": 21.31649929995183,
+      "node_id": "N0",
+      "slot_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21"
+      ],
+      "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6"
+    },
+    {
+      "status": "fgd_ok",
+      "frames": [
+        {
+          "detection": 1,
+          "frame": "Attending",
+          "trigger": "attended",
+          "offset": 8,
+          "values": [
+            {
+              "fe": "Agent",
+              "text": "A and B"
+            },
+            {
+              "fe": "Event",
+              "text": "an elementary school lesson"
+            },
+            {
+              "fe": "Manner",
+              "text": "together"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 2,
+          "frame": "Education_teaching",
+          "trigger": "school",
+          "offset": 31,
+          "values": [
+            {
+              "fe": "Level",
+              "text": "elementary"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 3,
+          "frame": "Studying",
+          "trigger": "lesson",
+          "offset": 38,
+          "values": [
+            {
+              "fe": "Level",
+              "text": "elementary school"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 4,
+          "frame": "Collaboration",
+          "trigger": "together",
+          "offset": 45,
+          "values": [
+            {
+              "fe": "Partners",
+              "text": "A and B"
+            },
+            {
+              "fe": "Undertaking",
+              "text": "attended an elementary school lesson"
+            }
+          ],
+          "values_available": true
+        }
+      ],
+      "errors": [],
+      "cached": false,
+      "truncated_count": 0,
+      "seconds": 4.573386900010519,
+      "node_id": "N1",
+      "slot_ids": [
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26",
+        "S27",
+        "S28",
+        "S29",
+        "S30",
+        "S31",
+        "S32",
+        "S33",
+        "S34",
+        "S35",
+        "S36",
+        "S37",
+        "S38",
+        "S39",
+        "S40",
+        "S41",
+        "S42",
+        "S43",
+        "S44",
+        "S45",
+        "S46",
+        "S47",
+        "S48",
+        "S49",
+        "S50",
+        "S51",
+        "S52",
+        "S53",
+        "S54",
+        "S55",
+        "S56",
+        "S57",
+        "S58",
+        "S59",
+        "S60",
+        "S61",
+        "S62",
+        "S63",
+        "S64",
+        "S65",
+        "S66",
+        "S67"
+      ],
+      "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6"
+    },
+    {
+      "status": "fgd_ok",
+      "frames": [
+        {
+          "detection": 1,
+          "frame": "Work",
+          "trigger": "worked",
+          "offset": 8,
+          "values": [
+            {
+              "fe": "Agent",
+              "text": "A and B"
+            },
+            {
+              "fe": "Goal",
+              "text": "on a small-group classroom exercise"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 2,
+          "frame": "Practice",
+          "trigger": "exercise",
+          "offset": 42,
+          "values": [
+            {
+              "fe": "Agent",
+              "text": "A and B"
+            },
+            {
+              "fe": "Place",
+              "text": "small-group classroom"
+            },
+            {
+              "fe": "Action",
+              "text": "exercise"
+            }
+          ],
+          "values_available": true
+        }
+      ],
+      "errors": [],
+      "cached": false,
+      "truncated_count": 0,
+      "seconds": 3.9760161000303924,
+      "node_id": "N2",
+      "slot_ids": [
+        "S68",
+        "S69",
+        "S70",
+        "S71",
+        "S72",
+        "S73",
+        "S74",
+        "S75",
+        "S76",
+        "S77",
+        "S78",
+        "S79",
+        "S80",
+        "S81",
+        "S82",
+        "S83",
+        "S84",
+        "S85"
+      ],
+      "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6"
+    }
+  ],
+  "usage": {
+    "model_calls": 5,
+    "input_tokens": 7681,
+    "output_tokens": 538,
+    "total_tokens": 8219,
+    "elapsed_seconds": 0.0012261002557352185,
+    "succeeded": 5,
+    "failed": 0,
+    "retry_calls": 0,
+    "estimated_calls": 5,
+    "budget_overrun": false,
+    "expansions": 2,
+    "attempted_expansions": 2,
+    "local_fgd_seconds": 29.86590229999274
+  },
+  "claim_input": {
+    "original_claim": "我是你的小学同学。",
+    "semantic_text": "A and B were elementary school classmates.",
+    "role_legend": {
+      "A": "claimant",
+      "B": "verifier"
+    },
+    "provided_context": ""
+  },
+  "frame_annotations": {
+    "N0": {
+      "node_id": "N0",
+      "status": "fgd_ok",
+      "observations": [
+        {
+          "id": "F0.1",
+          "node_id": "N0",
+          "frame": "Aggregate",
+          "trigger": "school",
+          "offset": 24,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Aggregate_property",
+              "text": "elementary"
+            },
+            {
+              "fe": "Aggregate",
+              "text": "school"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S1",
+              "fe_name": "Aggregate",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "school",
+              "definition": "This FE identifies the collection of entities that are the Aggregate. 'A crowd of hoodlums filled the plaza.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S4",
+              "fe_name": "Individuals",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the people or things that form  the Aggregate. 'A crowd of hoodlums filled the plaza.'",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F0.2",
+          "node_id": "N0",
+          "frame": "Education_teaching",
+          "trigger": "classmates",
+          "offset": 31,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Level",
+              "text": "elementary school"
+            },
+            {
+              "fe": "Student",
+              "text": "classmates"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S2",
+              "fe_name": "Student",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "classmates",
+              "definition": "One who is instructed by a Teacher in skills or knowledge.",
+              "source": "framenet"
+            },
+            {
+              "id": "S3",
+              "fe_name": "Level",
+              "fe_type": "peripheral",
+              "fill_status": "filled",
+              "observed_text": "elementary school",
+              "definition": "This FE identifies the Level of a student in his/her education. This is  distinct from the goal or qualification towards which a student is working (Qualification ). 'a graduate student ' 'a fourth grade student ' The above are both Levels, in contrast to: 'a doctoral Student ' 'an MA Student '",
+              "source": "framenet"
+            },
+            {
+              "id": "S5",
+              "fe_name": "Course",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "FN: a program of lectures or other matter dealing with a subject",
+              "source": "framenet"
+            },
+            {
+              "id": "S6",
+              "fe_name": "Fact",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "A piece of information that the Student is informed of by the Teacher.  'When I was two she taught me that a quarter was 25 cents and a dime was 10 cents.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S7",
+              "fe_name": "Institution",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "An educational establishment, such as a school or college.",
+              "source": "framenet"
+            },
+            {
+              "id": "S8",
+              "fe_name": "Material",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Educational Material, such as books, tapes, or videos, used by a Teacher or a Student to acquire skills or knowledge.  'All employees have received a booklet INSTRUCTING them on how to report ` anything from unwanted touching and uncalled-for blue jokes to overt demands for sexual favours . \"'",
+              "source": "framenet"
+            },
+            {
+              "id": "S9",
+              "fe_name": "Precept",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "A guideline for correct behavior. In most cases, this concerns morally or socially desirable actions.  'My brother taught me not to be mean to guys when I'm not interested in them.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S10",
+              "fe_name": "Qualification",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "A formal Qualification such as an academic degree or a certificate for which a student is aiming.   'She's Studying for a Master's degree' 'She's an MA Student'",
+              "source": "framenet"
+            },
+            {
+              "id": "S11",
+              "fe_name": "Role",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "A role, typically professional or vocational,  that the Student is meant to be able to fill as a result of their training.  ' When his father died he went to live with an uncle in Ka'u who trained him as a warrior during his teenage years'",
+              "source": "framenet"
+            },
+            {
+              "id": "S12",
+              "fe_name": "Skill",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "An action which the Student is able to perform as a result of instruction.   'Taut with worry, Dad taught us how to drive. '",
+              "source": "framenet"
+            },
+            {
+              "id": "S13",
+              "fe_name": "Subject",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The area of knowledge or skill which is taught by a Teacher or to a Student.  'She's a French Teacher'",
+              "source": "framenet"
+            },
+            {
+              "id": "S14",
+              "fe_name": "Teacher",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "One who instructs a Student in some area of knowledge or skill.",
+              "source": "framenet"
+            },
+            {
+              "id": "S15",
+              "fe_name": "Degree",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Degree to which event occurs",
+              "source": "framenet"
+            },
+            {
+              "id": "S16",
+              "fe_name": "Duration",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The amount of time for which a state holds or a process is ongoing.",
+              "source": "framenet"
+            },
+            {
+              "id": "S17",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Manner of performing an action",
+              "source": "framenet"
+            },
+            {
+              "id": "S18",
+              "fe_name": "Means",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "An intentional action performed by the actor (Student or Teacher depending on the profiling of particular words) that lets them achieve the instruction or learning they are attempting.",
+              "source": "framenet"
+            },
+            {
+              "id": "S19",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Place is the location within which the teaching takes place.  <!--Consider whether a possible Place phrase is really where the training took place or is rather part of a description of the Institution. -->",
+              "source": "framenet"
+            },
+            {
+              "id": "S20",
+              "fe_name": "Purpose",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The state-of-affairs that the Teacher hopes to bring about by teaching.  'I teach so that I can see the little light-bulb light up.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S21",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The time when the teaching occurs.",
+              "source": "framenet"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    "N1": {
+      "node_id": "N1",
+      "status": "fgd_ok",
+      "observations": [
+        {
+          "id": "F1.1",
+          "node_id": "N1",
+          "frame": "Attending",
+          "trigger": "attended",
+          "offset": 8,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Agent",
+              "text": "A and B"
+            },
+            {
+              "fe": "Event",
+              "text": "an elementary school lesson"
+            },
+            {
+              "fe": "Manner",
+              "text": "together"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S22",
+              "fe_name": "Agent",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "A and B",
+              "definition": "The  Agent is the person who chooses to make himself present at the Event.",
+              "source": "framenet"
+            },
+            {
+              "id": "S24",
+              "fe_name": "Event",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "an elementary school lesson",
+              "definition": "The Event is the deliberate set of happenings given at a particular time and place.",
+              "source": "framenet"
+            },
+            {
+              "id": "S26",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "filled",
+              "observed_text": "together",
+              "definition": "The way in which the Agent went about going to the Event.",
+              "source": "framenet"
+            },
+            {
+              "id": "S46",
+              "fe_name": "Duration",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Duration denotes the length of time from the beginning of a continuous situation (the one denoted by the target) to its end.",
+              "source": "framenet"
+            },
+            {
+              "id": "S50",
+              "fe_name": "Means",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Through what strategies and efforts the Agent made possible his attendance at the Event.",
+              "source": "framenet"
+            },
+            {
+              "id": "S54",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The location where the Agent attends the Event.",
+              "source": "framenet"
+            },
+            {
+              "id": "S58",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "When the Agent attends the Event.",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F1.2",
+          "node_id": "N1",
+          "frame": "Education_teaching",
+          "trigger": "school",
+          "offset": 31,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Level",
+              "text": "elementary"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S27",
+              "fe_name": "Level",
+              "fe_type": "peripheral",
+              "fill_status": "filled",
+              "observed_text": "elementary",
+              "definition": "This FE identifies the Level of a student in his/her education. This is  distinct from the goal or qualification towards which a student is working (Qualification ). 'a graduate student ' 'a fourth grade student ' The above are both Levels, in contrast to: 'a doctoral Student ' 'an MA Student '",
+              "source": "framenet"
+            },
+            {
+              "id": "S29",
+              "fe_name": "Course",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "FN: a program of lectures or other matter dealing with a subject",
+              "source": "framenet"
+            },
+            {
+              "id": "S32",
+              "fe_name": "Fact",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "A piece of information that the Student is informed of by the Teacher.  'When I was two she taught me that a quarter was 25 cents and a dime was 10 cents.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S35",
+              "fe_name": "Institution",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "An educational establishment, such as a school or college.",
+              "source": "framenet"
+            },
+            {
+              "id": "S37",
+              "fe_name": "Material",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Educational Material, such as books, tapes, or videos, used by a Teacher or a Student to acquire skills or knowledge.  'All employees have received a booklet INSTRUCTING them on how to report ` anything from unwanted touching and uncalled-for blue jokes to overt demands for sexual favours . \"'",
+              "source": "framenet"
+            },
+            {
+              "id": "S39",
+              "fe_name": "Precept",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "A guideline for correct behavior. In most cases, this concerns morally or socially desirable actions.  'My brother taught me not to be mean to guys when I'm not interested in them.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S40",
+              "fe_name": "Qualification",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "A formal Qualification such as an academic degree or a certificate for which a student is aiming.   'She's Studying for a Master's degree' 'She's an MA Student'",
+              "source": "framenet"
+            },
+            {
+              "id": "S41",
+              "fe_name": "Role",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "A role, typically professional or vocational,  that the Student is meant to be able to fill as a result of their training.  ' When his father died he went to live with an uncle in Ka'u who trained him as a warrior during his teenage years'",
+              "source": "framenet"
+            },
+            {
+              "id": "S42",
+              "fe_name": "Skill",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "An action which the Student is able to perform as a result of instruction.   'Taut with worry, Dad taught us how to drive. '",
+              "source": "framenet"
+            },
+            {
+              "id": "S43",
+              "fe_name": "Student",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "One who is instructed by a Teacher in skills or knowledge.",
+              "source": "framenet"
+            },
+            {
+              "id": "S44",
+              "fe_name": "Subject",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The area of knowledge or skill which is taught by a Teacher or to a Student.  'She's a French Teacher'",
+              "source": "framenet"
+            },
+            {
+              "id": "S45",
+              "fe_name": "Teacher",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "One who instructs a Student in some area of knowledge or skill.",
+              "source": "framenet"
+            },
+            {
+              "id": "S47",
+              "fe_name": "Degree",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Degree to which event occurs",
+              "source": "framenet"
+            },
+            {
+              "id": "S51",
+              "fe_name": "Duration",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The amount of time for which a state holds or a process is ongoing.",
+              "source": "framenet"
+            },
+            {
+              "id": "S55",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Manner of performing an action",
+              "source": "framenet"
+            },
+            {
+              "id": "S59",
+              "fe_name": "Means",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "An intentional action performed by the actor (Student or Teacher depending on the profiling of particular words) that lets them achieve the instruction or learning they are attempting.",
+              "source": "framenet"
+            },
+            {
+              "id": "S62",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Place is the location within which the teaching takes place.  <!--Consider whether a possible Place phrase is really where the training took place or is rather part of a description of the Institution. -->",
+              "source": "framenet"
+            },
+            {
+              "id": "S65",
+              "fe_name": "Purpose",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The state-of-affairs that the Teacher hopes to bring about by teaching.  'I teach so that I can see the little light-bulb light up.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S67",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The time when the teaching occurs.",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F1.3",
+          "node_id": "N1",
+          "frame": "Studying",
+          "trigger": "lesson",
+          "offset": 38,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Level",
+              "text": "elementary school"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S28",
+              "fe_name": "Level",
+              "fe_type": "peripheral",
+              "fill_status": "filled",
+              "observed_text": "elementary school",
+              "definition": "This FE identifies the Level of a <fen name=\"Student\">student in his/her education.  'a graduate student' 'a fourth grade student'",
+              "source": "framenet"
+            },
+            {
+              "id": "S30",
+              "fe_name": "Institution",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "An educational establishment, such as a school or college.",
+              "source": "framenet"
+            },
+            {
+              "id": "S33",
+              "fe_name": "Student",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "One who receives instruction from a Teacher or Institution.",
+              "source": "framenet"
+            },
+            {
+              "id": "S36",
+              "fe_name": "Subject",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The area of knowledge or skill which is taught  to a Student.  'She studies astrophysics.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S38",
+              "fe_name": "Teacher",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "One who instructs a Student in some area of knowledge or skill.  'She studied from him for years.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S48",
+              "fe_name": "Duration",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The amount of time for which the process of study is ongoing.",
+              "source": "framenet"
+            },
+            {
+              "id": "S52",
+              "fe_name": "Intended_academic_credit",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Student's motivation for studying.    'He is studying for his Master's .'",
+              "source": "framenet"
+            },
+            {
+              "id": "S56",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The manner of studying that the Student has.",
+              "source": "framenet"
+            },
+            {
+              "id": "S60",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Place is the location within which the studying takes place.  NOTE: Consider whether a possible Place phrase is really where the training took place or is rather part of a description of the Institution.",
+              "source": "framenet"
+            },
+            {
+              "id": "S63",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The time when the student is studying.",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F1.4",
+          "node_id": "N1",
+          "frame": "Collaboration",
+          "trigger": "together",
+          "offset": 45,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Partners",
+              "text": "A and B"
+            },
+            {
+              "fe": "Undertaking",
+              "text": "attended an elementary school lesson"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S23",
+              "fe_name": "Partners",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "A and B",
+              "definition": "This frame element marks expressions that express the parties that work together in an Undertaking.  ' Smithers and Chief Wiggum collaborated well '",
+              "source": "framenet"
+            },
+            {
+              "id": "S25",
+              "fe_name": "Undertaking",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "attended an elementary school lesson",
+              "definition": "This frame element marks constituents that express the project in which the Partners are collaborating.   ' The two artists collaborated on a mosaic.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S31",
+              "fe_name": "Partner_1",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "When the parties in a collaboration are expressed separately, this Frame Element marks constituents that express the one that is grammatically more prominent, i.e., the one that is the subject of an active clause.  ' Smithers collaborated with Chief Wiggum '",
+              "source": "framenet"
+            },
+            {
+              "id": "S34",
+              "fe_name": "Partner_2",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This Frame element marks constituents expressing the grammatically  less prominent, typically oblique, party in a collaboration.  ' Britain is collaborating with France and West Germany in the development of anti-tank missiles'",
+              "source": "framenet"
+            },
+            {
+              "id": "S49",
+              "fe_name": "Degree",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE marks expressions that indicate to what extent the Partners are cooperating.  'The French government cooperated fully with the New Zealand police.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S53",
+              "fe_name": "Duration",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the amount of time the Partners collaborate.",
+              "source": "framenet"
+            },
+            {
+              "id": "S57",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the Manner in which Partner_1 collaborates with Partner_2 or in which the Partners collaborate.",
+              "source": "framenet"
+            },
+            {
+              "id": "S61",
+              "fe_name": "Means",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The action taken by the Partners that lets them accomplish the collaboration.",
+              "source": "framenet"
+            },
+            {
+              "id": "S64",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the Place where the collaboration occurs.  ' In New Braunfels Paul and John collaborated in the design of a new Guggenheim '",
+              "source": "framenet"
+            },
+            {
+              "id": "S66",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the time when the Partners are engaged in their collaboration.  'Last year some of my colleagues collaborated in the design of a theme-park.'",
+              "source": "framenet"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    "N2": {
+      "node_id": "N2",
+      "status": "fgd_ok",
+      "observations": [
+        {
+          "id": "F2.1",
+          "node_id": "N2",
+          "frame": "Work",
+          "trigger": "worked",
+          "offset": 8,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Agent",
+              "text": "A and B"
+            },
+            {
+              "fe": "Goal",
+              "text": "on a small-group classroom exercise"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S68",
+              "fe_name": "Agent",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "A and B",
+              "definition": "The Agent puts effort into reaching Goal.",
+              "source": "framenet"
+            },
+            {
+              "id": "S70",
+              "fe_name": "Goal",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "on a small-group classroom exercise",
+              "definition": "The Goal is what the Agent expends effort to achieve.",
+              "source": "framenet"
+            },
+            {
+              "id": "S73",
+              "fe_name": "Salient_entity",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "An entity that is centrally involved in the Goal that the Agent is attempting to acheive.",
+              "source": "framenet"
+            },
+            {
+              "id": "S75",
+              "fe_name": "Degree",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the Degree to which an attempt occurs.",
+              "source": "framenet"
+            },
+            {
+              "id": "S77",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Manner in which the Agent puts in effort in acheiving the Goal.",
+              "source": "framenet"
+            },
+            {
+              "id": "S79",
+              "fe_name": "Means",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the Means by which the effort is done.",
+              "source": "framenet"
+            },
+            {
+              "id": "S81",
+              "fe_name": "Outcome",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Outcome is the failure or success of an attempt to achieve a Goal.",
+              "source": "framenet"
+            },
+            {
+              "id": "S83",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The place where the work is done.",
+              "source": "framenet"
+            },
+            {
+              "id": "S84",
+              "fe_name": "Purpose",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The reason for which the Agent puts effort into achieving the Goal.",
+              "source": "framenet"
+            },
+            {
+              "id": "S85",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the Time when the effort occurs.",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F2.2",
+          "node_id": "N2",
+          "frame": "Practice",
+          "trigger": "exercise",
+          "offset": 42,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Agent",
+              "text": "A and B"
+            },
+            {
+              "fe": "Place",
+              "text": "small-group classroom"
+            },
+            {
+              "fe": "Action",
+              "text": "exercise"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S69",
+              "fe_name": "Action",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "exercise",
+              "definition": "This FE identifies the Action that the Agent performs intentionally in order to prepare for a later Occasion.  'Little Dieter practiced playing the piano all day.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S71",
+              "fe_name": "Agent",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "A and B",
+              "definition": "The Agent performs the Action in preparation for later performances of the same type.",
+              "source": "framenet"
+            },
+            {
+              "id": "S72",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "filled",
+              "observed_text": "small-group classroom",
+              "definition": "This FE identifies the place where the practicing occurs.  'Our band practices on the football field.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S74",
+              "fe_name": "Occasion",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The later enactment or enactments that the Agent expects to perform. Note that the Agent does not have to have specific Occasions in mind.  'For our brother's wedding we had to rehearse the dinner twenty times.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S76",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Any description of the practicing which is not covered by more specific FEs, including secondary effects (quietly, loudly), and general descriptions comparing events (the same way). In addition, it may indicate salient characteristics of an Agent that also affect the Action (presumptuously, coldly, deliberately, eagerly, carefully).   'We ran through the song at quarter speed.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S78",
+              "fe_name": "Means",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the Means by which an Agent  practices.  'We practiced the slam dunk by bouncing on a trampoline.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S80",
+              "fe_name": "Purpose",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the purpose for which an Agent performs an intentional act. 'John practiced typing to receive a raise.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S82",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the time when the Agent practices.  'We practiced the play on Tuesday.'",
+              "source": "framenet"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    }
+  },
+  "semantic_deltas": [
+    {
+      "action": {
+        "node_id": "N0",
+        "relation": "HasSubEvent",
+        "status": "ok",
+        "purpose": "Explore the shared schooling reading.",
+        "reason": null,
+        "call_ids": [
+          "L00003"
+        ],
+        "cached_result": null,
+        "idea_id": "H1",
+        "anchor_ref": "N0",
+        "focus_text": "The shared schooling described by the relationship.",
+        "assumptions": [],
+        "source_kind": "state",
+        "reading_status": "proposed_reading"
+      },
+      "new_nodes": [
+        {
+          "id": "N1",
+          "text": "A and B attended an elementary school lesson together.",
+          "kind": "situation",
+          "role_bindings": {
+            "x": "A",
+            "others": [
+              "B"
+            ]
+          },
+          "origin": "expansion",
+          "epistemic_status": "hypothetical",
+          "conditions": [],
+          "local_path": "N0: A and B were elementary school classmates. → HasSubEvent → N1"
+        }
+      ],
+      "new_edges": [
+        {
+          "id": "E1",
+          "head": "N0",
+          "tail": "N1",
+          "relation": "HasSubEvent",
+          "step": 1,
+          "anchor_ref": "N0",
+          "focus_text": "The shared schooling described by the relationship.",
+          "assumptions": [],
+          "source_kind": "state",
+          "reading_status": "proposed_reading",
+          "extra_conditions": [],
+          "conditions": []
+        }
+      ],
+      "new_fgd": [
+        {
+          "node_id": "N1",
+          "status": "fgd_ok",
+          "observations": [
+            {
+              "id": "F1.1",
+              "node_id": "N1",
+              "frame": "Attending",
+              "trigger": "attended",
+              "offset": 8,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Agent",
+                  "text": "A and B"
+                },
+                {
+                  "fe": "Event",
+                  "text": "an elementary school lesson"
+                },
+                {
+                  "fe": "Manner",
+                  "text": "together"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S22",
+                  "fe_name": "Agent",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "A and B",
+                  "definition": "The  Agent is the person who chooses to make himself present at the Event.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S24",
+                  "fe_name": "Event",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "an elementary school lesson",
+                  "definition": "The Event is the deliberate set of happenings given at a particular time and place.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S26",
+                  "fe_name": "Manner",
+                  "fe_type": "peripheral",
+                  "fill_status": "filled",
+                  "observed_text": "together",
+                  "definition": "The way in which the Agent went about going to the Event.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S46",
+                  "fe_name": "Duration",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Duration denotes the length of time from the beginning of a continuous situation (the one denoted by the target) to its end.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S50",
+                  "fe_name": "Means",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Through what strategies and efforts the Agent made possible his attendance at the Event.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S54",
+                  "fe_name": "Place",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The location where the Agent attends the Event.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S58",
+                  "fe_name": "Time",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "When the Agent attends the Event.",
+                  "source": "framenet"
+                }
+              ]
+            },
+            {
+              "id": "F1.2",
+              "node_id": "N1",
+              "frame": "Education_teaching",
+              "trigger": "school",
+              "offset": 31,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Level",
+                  "text": "elementary"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S27",
+                  "fe_name": "Level",
+                  "fe_type": "peripheral",
+                  "fill_status": "filled",
+                  "observed_text": "elementary",
+                  "definition": "This FE identifies the Level of a student in his/her education. This is  distinct from the goal or qualification towards which a student is working (Qualification ). 'a graduate student ' 'a fourth grade student ' The above are both Levels, in contrast to: 'a doctoral Student ' 'an MA Student '",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S29",
+                  "fe_name": "Course",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "FN: a program of lectures or other matter dealing with a subject",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S32",
+                  "fe_name": "Fact",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "A piece of information that the Student is informed of by the Teacher.  'When I was two she taught me that a quarter was 25 cents and a dime was 10 cents.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S35",
+                  "fe_name": "Institution",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "An educational establishment, such as a school or college.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S37",
+                  "fe_name": "Material",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Educational Material, such as books, tapes, or videos, used by a Teacher or a Student to acquire skills or knowledge.  'All employees have received a booklet INSTRUCTING them on how to report ` anything from unwanted touching and uncalled-for blue jokes to overt demands for sexual favours . \"'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S39",
+                  "fe_name": "Precept",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "A guideline for correct behavior. In most cases, this concerns morally or socially desirable actions.  'My brother taught me not to be mean to guys when I'm not interested in them.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S40",
+                  "fe_name": "Qualification",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "A formal Qualification such as an academic degree or a certificate for which a student is aiming.   'She's Studying for a Master's degree' 'She's an MA Student'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S41",
+                  "fe_name": "Role",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "A role, typically professional or vocational,  that the Student is meant to be able to fill as a result of their training.  ' When his father died he went to live with an uncle in Ka'u who trained him as a warrior during his teenage years'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S42",
+                  "fe_name": "Skill",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "An action which the Student is able to perform as a result of instruction.   'Taut with worry, Dad taught us how to drive. '",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S43",
+                  "fe_name": "Student",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "One who is instructed by a Teacher in skills or knowledge.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S44",
+                  "fe_name": "Subject",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The area of knowledge or skill which is taught by a Teacher or to a Student.  'She's a French Teacher'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S45",
+                  "fe_name": "Teacher",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "One who instructs a Student in some area of knowledge or skill.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S47",
+                  "fe_name": "Degree",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Degree to which event occurs",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S51",
+                  "fe_name": "Duration",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The amount of time for which a state holds or a process is ongoing.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S55",
+                  "fe_name": "Manner",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Manner of performing an action",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S59",
+                  "fe_name": "Means",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "An intentional action performed by the actor (Student or Teacher depending on the profiling of particular words) that lets them achieve the instruction or learning they are attempting.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S62",
+                  "fe_name": "Place",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Place is the location within which the teaching takes place.  <!--Consider whether a possible Place phrase is really where the training took place or is rather part of a description of the Institution. -->",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S65",
+                  "fe_name": "Purpose",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The state-of-affairs that the Teacher hopes to bring about by teaching.  'I teach so that I can see the little light-bulb light up.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S67",
+                  "fe_name": "Time",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The time when the teaching occurs.",
+                  "source": "framenet"
+                }
+              ]
+            },
+            {
+              "id": "F1.3",
+              "node_id": "N1",
+              "frame": "Studying",
+              "trigger": "lesson",
+              "offset": 38,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Level",
+                  "text": "elementary school"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S28",
+                  "fe_name": "Level",
+                  "fe_type": "peripheral",
+                  "fill_status": "filled",
+                  "observed_text": "elementary school",
+                  "definition": "This FE identifies the Level of a <fen name=\"Student\">student in his/her education.  'a graduate student' 'a fourth grade student'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S30",
+                  "fe_name": "Institution",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "An educational establishment, such as a school or college.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S33",
+                  "fe_name": "Student",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "One who receives instruction from a Teacher or Institution.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S36",
+                  "fe_name": "Subject",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The area of knowledge or skill which is taught  to a Student.  'She studies astrophysics.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S38",
+                  "fe_name": "Teacher",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "One who instructs a Student in some area of knowledge or skill.  'She studied from him for years.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S48",
+                  "fe_name": "Duration",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The amount of time for which the process of study is ongoing.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S52",
+                  "fe_name": "Intended_academic_credit",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Student's motivation for studying.    'He is studying for his Master's .'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S56",
+                  "fe_name": "Manner",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The manner of studying that the Student has.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S60",
+                  "fe_name": "Place",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Place is the location within which the studying takes place.  NOTE: Consider whether a possible Place phrase is really where the training took place or is rather part of a description of the Institution.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S63",
+                  "fe_name": "Time",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The time when the student is studying.",
+                  "source": "framenet"
+                }
+              ]
+            },
+            {
+              "id": "F1.4",
+              "node_id": "N1",
+              "frame": "Collaboration",
+              "trigger": "together",
+              "offset": 45,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Partners",
+                  "text": "A and B"
+                },
+                {
+                  "fe": "Undertaking",
+                  "text": "attended an elementary school lesson"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S23",
+                  "fe_name": "Partners",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "A and B",
+                  "definition": "This frame element marks expressions that express the parties that work together in an Undertaking.  ' Smithers and Chief Wiggum collaborated well '",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S25",
+                  "fe_name": "Undertaking",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "attended an elementary school lesson",
+                  "definition": "This frame element marks constituents that express the project in which the Partners are collaborating.   ' The two artists collaborated on a mosaic.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S31",
+                  "fe_name": "Partner_1",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "When the parties in a collaboration are expressed separately, this Frame Element marks constituents that express the one that is grammatically more prominent, i.e., the one that is the subject of an active clause.  ' Smithers collaborated with Chief Wiggum '",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S34",
+                  "fe_name": "Partner_2",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This Frame element marks constituents expressing the grammatically  less prominent, typically oblique, party in a collaboration.  ' Britain is collaborating with France and West Germany in the development of anti-tank missiles'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S49",
+                  "fe_name": "Degree",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE marks expressions that indicate to what extent the Partners are cooperating.  'The French government cooperated fully with the New Zealand police.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S53",
+                  "fe_name": "Duration",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the amount of time the Partners collaborate.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S57",
+                  "fe_name": "Manner",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the Manner in which Partner_1 collaborates with Partner_2 or in which the Partners collaborate.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S61",
+                  "fe_name": "Means",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The action taken by the Partners that lets them accomplish the collaboration.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S64",
+                  "fe_name": "Place",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the Place where the collaboration occurs.  ' In New Braunfels Paul and John collaborated in the design of a new Guggenheim '",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S66",
+                  "fe_name": "Time",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the time when the Partners are engaged in their collaboration.  'Last year some of my colleagues collaborated in the design of a theme-park.'",
+                  "source": "framenet"
+                }
+              ]
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "newly_supported_old_nodes_or_edges": [],
+      "rejected_summary": {}
+    },
+    {
+      "action": {
+        "node_id": "N1",
+        "relation": "HasSubEvent",
+        "status": "ok",
+        "purpose": "Look for a component of the shared lesson.",
+        "reason": null,
+        "call_ids": [
+          "L00005"
+        ],
+        "cached_result": null,
+        "idea_id": "H2",
+        "anchor_ref": "N1",
+        "focus_text": null,
+        "assumptions": [],
+        "source_kind": "situation",
+        "reading_status": "source_text"
+      },
+      "new_nodes": [
+        {
+          "id": "N2",
+          "text": "A and B worked on a small-group classroom exercise.",
+          "kind": "situation",
+          "role_bindings": {
+            "x": "A",
+            "others": [
+              "B"
+            ]
+          },
+          "origin": "expansion",
+          "epistemic_status": "hypothetical",
+          "conditions": [
+            "They were assigned to the same group."
+          ],
+          "local_path": "N0: A and B were elementary school classmates. → HasSubEvent → N1\nN1: A and B attended an elementary school lesson together. → HasSubEvent → N2\nBranch assumption (N1): They were assigned to the same group."
+        }
+      ],
+      "new_edges": [
+        {
+          "id": "E2",
+          "head": "N1",
+          "tail": "N2",
+          "relation": "HasSubEvent",
+          "step": 2,
+          "anchor_ref": "N1",
+          "assumptions": [],
+          "source_kind": "situation",
+          "reading_status": "source_text",
+          "extra_conditions": [
+            "They were assigned to the same group."
+          ],
+          "conditions": [
+            "They were assigned to the same group."
+          ]
+        }
+      ],
+      "new_fgd": [
+        {
+          "node_id": "N2",
+          "status": "fgd_ok",
+          "observations": [
+            {
+              "id": "F2.1",
+              "node_id": "N2",
+              "frame": "Work",
+              "trigger": "worked",
+              "offset": 8,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Agent",
+                  "text": "A and B"
+                },
+                {
+                  "fe": "Goal",
+                  "text": "on a small-group classroom exercise"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S68",
+                  "fe_name": "Agent",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "A and B",
+                  "definition": "The Agent puts effort into reaching Goal.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S70",
+                  "fe_name": "Goal",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "on a small-group classroom exercise",
+                  "definition": "The Goal is what the Agent expends effort to achieve.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S73",
+                  "fe_name": "Salient_entity",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "An entity that is centrally involved in the Goal that the Agent is attempting to acheive.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S75",
+                  "fe_name": "Degree",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the Degree to which an attempt occurs.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S77",
+                  "fe_name": "Manner",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Manner in which the Agent puts in effort in acheiving the Goal.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S79",
+                  "fe_name": "Means",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the Means by which the effort is done.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S81",
+                  "fe_name": "Outcome",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Outcome is the failure or success of an attempt to achieve a Goal.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S83",
+                  "fe_name": "Place",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The place where the work is done.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S84",
+                  "fe_name": "Purpose",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The reason for which the Agent puts effort into achieving the Goal.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S85",
+                  "fe_name": "Time",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the Time when the effort occurs.",
+                  "source": "framenet"
+                }
+              ]
+            },
+            {
+              "id": "F2.2",
+              "node_id": "N2",
+              "frame": "Practice",
+              "trigger": "exercise",
+              "offset": 42,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Agent",
+                  "text": "A and B"
+                },
+                {
+                  "fe": "Place",
+                  "text": "small-group classroom"
+                },
+                {
+                  "fe": "Action",
+                  "text": "exercise"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S69",
+                  "fe_name": "Action",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "exercise",
+                  "definition": "This FE identifies the Action that the Agent performs intentionally in order to prepare for a later Occasion.  'Little Dieter practiced playing the piano all day.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S71",
+                  "fe_name": "Agent",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "A and B",
+                  "definition": "The Agent performs the Action in preparation for later performances of the same type.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S72",
+                  "fe_name": "Place",
+                  "fe_type": "peripheral",
+                  "fill_status": "filled",
+                  "observed_text": "small-group classroom",
+                  "definition": "This FE identifies the place where the practicing occurs.  'Our band practices on the football field.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S74",
+                  "fe_name": "Occasion",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The later enactment or enactments that the Agent expects to perform. Note that the Agent does not have to have specific Occasions in mind.  'For our brother's wedding we had to rehearse the dinner twenty times.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S76",
+                  "fe_name": "Manner",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Any description of the practicing which is not covered by more specific FEs, including secondary effects (quietly, loudly), and general descriptions comparing events (the same way). In addition, it may indicate salient characteristics of an Agent that also affect the Action (presumptuously, coldly, deliberately, eagerly, carefully).   'We ran through the song at quarter speed.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S78",
+                  "fe_name": "Means",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the Means by which an Agent  practices.  'We practiced the slam dunk by bouncing on a trampoline.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S80",
+                  "fe_name": "Purpose",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the purpose for which an Agent performs an intentional act. 'John practiced typing to receive a raise.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S82",
+                  "fe_name": "Time",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the time when the Agent practices.  'We practiced the play on Tuesday.'",
+                  "source": "framenet"
+                }
+              ]
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "newly_supported_old_nodes_or_edges": [],
+      "rejected_summary": {}
+    }
+  ],
+  "reasoning": [
+    {
+      "round": 1,
+      "status": "ok",
+      "call_ids": [
+        "L00002"
+      ],
+      "updates": [
+        {
+          "op": "add",
+          "idea_id": "H1",
+          "status": "applied",
+          "cited": [
+            "N0"
+          ],
+          "supporting_path_refs": [],
+          "hypothetical_refs": [],
+          "extra_conditions": [],
+          "new_evidence": []
+        }
+      ],
+      "next_action": {
+        "anchor_ref": "N0",
+        "relation": "HasSubEvent",
+        "idea_id": "H1",
+        "purpose": "Explore the shared schooling reading.",
+        "focus_text": "The shared schooling described by the relationship.",
+        "assumptions": []
+      },
+      "lookup": [],
+      "input_bytes": 4400,
+      "omitted_fes": 11,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HinderedBy",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "Causes",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xReason",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xNeed",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xAttr",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        }
+      ],
+      "mentions": [],
+      "action_visibility": "offered",
+      "stop_reason": null
+    },
+    {
+      "round": 2,
+      "status": "ok",
+      "call_ids": [
+        "L00004"
+      ],
+      "updates": [
+        {
+          "op": "branch",
+          "idea_id": "H2",
+          "status": "applied",
+          "cited": [
+            "N1"
+          ],
+          "supporting_path_refs": [
+            [
+              "E1"
+            ]
+          ],
+          "hypothetical_refs": [
+            "N1"
+          ],
+          "extra_conditions": [],
+          "new_evidence": [
+            "N1"
+          ]
+        }
+      ],
+      "next_action": {
+        "anchor_ref": "N1",
+        "relation": "HasSubEvent",
+        "idea_id": "H2",
+        "purpose": "Look for a component of the shared lesson.",
+        "focus_text": null,
+        "assumptions": []
+      },
+      "lookup": [],
+      "input_bytes": 5705,
+      "omitted_fes": 36,
+      "shortlist": [
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xReact",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xWant",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xIntent",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HinderedBy",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        }
+      ],
+      "mentions": [],
+      "action_visibility": "offered",
+      "stop_reason": null
+    },
+    {
+      "round": 3,
+      "status": "budget",
+      "call_ids": [],
+      "updates": [],
+      "next_action": null,
+      "lookup": [],
+      "input_bytes": 5905,
+      "omitted_fes": 8,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "oEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "Causes",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "oReact",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xReason",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A and B were elementary school classmates.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "oWant",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xNeed",
+          "relation_group": "social",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xAttr",
+          "relation_group": "social",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "situation",
+          "anchor_brief": "A and B attended an elementary school lesson together.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "xEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1",
+            "H2"
+          ],
+          "tried": false,
+          "cached": false
+        }
+      ]
+    }
+  ],
+  "frontier": {
+    "indexed_items": 30,
+    "exposed_items": 16,
+    "idea_sources": {
+      "H1": [
+        "N0"
+      ],
+      "H2": [
+        "N0",
+        "N1"
+      ]
+    }
+  },
+  "ideas": [
+    {
+      "id": "H1",
+      "hypothesis": "A may know ordinary details of shared schooling.",
+      "need": "Find an activity that could provide direct experience.",
+      "status": "active",
+      "parents": [],
+      "updated": 1,
+      "source_refs": [
+        "N0"
+      ],
+      "supporting_path_refs": [],
+      "hypothetical_refs": [],
+      "extra_conditions": []
+    },
+    {
+      "id": "H2",
+      "hypothesis": "A may remember what a classroom activity required.",
+      "need": "Identify a specific type of task experienced by both pupils.",
+      "status": "active",
+      "parents": [
+        "H1"
+      ],
+      "updated": 2,
+      "source_refs": [
+        "N0",
+        "N1"
+      ],
+      "supporting_path_refs": [
+        [
+          "E1"
+        ]
+      ],
+      "hypothetical_refs": [
+        "N1"
+      ],
+      "extra_conditions": []
+    }
+  ],
+  "knowledge_candidates": [],
+  "outcome": {
+    "stop_reason": "budget",
+    "engineering_completed": false,
+    "discovery_found": true,
+    "target_ready": false
+  }
+}

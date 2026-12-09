@@ -1,0 +1,1732 @@
+{
+  "manifest": {
+    "schema_version": "semantic-coexploration-v1-targeted",
+    "run_id": "2f7773222d9c42038aadfffdb755118f",
+    "code_revision": "1965d0c5fc6e70ed09ced617e7ffe0fa1f380e40",
+    "started_at": "2026-12-09T07:59:16.218859+00:00",
+    "finished_at": "2026-12-09T07:59:23.177945+00:00",
+    "mode": "scripted_co_explore",
+    "config_hash": "2f0ff4e90b33f7665e1033f4892db7d4439b9a31206d734afb78422192f2cf16",
+    "registry_hash": "1fa8e9405347bdb0d94ed68a41b57ea060792224dbb5eaa0bb35f925dc283d49",
+    "prompt_version": "semantic-coexploration-v1-targeted",
+    "prompt_hash": "ee294b87c5a48576983ec814bea96ce185e6379f8b6eee5404f24dcd40c311a7",
+    "seed": 42,
+    "model": "fixture",
+    "provider": null,
+    "fgd": {
+      "mode": "real_local",
+      "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+      "remote_fallback": false,
+      "setup_seconds": 11.477022600010969,
+      "reason": null,
+      "policy": "eager_all"
+    }
+  },
+  "claim_id": "modal-neighbor",
+  "claim": "我可能是你以前的邻居。",
+  "status": "completed",
+  "analysis_status": "ok",
+  "graph": {
+    "root_id": "N0",
+    "nodes": [
+      {
+        "id": "N0",
+        "text": "A may have been B's neighbor.",
+        "kind": "state",
+        "x": "A",
+        "others": [
+          "B"
+        ],
+        "depth": 0,
+        "origin": "claim",
+        "epistemic_status": "claim_asserted",
+        "step": 0,
+        "context": [],
+        "fgd_status": "fgd_ok",
+        "frame_observation_ids": [
+          "F0.1"
+        ]
+      },
+      {
+        "id": "N1",
+        "text": "A became familiar with the shared entrance.",
+        "kind": "state",
+        "x": "A",
+        "others": [],
+        "depth": 1,
+        "origin": "expansion",
+        "epistemic_status": "hypothetical",
+        "step": 1,
+        "context": [
+          [
+            "N0",
+            "A actually lived near B and used a shared entrance."
+          ]
+        ],
+        "fgd_status": "fgd_ok",
+        "frame_observation_ids": [
+          "F1.1",
+          "F1.2",
+          "F1.3"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "E1",
+        "head": "N0",
+        "tail": "N1",
+        "relation": "Causes",
+        "step": 1,
+        "anchor_ref": "N0",
+        "assumptions": [
+          "A actually lived near B and used a shared entrance."
+        ],
+        "source_kind": "state",
+        "reading_status": "source_text",
+        "extra_conditions": [
+          "A actually lived near B and used a shared entrance."
+        ],
+        "conditions": [
+          "A actually lived near B and used a shared entrance."
+        ]
+      }
+    ],
+    "slots": [
+      {
+        "detection": 1,
+        "frame": "Personal_relationship",
+        "fe": "Partner_1",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "neighbor",
+        "definition": "That partner in the Relationship who is realized as the subject of verbs in active form sentences, or of adjectives in predicative uses. 'John is married to Sue.' 'John is Sue's husband.' When the target word is a noun (e.g. mistress, lover, bachelor), that noun is annotated  as Partner_1 and, if there is one, the other member of the Relationship is Partner_2. 'George is a bachelor.' 'George's mistress left the party.' 'George has  a  mistress.' When there is a word other than the target that refers to Partner_1, that word is tagged rather than the target. 'George is Laura's lover.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S1",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Personal_relationship",
+        "fe": "Partner_2",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "B's",
+        "definition": "That partner in the Relationship who is not expressed as the external argument. 'John is Sue's husband.' 'John is engaged to Joan.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S2",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Personal_relationship",
+        "fe": "Partners",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The joint construal of both Partners in the Relationship. 'John and Sue are married.' 'They are engaged.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S3",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Personal_relationship",
+        "fe": "Degree",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Degree to which event occurs",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S4",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Personal_relationship",
+        "fe": "Duration",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The length of the relationship. 'I'd like you to meet my long-time friend.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S5",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Personal_relationship",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Manner of performing an action",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S6",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Personal_relationship",
+        "fe": "Means",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "An act whereby a focal participant achieves an action indicated by the target. 'He befriended her by staying after to talk every day.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S7",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Personal_relationship",
+        "fe": "Relationship",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Relationship between Partners. 'His wanderings caused the break-up of their marriage.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S8",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Personal_relationship",
+        "fe": "Source_of_relationship",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The source of the relationship. 'Have you seen my old High School buddy Johnathan Rich lately?'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S9",
+        "node_id": "N0",
+        "step": 0
+      },
+      {
+        "detection": 1,
+        "frame": "Becoming",
+        "fe": "Entity",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "A",
+        "definition": "The Entity which undergoes a change, newly ending up in the Final_category or taking on a new Final_quality.  'I grow impatient with your insolence.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S10",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Familiarity",
+        "fe": "Cognizer",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "A",
+        "definition": "The (typically non-specific and backgrounded) sentient being for whom the Entity possesses a specified level of recognizability.  'The information used to illustrate the concept is familiar to the reader.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S11",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Familiarity",
+        "fe": "Entity",
+        "fe_type": "core",
+        "fill_status": "filled",
+        "value": "with the shared entrance",
+        "definition": "A concrete thing or abstract phenomenon or fact that is assessed in terms of how well recognizable it is to a Cognizer.  'He gave an address quite familiar to the chauffeur.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S12",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Familiarity",
+        "fe": "Degree",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The deviation of the actual level of recognizability of the Entity from the level specified by the target.  'He gave an address quite familiar to the chauffeur.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S13",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Arriving",
+        "fe": "Goal",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Goal is any expression that tells where the Theme ends up, or would end up, as a result of the motion. 'We arrived in Paris before midnight.' Although always conceptually present and specific, Goal may sometimes be understood from context, rather than expressed by any separate constituent. 'Our visitors arrived yesterday.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S14",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Arriving",
+        "fe": "Theme",
+        "fe_type": "core",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Theme is the object that moves. It may be an entity that moves under its own power, but it need not be. 'The officer approached the house.''I ducked as the baseball approached my head.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S15",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Becoming",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Any description of the event which is not covered by more specific FEs, including epistemic modification (probably, presumably, mysteriously), secondary effects (quietly, loudly), and general descriptions comparing events (the same way). In cases where the Entity is intentional, Manner may indicate salient characteristics of an intentional Entity that also affect the event (presumptuously, coldly, deliberately, eagerly, carefully).   'The majority slowly became more and more disenchanted with him.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S16",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 2,
+        "frame": "Familiarity",
+        "fe": "Context",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "A situation or source from which the Entity is made more recognizanble to the Cognizer.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S17",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Arriving",
+        "fe": "Manner",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "A Manner expression  describes a property of motion which is not directly related to the trajectory of motion.  Descriptions of speed, steadiness, grace, means of motion, and other things count as Manner expressions.'The messenger entered the room clumsily.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S18",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Becoming",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Where the change takes place.  'He always became uncomforatable in bars .'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S19",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Arriving",
+        "fe": "Means",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the Means by which a Theme arrives.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S20",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 1,
+        "frame": "Becoming",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": ">When the change occurs.  'By 1945 he had become uncertain of the advisability of anyone having such a weapon.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S21",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Arriving",
+        "fe": "Mode_of_transportation",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "The Mode_of_transportation expresses how the motion of the Theme is effected, by its body or by a vehicle which holds and conveys the Theme.   Vehicles can move in any way and in any medium. They are usually expressed obliquely with 'in' or 'by'.  'I reached Canada by car.'  'I reached Mexico on foot.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S22",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Arriving",
+        "fe": "Path",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Path is any description of a trajectory of motion which is neither a Source nor a Goal.  In this frame, Path expressions almost always have a via-sense.'The officer approached the house through the bushes.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S23",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Arriving",
+        "fe": "Place",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the Place where the arriving event occurs.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S24",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Arriving",
+        "fe": "Source",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "Source is any expression which implies a definite starting-point of motion. While Source expressions are possible in this frame, they are relatively infrequent.  If present, they often express a general direction from which a Theme moves, rather than a landmark away from which it moves.'The cat approached the bird from behind.''She arrived from New York yesterday.'",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S25",
+        "node_id": "N1",
+        "step": 1
+      },
+      {
+        "detection": 3,
+        "frame": "Arriving",
+        "fe": "Time",
+        "fe_type": "peripheral",
+        "fill_status": "unfilled",
+        "value": null,
+        "definition": "This FE identifies the Time when arriving occurs.",
+        "source": "framenet",
+        "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+        "id": "S26",
+        "node_id": "N1",
+        "step": 1
+      }
+    ],
+    "eligibility": {
+      "N0": {
+        "isAfter": "eligible",
+        "HasSubEvent": "eligible",
+        "isBefore": "eligible",
+        "HinderedBy": "eligible",
+        "Causes": "eligible",
+        "xReason": "eligible",
+        "isFilledBy": "filler_only",
+        "xNeed": "eligible",
+        "xAttr": "eligible",
+        "xEffect": "eligible",
+        "xReact": "eligible",
+        "xWant": "eligible",
+        "xIntent": "eligible",
+        "oEffect": "eligible",
+        "oReact": "eligible",
+        "oWant": "eligible",
+        "ObjectUse": "entity_anchor_required",
+        "AtLocation": "entity_anchor_required",
+        "MadeUpOf": "entity_anchor_required",
+        "HasProperty": "entity_anchor_required",
+        "CapableOf": "entity_anchor_required",
+        "Desires": "entity_anchor_required",
+        "NotDesires": "entity_anchor_required"
+      },
+      "N1": {
+        "isAfter": "eligible",
+        "HasSubEvent": "eligible",
+        "isBefore": "eligible",
+        "HinderedBy": "eligible",
+        "Causes": "eligible",
+        "xReason": "eligible",
+        "isFilledBy": "filler_only",
+        "xNeed": "eligible",
+        "xAttr": "eligible",
+        "xEffect": "eligible",
+        "xReact": "eligible",
+        "xWant": "eligible",
+        "xIntent": "eligible",
+        "oEffect": "head_roles_or_scope",
+        "oReact": "head_roles_or_scope",
+        "oWant": "head_roles_or_scope",
+        "ObjectUse": "entity_anchor_required",
+        "AtLocation": "entity_anchor_required",
+        "MadeUpOf": "entity_anchor_required",
+        "HasProperty": "entity_anchor_required",
+        "CapableOf": "entity_anchor_required",
+        "Desires": "entity_anchor_required",
+        "NotDesires": "entity_anchor_required"
+      }
+    },
+    "entity_anchors": []
+  },
+  "actions": [
+    {
+      "node_id": "N0",
+      "relation": "Causes",
+      "added": [
+        "N1"
+      ],
+      "edges_added": [
+        "E1"
+      ],
+      "candidates": [
+        {
+          "index": 0,
+          "status": "node_created",
+          "node_id": "N1",
+          "edge_id": "E1",
+          "created": true,
+          "semantic_review": "unchecked"
+        }
+      ],
+      "rejected": [],
+      "call_ids": [
+        "L00003"
+      ],
+      "attempt": 1,
+      "action_key": [
+        "N0",
+        "",
+        "Causes",
+        [
+          "A actually lived near B and used a shared entrance"
+        ]
+      ],
+      "anchor_ref": "N0",
+      "focus_text": null,
+      "assumptions": [
+        "A actually lived near B and used a shared entrance."
+      ],
+      "source_kind": "state",
+      "reading_status": "source_text",
+      "status": "ok",
+      "step": 1
+    }
+  ],
+  "fgd": [
+    {
+      "status": "fgd_ok",
+      "frames": [
+        {
+          "detection": 1,
+          "frame": "Personal_relationship",
+          "trigger": "neighbor",
+          "offset": 20,
+          "values": [
+            {
+              "fe": "Partner_2",
+              "text": "B's"
+            },
+            {
+              "fe": "Partner_1",
+              "text": "neighbor"
+            }
+          ],
+          "values_available": true
+        }
+      ],
+      "errors": [],
+      "cached": false,
+      "truncated_count": 0,
+      "seconds": 3.109794000047259,
+      "node_id": "N0",
+      "slot_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6"
+    },
+    {
+      "status": "fgd_ok",
+      "frames": [
+        {
+          "detection": 1,
+          "frame": "Becoming",
+          "trigger": "became",
+          "offset": 2,
+          "values": [
+            {
+              "fe": "Entity",
+              "text": "A"
+            },
+            {
+              "fe": "Final_quality",
+              "text": "familiar with the shared entrance"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 2,
+          "frame": "Familiarity",
+          "trigger": "familiar",
+          "offset": 9,
+          "values": [
+            {
+              "fe": "Cognizer",
+              "text": "A"
+            },
+            {
+              "fe": "Entity",
+              "text": "with the shared entrance"
+            }
+          ],
+          "values_available": true
+        },
+        {
+          "detection": 3,
+          "frame": "Arriving",
+          "trigger": "entrance",
+          "offset": 34,
+          "values": [],
+          "values_available": true
+        }
+      ],
+      "errors": [],
+      "cached": false,
+      "truncated_count": 0,
+      "seconds": 3.7308925999095663,
+      "node_id": "N1",
+      "slot_ids": [
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26"
+      ],
+      "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6"
+    }
+  ],
+  "usage": {
+    "model_calls": 4,
+    "input_tokens": 6622,
+    "output_tokens": 367,
+    "total_tokens": 6989,
+    "elapsed_seconds": 0.0003464000765234232,
+    "succeeded": 4,
+    "failed": 0,
+    "retry_calls": 0,
+    "estimated_calls": 4,
+    "budget_overrun": false,
+    "expansions": 1,
+    "attempted_expansions": 1,
+    "local_fgd_seconds": 6.840686599956825
+  },
+  "claim_input": {
+    "original_claim": "我可能是你以前的邻居。",
+    "semantic_text": "A may have been B's neighbor.",
+    "role_legend": {
+      "A": "claimant",
+      "B": "verifier"
+    },
+    "provided_context": ""
+  },
+  "frame_annotations": {
+    "N0": {
+      "node_id": "N0",
+      "status": "fgd_ok",
+      "observations": [
+        {
+          "id": "F0.1",
+          "node_id": "N0",
+          "frame": "Personal_relationship",
+          "trigger": "neighbor",
+          "offset": 20,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Partner_2",
+              "text": "B's"
+            },
+            {
+              "fe": "Partner_1",
+              "text": "neighbor"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S1",
+              "fe_name": "Partner_1",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "neighbor",
+              "definition": "That partner in the Relationship who is realized as the subject of verbs in active form sentences, or of adjectives in predicative uses. 'John is married to Sue.' 'John is Sue's husband.' When the target word is a noun (e.g. mistress, lover, bachelor), that noun is annotated  as Partner_1 and, if there is one, the other member of the Relationship is Partner_2. 'George is a bachelor.' 'George's mistress left the party.' 'George has  a  mistress.' When there is a word other than the target that refers to Partner_1, that word is tagged rather than the target. 'George is Laura's lover.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S2",
+              "fe_name": "Partner_2",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "B's",
+              "definition": "That partner in the Relationship who is not expressed as the external argument. 'John is Sue's husband.' 'John is engaged to Joan.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S3",
+              "fe_name": "Partners",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The joint construal of both Partners in the Relationship. 'John and Sue are married.' 'They are engaged.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S4",
+              "fe_name": "Degree",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Degree to which event occurs",
+              "source": "framenet"
+            },
+            {
+              "id": "S5",
+              "fe_name": "Duration",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The length of the relationship. 'I'd like you to meet my long-time friend.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S6",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Manner of performing an action",
+              "source": "framenet"
+            },
+            {
+              "id": "S7",
+              "fe_name": "Means",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "An act whereby a focal participant achieves an action indicated by the target. 'He befriended her by staying after to talk every day.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S8",
+              "fe_name": "Relationship",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Relationship between Partners. 'His wanderings caused the break-up of their marriage.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S9",
+              "fe_name": "Source_of_relationship",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The source of the relationship. 'Have you seen my old High School buddy Johnathan Rich lately?'",
+              "source": "framenet"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    "N1": {
+      "node_id": "N1",
+      "status": "fgd_ok",
+      "observations": [
+        {
+          "id": "F1.1",
+          "node_id": "N1",
+          "frame": "Becoming",
+          "trigger": "became",
+          "offset": 2,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Entity",
+              "text": "A"
+            },
+            {
+              "fe": "Final_quality",
+              "text": "familiar with the shared entrance"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S10",
+              "fe_name": "Entity",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "A",
+              "definition": "The Entity which undergoes a change, newly ending up in the Final_category or taking on a new Final_quality.  'I grow impatient with your insolence.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S16",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Any description of the event which is not covered by more specific FEs, including epistemic modification (probably, presumably, mysteriously), secondary effects (quietly, loudly), and general descriptions comparing events (the same way). In cases where the Entity is intentional, Manner may indicate salient characteristics of an intentional Entity that also affect the event (presumptuously, coldly, deliberately, eagerly, carefully).   'The majority slowly became more and more disenchanted with him.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S19",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Where the change takes place.  'He always became uncomforatable in bars .'",
+              "source": "framenet"
+            },
+            {
+              "id": "S21",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": ">When the change occurs.  'By 1945 he had become uncertain of the advisability of anyone having such a weapon.'",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F1.2",
+          "node_id": "N1",
+          "frame": "Familiarity",
+          "trigger": "familiar",
+          "offset": 9,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [
+            {
+              "fe": "Cognizer",
+              "text": "A"
+            },
+            {
+              "fe": "Entity",
+              "text": "with the shared entrance"
+            }
+          ],
+          "elements": [
+            {
+              "id": "S11",
+              "fe_name": "Cognizer",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "A",
+              "definition": "The (typically non-specific and backgrounded) sentient being for whom the Entity possesses a specified level of recognizability.  'The information used to illustrate the concept is familiar to the reader.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S12",
+              "fe_name": "Entity",
+              "fe_type": "core",
+              "fill_status": "filled",
+              "observed_text": "with the shared entrance",
+              "definition": "A concrete thing or abstract phenomenon or fact that is assessed in terms of how well recognizable it is to a Cognizer.  'He gave an address quite familiar to the chauffeur.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S13",
+              "fe_name": "Degree",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The deviation of the actual level of recognizability of the Entity from the level specified by the target.  'He gave an address quite familiar to the chauffeur.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S17",
+              "fe_name": "Context",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "A situation or source from which the Entity is made more recognizanble to the Cognizer.",
+              "source": "framenet"
+            }
+          ]
+        },
+        {
+          "id": "F1.3",
+          "node_id": "N1",
+          "frame": "Arriving",
+          "trigger": "entrance",
+          "offset": 34,
+          "extraction_status": "fgd_ok",
+          "source": "FST+FrameNet",
+          "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+          "detected_values": [],
+          "elements": [
+            {
+              "id": "S14",
+              "fe_name": "Goal",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Goal is any expression that tells where the Theme ends up, or would end up, as a result of the motion. 'We arrived in Paris before midnight.' Although always conceptually present and specific, Goal may sometimes be understood from context, rather than expressed by any separate constituent. 'Our visitors arrived yesterday.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S15",
+              "fe_name": "Theme",
+              "fe_type": "core",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Theme is the object that moves. It may be an entity that moves under its own power, but it need not be. 'The officer approached the house.''I ducked as the baseball approached my head.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S18",
+              "fe_name": "Manner",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "A Manner expression  describes a property of motion which is not directly related to the trajectory of motion.  Descriptions of speed, steadiness, grace, means of motion, and other things count as Manner expressions.'The messenger entered the room clumsily.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S20",
+              "fe_name": "Means",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the Means by which a Theme arrives.",
+              "source": "framenet"
+            },
+            {
+              "id": "S22",
+              "fe_name": "Mode_of_transportation",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "The Mode_of_transportation expresses how the motion of the Theme is effected, by its body or by a vehicle which holds and conveys the Theme.   Vehicles can move in any way and in any medium. They are usually expressed obliquely with 'in' or 'by'.  'I reached Canada by car.'  'I reached Mexico on foot.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S23",
+              "fe_name": "Path",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Path is any description of a trajectory of motion which is neither a Source nor a Goal.  In this frame, Path expressions almost always have a via-sense.'The officer approached the house through the bushes.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S24",
+              "fe_name": "Place",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the Place where the arriving event occurs.",
+              "source": "framenet"
+            },
+            {
+              "id": "S25",
+              "fe_name": "Source",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "Source is any expression which implies a definite starting-point of motion. While Source expressions are possible in this frame, they are relatively infrequent.  If present, they often express a general direction from which a Theme moves, rather than a landmark away from which it moves.'The cat approached the bird from behind.''She arrived from New York yesterday.'",
+              "source": "framenet"
+            },
+            {
+              "id": "S26",
+              "fe_name": "Time",
+              "fe_type": "peripheral",
+              "fill_status": "unfilled",
+              "observed_text": null,
+              "definition": "This FE identifies the Time when arriving occurs.",
+              "source": "framenet"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    }
+  },
+  "semantic_deltas": [
+    {
+      "action": {
+        "node_id": "N0",
+        "relation": "Causes",
+        "status": "ok",
+        "purpose": "Explore a consequence only under the additional premise.",
+        "reason": null,
+        "call_ids": [
+          "L00003"
+        ],
+        "cached_result": null,
+        "idea_id": "H1",
+        "anchor_ref": "N0",
+        "focus_text": null,
+        "assumptions": [
+          "A actually lived near B and used a shared entrance."
+        ],
+        "source_kind": "state",
+        "reading_status": "source_text"
+      },
+      "new_nodes": [
+        {
+          "id": "N1",
+          "text": "A became familiar with the shared entrance.",
+          "kind": "state",
+          "role_bindings": {
+            "x": "A",
+            "others": []
+          },
+          "origin": "expansion",
+          "epistemic_status": "hypothetical",
+          "conditions": [
+            "A actually lived near B and used a shared entrance."
+          ],
+          "local_path": "N0: A may have been B's neighbor. → Causes → N1\nBranch assumption (N0): A actually lived near B and used a shared entrance."
+        }
+      ],
+      "new_edges": [
+        {
+          "id": "E1",
+          "head": "N0",
+          "tail": "N1",
+          "relation": "Causes",
+          "step": 1,
+          "anchor_ref": "N0",
+          "assumptions": [
+            "A actually lived near B and used a shared entrance."
+          ],
+          "source_kind": "state",
+          "reading_status": "source_text",
+          "extra_conditions": [
+            "A actually lived near B and used a shared entrance."
+          ],
+          "conditions": [
+            "A actually lived near B and used a shared entrance."
+          ]
+        }
+      ],
+      "new_fgd": [
+        {
+          "node_id": "N1",
+          "status": "fgd_ok",
+          "observations": [
+            {
+              "id": "F1.1",
+              "node_id": "N1",
+              "frame": "Becoming",
+              "trigger": "became",
+              "offset": 2,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Entity",
+                  "text": "A"
+                },
+                {
+                  "fe": "Final_quality",
+                  "text": "familiar with the shared entrance"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S10",
+                  "fe_name": "Entity",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "A",
+                  "definition": "The Entity which undergoes a change, newly ending up in the Final_category or taking on a new Final_quality.  'I grow impatient with your insolence.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S16",
+                  "fe_name": "Manner",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Any description of the event which is not covered by more specific FEs, including epistemic modification (probably, presumably, mysteriously), secondary effects (quietly, loudly), and general descriptions comparing events (the same way). In cases where the Entity is intentional, Manner may indicate salient characteristics of an intentional Entity that also affect the event (presumptuously, coldly, deliberately, eagerly, carefully).   'The majority slowly became more and more disenchanted with him.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S19",
+                  "fe_name": "Place",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Where the change takes place.  'He always became uncomforatable in bars .'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S21",
+                  "fe_name": "Time",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": ">When the change occurs.  'By 1945 he had become uncertain of the advisability of anyone having such a weapon.'",
+                  "source": "framenet"
+                }
+              ]
+            },
+            {
+              "id": "F1.2",
+              "node_id": "N1",
+              "frame": "Familiarity",
+              "trigger": "familiar",
+              "offset": 9,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [
+                {
+                  "fe": "Cognizer",
+                  "text": "A"
+                },
+                {
+                  "fe": "Entity",
+                  "text": "with the shared entrance"
+                }
+              ],
+              "elements": [
+                {
+                  "id": "S11",
+                  "fe_name": "Cognizer",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "A",
+                  "definition": "The (typically non-specific and backgrounded) sentient being for whom the Entity possesses a specified level of recognizability.  'The information used to illustrate the concept is familiar to the reader.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S12",
+                  "fe_name": "Entity",
+                  "fe_type": "core",
+                  "fill_status": "filled",
+                  "observed_text": "with the shared entrance",
+                  "definition": "A concrete thing or abstract phenomenon or fact that is assessed in terms of how well recognizable it is to a Cognizer.  'He gave an address quite familiar to the chauffeur.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S13",
+                  "fe_name": "Degree",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The deviation of the actual level of recognizability of the Entity from the level specified by the target.  'He gave an address quite familiar to the chauffeur.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S17",
+                  "fe_name": "Context",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "A situation or source from which the Entity is made more recognizanble to the Cognizer.",
+                  "source": "framenet"
+                }
+              ]
+            },
+            {
+              "id": "F1.3",
+              "node_id": "N1",
+              "frame": "Arriving",
+              "trigger": "entrance",
+              "offset": 34,
+              "extraction_status": "fgd_ok",
+              "source": "FST+FrameNet",
+              "model_version": "4375b9238aee5e78fd6083c73d91c90fe97d52050ba5aa0534c6c4bdc4aaf0d6",
+              "detected_values": [],
+              "elements": [
+                {
+                  "id": "S14",
+                  "fe_name": "Goal",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Goal is any expression that tells where the Theme ends up, or would end up, as a result of the motion. 'We arrived in Paris before midnight.' Although always conceptually present and specific, Goal may sometimes be understood from context, rather than expressed by any separate constituent. 'Our visitors arrived yesterday.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S15",
+                  "fe_name": "Theme",
+                  "fe_type": "core",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Theme is the object that moves. It may be an entity that moves under its own power, but it need not be. 'The officer approached the house.''I ducked as the baseball approached my head.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S18",
+                  "fe_name": "Manner",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "A Manner expression  describes a property of motion which is not directly related to the trajectory of motion.  Descriptions of speed, steadiness, grace, means of motion, and other things count as Manner expressions.'The messenger entered the room clumsily.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S20",
+                  "fe_name": "Means",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the Means by which a Theme arrives.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S22",
+                  "fe_name": "Mode_of_transportation",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "The Mode_of_transportation expresses how the motion of the Theme is effected, by its body or by a vehicle which holds and conveys the Theme.   Vehicles can move in any way and in any medium. They are usually expressed obliquely with 'in' or 'by'.  'I reached Canada by car.'  'I reached Mexico on foot.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S23",
+                  "fe_name": "Path",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Path is any description of a trajectory of motion which is neither a Source nor a Goal.  In this frame, Path expressions almost always have a via-sense.'The officer approached the house through the bushes.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S24",
+                  "fe_name": "Place",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the Place where the arriving event occurs.",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S25",
+                  "fe_name": "Source",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "Source is any expression which implies a definite starting-point of motion. While Source expressions are possible in this frame, they are relatively infrequent.  If present, they often express a general direction from which a Theme moves, rather than a landmark away from which it moves.'The cat approached the bird from behind.''She arrived from New York yesterday.'",
+                  "source": "framenet"
+                },
+                {
+                  "id": "S26",
+                  "fe_name": "Time",
+                  "fe_type": "peripheral",
+                  "fill_status": "unfilled",
+                  "observed_text": null,
+                  "definition": "This FE identifies the Time when arriving occurs.",
+                  "source": "framenet"
+                }
+              ]
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "newly_supported_old_nodes_or_edges": [],
+      "rejected_summary": {}
+    }
+  ],
+  "reasoning": [
+    {
+      "round": 1,
+      "status": "ok",
+      "call_ids": [
+        "L00002"
+      ],
+      "updates": [
+        {
+          "op": "add",
+          "idea_id": "H1",
+          "status": "applied",
+          "cited": [
+            "N0"
+          ],
+          "supporting_path_refs": [],
+          "hypothetical_refs": [],
+          "extra_conditions": [],
+          "new_evidence": []
+        }
+      ],
+      "next_action": {
+        "anchor_ref": "N0",
+        "relation": "Causes",
+        "idea_id": "H1",
+        "purpose": "Explore a consequence only under the additional premise.",
+        "focus_text": null,
+        "assumptions": [
+          "A actually lived near B and used a shared entrance."
+        ]
+      },
+      "lookup": [],
+      "input_bytes": 4189,
+      "omitted_fes": 0,
+      "shortlist": [
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A may have been B's neighbor.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A may have been B's neighbor.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A may have been B's neighbor.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A may have been B's neighbor.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "HinderedBy",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A may have been B's neighbor.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "Causes",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A may have been B's neighbor.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xReason",
+          "relation_group": "event",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A may have been B's neighbor.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xNeed",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A may have been B's neighbor.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xAttr",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [],
+          "tried": false,
+          "cached": false
+        }
+      ],
+      "mentions": [],
+      "action_visibility": "offered",
+      "stop_reason": null
+    },
+    {
+      "round": 2,
+      "status": "ok",
+      "call_ids": [
+        "L00004"
+      ],
+      "updates": [
+        {
+          "op": "refine",
+          "idea_id": "H1",
+          "status": "applied",
+          "cited": [
+            "N1"
+          ],
+          "supporting_path_refs": [
+            [
+              "E1"
+            ]
+          ],
+          "hypothetical_refs": [
+            "N1"
+          ],
+          "extra_conditions": [
+            "A actually lived near B and used a shared entrance."
+          ],
+          "new_evidence": [
+            "N1"
+          ]
+        }
+      ],
+      "next_action": null,
+      "lookup": [],
+      "input_bytes": 5574,
+      "omitted_fes": 7,
+      "shortlist": [
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "state",
+          "anchor_brief": "A became familiar with the shared entrance.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isAfter",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "state",
+          "anchor_brief": "A became familiar with the shared entrance.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HasSubEvent",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "state",
+          "anchor_brief": "A became familiar with the shared entrance.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "isBefore",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "new_delta",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A may have been B's neighbor.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xEffect",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A may have been B's neighbor.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xReact",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A may have been B's neighbor.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xWant",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "active_idea",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N0",
+          "source_node": "N0",
+          "node_kind": "state",
+          "anchor_brief": "A may have been B's neighbor.",
+          "anchor_origin": "claim",
+          "anchor_epistemic_status": "claim_asserted",
+          "relation": "xIntent",
+          "relation_group": "social",
+          "source_refs": [
+            "N0"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        },
+        {
+          "anchor_ref": "N1",
+          "source_node": "N1",
+          "node_kind": "state",
+          "anchor_brief": "A became familiar with the shared entrance.",
+          "anchor_origin": "expansion",
+          "anchor_epistemic_status": "hypothetical",
+          "relation": "HinderedBy",
+          "relation_group": "event",
+          "source_refs": [
+            "N1"
+          ],
+          "selection_reason": "remaining",
+          "last_exposed_round": null,
+          "related_idea_ids": [
+            "H1"
+          ],
+          "tried": false,
+          "cached": false
+        }
+      ],
+      "mentions": [],
+      "stop_reason": null
+    }
+  ],
+  "frontier": {
+    "indexed_items": 27,
+    "exposed_items": 16,
+    "idea_sources": {
+      "H1": [
+        "N0"
+      ]
+    }
+  },
+  "ideas": [
+    {
+      "id": "H1",
+      "hypothesis": "A could know features of the area if A actually lived there.",
+      "need": "Check if B could independently recognize the same entrance.",
+      "status": "active",
+      "parents": [],
+      "updated": 2,
+      "source_refs": [
+        "N0",
+        "N1"
+      ],
+      "supporting_path_refs": [
+        [
+          "E1"
+        ]
+      ],
+      "hypothetical_refs": [
+        "N1"
+      ],
+      "extra_conditions": [
+        "A actually lived near B and used a shared entrance."
+      ]
+    }
+  ],
+  "knowledge_candidates": [],
+  "outcome": {
+    "stop_reason": "reasoning_stop",
+    "engineering_completed": true,
+    "discovery_found": true,
+    "target_ready": false
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "model": null,
+  "seed": 42,
+  "max_depth": 2,
+  "max_candidates": 5,
+  "max_reasoning_rounds": 3,
+  "max_ideas": 12,
+  "idea_window": 4,
+  "fgd_window": 10,
+  "reasoning_context_bytes": 14000,
+  "shortlist_width": 8,
+  "shortlist_new": 3,
+  "shortlist_ideas": 3,
+  "shortlist_history": 2,
+  "fair_revisit": true,
+  "budget": {
+    "max_model_calls": 6,
+    "max_total_tokens": 12000,
+    "max_expansions": 2,
+    "max_output_tokens": 1200,
+    "max_format_retries": 0,
+    "max_transport_attempts_per_action": 1
+  },
+  "fgd": {
+    "mode": "eager_all",
+    "fst_path": null,
+    "nltk_data": null,
+    "device": "cpu",
+    "remote_fallback": false
+  }
+}

@@ -1,0 +1,442 @@
+{
+  "registry_name": "CFQG_ATOMIC2020_23_TYPED_V1",
+  "schema_version": "1.0",
+  "date": "2026-10-28",
+  "references": [
+    {
+      "title": "Hwang et al. COMET-ATOMIC 2020 (AAAI 2021)",
+      "url": "https://ojs.aaai.org/index.php/AAAI/article/view/16792"
+    },
+    {
+      "title": "Official repository",
+      "url": "https://github.com/allenai/comet-atomic-2020"
+    }
+  ],
+  "design_principles": [
+    "No enabled/conditional/disabled taxonomy: applicability = typed rule over existing node metadata.",
+    "All 23 relations are represented; isFilledBy returns a filler rather than a standalone graph-search node.",
+    "Relationship claims directly serve as situation nodes; no event projection module.",
+    "LLM emits short semantic descriptions; program generates graph IDs, edges, path, provenance.",
+    "No Value sampling during graph search; semantic tails never count as hidden factual anchors."
+  ],
+  "runtime_node_contract": {
+    "required": [
+      "id",
+      "text",
+      "kind"
+    ],
+    "kind_values": [
+      "situation",
+      "state",
+      "entity"
+    ],
+    "optional": {
+      "roles": {
+        "x": "known actor or claimant/role as appropriate",
+        "others": "list of other participants; not necessarily verifier"
+      },
+      "entity_subkind": "person|animal|natural_force|object|artifact|tool|place|other|unknown",
+      "explicit_blank": "bool, computed from the head representation",
+      "epistemic_source": "managed by graph code (claim or hypothesis), not generated each time",
+      "depth": "managed by graph code"
+    },
+    "situation_scope": "A situation may be an action/event or a situated relational experience (e.g. classmates in primary school). This is CFQG head adaptation, not a claim that ATOMIC originally equates all social relations with events.",
+    "entity_policy": "Only anchored referents from Claim or admitted candidate semantics. Unfilled Slot names are not expansion nodes; no sampled Slot Values are created during search."
+  },
+  "action_eligibility": {
+    "rules": [
+      "node.kind must be in input_kinds",
+      "all listed requires must be available",
+      "entity_subkind must match when restriction is supplied",
+      "output_mode must equal proposition to be a graph-search action",
+      "depth/repetition/budget constraints are satisfied"
+    ],
+    "no_extra_llm_for_23_way_matching": true,
+    "node_metadata_origin": "Derived or cached during initialization and candidate normalization; uncertain type extraction may require batched semantic analysis once, not per node-relation pair."
+  },
+  "relations": [
+    {
+      "name": "isAfter",
+      "category": "event",
+      "atomic_meaning_zh": "头事件在尾事件之后；尾项是较早发生的事件",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [],
+      "entity_subkinds": null,
+      "tail_semantics": "earlier_event",
+      "output_mode": "proposition",
+      "expansion_guard": "必须是可能先于当前情境、且能定位到该次经历的事件；不得声称真实发生。",
+      "example": "露营 → isAfter → 出发前整理装备",
+      "notes": ""
+    },
+    {
+      "name": "HasSubEvent",
+      "category": "event",
+      "atomic_meaning_zh": "尾项描述头事件的可能组成活动",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [],
+      "entity_subkinds": null,
+      "tail_semantics": "component_event",
+      "output_mode": "proposition",
+      "expansion_guard": "要构成当前活动/持续性经历的可能内部活动，而非纯一般常识或值的细化；纯静态关系可能没有合格结果。",
+      "example": "共同就学 → HasSubEvent → 参加学校组织的某次活动",
+      "notes": "这里将经历性关系作为情境头项，属于 CFQG 对 ATOMIC 事件输入的显式适配，不等于 ATOMIC 原文证明所有关系均可分解。"
+    },
+    {
+      "name": "isBefore",
+      "category": "event",
+      "atomic_meaning_zh": "头事件在尾事件之前；尾项是较晚发生的事件",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [],
+      "entity_subkinds": null,
+      "tail_semantics": "later_event",
+      "output_mode": "proposition",
+      "expansion_guard": "不得把时间相邻偷换为因果；不得把已终止事件改写为必然有某后续活动。",
+      "example": "一起露营 → isBefore → 离开露营地后整理物品",
+      "notes": ""
+    },
+    {
+      "name": "HinderedBy",
+      "category": "event",
+      "atomic_meaning_zh": "尾项是可能阻碍实现头事件或目标的事件/条件",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [],
+      "entity_subkinds": null,
+      "tail_semantics": "hindrance_event_or_state",
+      "output_mode": "proposition",
+      "expansion_guard": "候选是潜在阻碍，不意味着原 Claim 中的尝试失败，也不意味着已完成行为事实上没有完成。",
+      "example": "尝试拜访对方 → HinderedBy → 对方不在家",
+      "notes": ""
+    },
+    {
+      "name": "Causes",
+      "category": "event",
+      "atomic_meaning_zh": "头项可能引起尾项的结果；不限于社会交互",
+      "input_kinds": [
+        "situation",
+        "state"
+      ],
+      "requires": [],
+      "entity_subkinds": null,
+      "tail_semantics": "effect_event_or_state",
+      "output_mode": "proposition",
+      "expansion_guard": "必须是可能的因果关系，而不是同义复述或仅时间相邻。",
+      "example": "汽车在沙漠中故障 → Causes → 车无法继续行驶",
+      "notes": ""
+    },
+    {
+      "name": "xReason",
+      "category": "event",
+      "atomic_meaning_zh": "尾项为头事件发生的可能解释性原因",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [],
+      "entity_subkinds": null,
+      "tail_semantics": "reason_event_or_state",
+      "output_mode": "proposition",
+      "expansion_guard": "与 xIntent 的行动者意图区分；原因可以是外部条件，不得构造为原 Claim 的已知真相。",
+      "example": "A 被迫取消拜访 → xReason → 道路封闭",
+      "notes": ""
+    },
+    {
+      "name": "isFilledBy",
+      "category": "event",
+      "atomic_meaning_zh": "对包含明确空缺的事件模板提供词语/实体填充",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [
+        "explicit_blank"
+      ],
+      "entity_subkinds": null,
+      "tail_semantics": "filler_phrase_or_entity",
+      "output_mode": "filler_only",
+      "expansion_guard": "这是填空而不是发现独立语义结构；保留 ATOMIC 关系定义，不将填充值转成图搜索节点。",
+      "example": "X catches ___ in the act → isFilledBy → a burglar",
+      "notes": "存在于完整 23 关系目录；当前 Graph Search 的动作过滤依据 output_mode 自动排除，不使用“关闭”状态标签。"
+    },
+    {
+      "name": "xNeed",
+      "category": "social",
+      "atomic_meaning_zh": "X 完成头事件之前可能需要的行动/前提",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [
+        "x"
+      ],
+      "entity_subkinds": null,
+      "tail_semantics": "precondition_event_or_state",
+      "output_mode": "proposition",
+      "expansion_guard": "前提可能是准备活动；不能把推测的必要条件直接视为原 Claim 已发生的动作。",
+      "example": "A 帮 B 修改论文 → xNeed → A 获得论文稿件",
+      "notes": ""
+    },
+    {
+      "name": "xAttr",
+      "category": "social",
+      "atomic_meaning_zh": "依据事件，X 可能被认为具有的人格/人物特征",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [
+        "x"
+      ],
+      "entity_subkinds": null,
+      "tail_semantics": "perceived_person_attribute",
+      "output_mode": "proposition",
+      "expansion_guard": "尾项仅是可能的评价，不能当作 A 的真实人格事实；若无法形成经历相关命题则由 Admission 拒绝。",
+      "example": "A 帮 B 搬家 → xAttr → 乐于助人",
+      "notes": ""
+    },
+    {
+      "name": "xEffect",
+      "category": "social",
+      "atomic_meaning_zh": "情境之后 X 可能受到的行为或状态影响",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [
+        "x"
+      ],
+      "entity_subkinds": null,
+      "tail_semantics": "x_effect_event_or_state",
+      "output_mode": "proposition",
+      "expansion_guard": "保留结果性质，不能与 xWant（愿望）混同；关系型共同经历可以作为 CFQG 适配头项。",
+      "example": "共同就学 → xEffect → A 形成某种学习习惯",
+      "notes": ""
+    },
+    {
+      "name": "xReact",
+      "category": "social",
+      "atomic_meaning_zh": "情境之后 X 可能产生的情绪反应",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [
+        "x"
+      ],
+      "entity_subkinds": null,
+      "tail_semantics": "x_emotion_state",
+      "output_mode": "proposition",
+      "expansion_guard": "尾项必须是情绪/感受，不得擅自改写为 X 实际实施了某个动作。",
+      "example": "B 帮 A 找回物品 → xReact → A 感到宽慰",
+      "notes": ""
+    },
+    {
+      "name": "xWant",
+      "category": "social",
+      "atomic_meaning_zh": "情境之后 X 可能希望做什么",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [
+        "x"
+      ],
+      "entity_subkinds": null,
+      "tail_semantics": "x_desire_state",
+      "output_mode": "proposition",
+      "expansion_guard": "愿望不等于实际完成，新增节点须保留 want 模态。",
+      "example": "A 与 B 合作完成项目 → xWant → A 想再合作",
+      "notes": ""
+    },
+    {
+      "name": "xIntent",
+      "category": "social",
+      "atomic_meaning_zh": "X 进行某行为或参与情境时可能具有的目的/意图",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [
+        "x"
+      ],
+      "entity_subkinds": null,
+      "tail_semantics": "x_intention_state",
+      "output_mode": "proposition",
+      "expansion_guard": "只保留可能的意图；纯偶发情境可能无合适候选，返回 NONE，不借注册表凭空证明行为自愿。",
+      "example": "A 给 B 发消息 → xIntent → A 想通知 B",
+      "notes": ""
+    },
+    {
+      "name": "oEffect",
+      "category": "social",
+      "atomic_meaning_zh": "情境对 X 之外参与者可能产生的行为或状态影响",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [
+        "x",
+        "other"
+      ],
+      "entity_subkinds": null,
+      "tail_semantics": "other_effect_event_or_state",
+      "output_mode": "proposition",
+      "expansion_guard": "other 必须由节点参与者映射得到，不能机械地假设等于验证者 B。",
+      "example": "A 给 B 提供建议 → oEffect → B 改变后续安排",
+      "notes": ""
+    },
+    {
+      "name": "oReact",
+      "category": "social",
+      "atomic_meaning_zh": "情境中其他参与者可能产生的情绪反应",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [
+        "x",
+        "other"
+      ],
+      "entity_subkinds": null,
+      "tail_semantics": "other_emotion_state",
+      "output_mode": "proposition",
+      "expansion_guard": "保留情绪状态；不保证 A 能观察到，也不自动作为可用挑战。",
+      "example": "A 向 B 道歉 → oReact → B 感到释然",
+      "notes": ""
+    },
+    {
+      "name": "oWant",
+      "category": "social",
+      "atomic_meaning_zh": "情境之后其他参与者可能希望做什么",
+      "input_kinds": [
+        "situation"
+      ],
+      "requires": [
+        "x",
+        "other"
+      ],
+      "entity_subkinds": null,
+      "tail_semantics": "other_desire_state",
+      "output_mode": "proposition",
+      "expansion_guard": "愿望不是已发生动作；不保证该动机可由验证者知道。",
+      "example": "A 向 B 道谢 → oWant → B 想保持联系",
+      "notes": ""
+    },
+    {
+      "name": "ObjectUse",
+      "category": "physical",
+      "atomic_meaning_zh": "物品可能具有的常见或非典型可行用途",
+      "input_kinds": [
+        "entity"
+      ],
+      "requires": [],
+      "entity_subkinds": [
+        "object",
+        "artifact",
+        "tool"
+      ],
+      "tail_semantics": "object_use_affordance",
+      "output_mode": "proposition",
+      "expansion_guard": "输出描述用途/可用于何事，不是这次经历里已经实施的具体使用行为。",
+      "example": "手电筒 → ObjectUse → 用于照明",
+      "notes": ""
+    },
+    {
+      "name": "AtLocation",
+      "category": "physical",
+      "atomic_meaning_zh": "实体通常可能出现在什么地点",
+      "input_kinds": [
+        "entity"
+      ],
+      "requires": [],
+      "entity_subkinds": null,
+      "tail_semantics": "typical_location",
+      "output_mode": "proposition",
+      "expansion_guard": "输出是一般性可能位置，不是特定人的真实地址/学校位置；纯通用位置关联可能被 Admission 拒绝。",
+      "example": "学校（实体） → AtLocation → 居住区附近",
+      "notes": ""
+    },
+    {
+      "name": "MadeUpOf",
+      "category": "physical",
+      "atomic_meaning_zh": "实体可能包含的部分、材料或成分",
+      "input_kinds": [
+        "entity"
+      ],
+      "requires": [],
+      "entity_subkinds": null,
+      "tail_semantics": "part_or_material",
+      "output_mode": "proposition",
+      "expansion_guard": "不能把“部分”直接当作独立经历事件；缺乏本次经历联系时拒绝。",
+      "example": "汽车 → MadeUpOf → 刹车系统",
+      "notes": ""
+    },
+    {
+      "name": "HasProperty",
+      "category": "physical",
+      "atomic_meaning_zh": "实体通常可能具备的性质",
+      "input_kinds": [
+        "entity"
+      ],
+      "requires": [],
+      "entity_subkinds": null,
+      "tail_semantics": "general_property",
+      "output_mode": "proposition",
+      "expansion_guard": "不得将类属常识误当成这次经历的真实细节。",
+      "example": "帐篷 → HasProperty → 防水",
+      "notes": ""
+    },
+    {
+      "name": "CapableOf",
+      "category": "physical",
+      "atomic_meaning_zh": "生命体或可施力自然实体通常具备的能力",
+      "input_kinds": [
+        "entity"
+      ],
+      "requires": [],
+      "entity_subkinds": [
+        "person",
+        "animal",
+        "natural_force"
+      ],
+      "tail_semantics": "capability",
+      "output_mode": "proposition",
+      "expansion_guard": "能力不等于在特定经历中实际执行。",
+      "example": "登山者 → CapableOf → 攀爬岩壁",
+      "notes": ""
+    },
+    {
+      "name": "Desires",
+      "category": "physical",
+      "atomic_meaning_zh": "有感知主体通常希望得到或实现什么",
+      "input_kinds": [
+        "entity"
+      ],
+      "requires": [],
+      "entity_subkinds": [
+        "person",
+        "animal"
+      ],
+      "tail_semantics": "generic_desire",
+      "output_mode": "proposition",
+      "expansion_guard": "描述通常偏好，而非这次事件之后的特定愿望。",
+      "example": "旅行者 → Desires → 安全旅程",
+      "notes": ""
+    },
+    {
+      "name": "NotDesires",
+      "category": "physical",
+      "atomic_meaning_zh": "有感知主体通常不希望什么",
+      "input_kinds": [
+        "entity"
+      ],
+      "requires": [],
+      "entity_subkinds": [
+        "person",
+        "animal"
+      ],
+      "tail_semantics": "generic_aversion",
+      "output_mode": "proposition",
+      "expansion_guard": "描述一般厌恶，不能当作特定经历中的实情。",
+      "example": "旅行者 → NotDesires → 行李丢失",
+      "notes": ""
+    }
+  ]
+}
