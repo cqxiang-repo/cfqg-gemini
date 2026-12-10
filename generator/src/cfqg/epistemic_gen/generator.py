@@ -1,19 +1,34 @@
 import json
 from collections import Counter
-from typing import Literal
+from dataclasses import asdict
+from hashlib import sha256
+from time import perf_counter
 
-from pydantic import ValidationError, create_model
+from pydantic import ValidationError
 
 from . import prompts
-from .llm import LLMClient, LLMError
+from .llm import LLMClient, LLMError, LLMResponse, token_count
 from .schema import (
     TYPE1, CandidateLogicDraft, ChallengeCard, DiagnosticFeedbackPacket, Draft,
-    GenerationResult, GeneratorConfig, PackagedUtteranceDraft, Stage1ADraft, batch_schema, decomposition_schema, packaging_schema,
+    GenerationResult, GeneratorConfig, PackagedUtteranceDraft, Stage1ADraft,
+    decomposition_schema, logic_proposal_schema, packaging_schema,
 )
 from .selector import (
     PRESCRIPTIONS, RankedLogic, align_scenarios, allowed_mechanisms, expression_errors,
-    flatten_anchors, language_script, normalized, screen_logic, select_portfolio,
+    expression_signals, flatten_anchors, language_script, normalized, screen_logic, select_portfolio,
 )
+
+
+EXECUTION_ERRORS = frozenset({
+    "ERR_LLM_CALL", "ERR_INVALID_RESPONSE", "ERR_INVALID_ENVELOPE", "ERR_INVALID_DRAFT",
+    "ERR_BATCH_LIMIT", "ERR_SCOPE_STRUCTURE", "ERR_DUPLICATE_GAP", "ERR_SCENARIO_COUNT",
+    "ERR_EMPTY_SCENARIO", "ERR_DUPLICATE_SCENARIO", "ERR_NO_ANCHORS",
+    "ERR_AUDIT_INCONSISTENT", "ERR_UNKNOWN_CANDIDATE",
+})
+
+
+def reject_nonfinite_json(value: str):
+    raise ValueError(f"Non-JSON numeric literal: {value}")
 
 
 def validation_details(error: ValidationError) -> list[dict]:
@@ -25,6 +40,7 @@ def validation_details(error: ValidationError) -> list[dict]:
 
 class Run:
     def __init__(self, client: LLMClient, config: GeneratorConfig, claim: str, context: str):
+        self.started = perf_counter()
         self.client, self.config = client, config
         self.source = {"claim": claim, "context": context}
         self.calls: list[dict] = []
@@ -33,6 +49,23 @@ class Run:
         self.feedback: list[dict] = []
         self.draft: Stage1ADraft | None = None
         self.scenarios: list[str] = []
+        self.execution_errors: list[dict] = []
+        self.expression_signal_counts: Counter[str] = Counter()
+        self.trace = {
+            "run_config": config.model_dump(),
+            "prompt_version": prompts.VERSION,
+            "stage1_draft": None,
+            "unresolved_gaps": [],
+            "latent_scenarios": [],
+            "flattened_anchors": [],
+            "proposal_rounds": [],
+            "valid_ranked_logics": [],
+            "preselected_candidate_ids": [],
+            "packaging_results": None,
+            "repair_results": None,
+            "final_selected_candidate_ids": [],
+            "call_usage": self.calls,
+        } if config.save_full_trace else None
 
     @property
     def remaining(self) -> int:
@@ -40,30 +73,53 @@ class Run:
 
     def reject(self, stage: str, code: str, item=None, **details) -> None:
         self.counts[code] += 1
-        self.rejections.append({"stage": stage, "code": code, "item": item, **details})
+        record = {"stage": stage, "code": code, **details}
+        if code in EXECUTION_ERRORS:
+            self.execution_errors.append(record)
+        self.rejections.append({**record, "item": item if self.trace is not None else None})
 
     def call(self, stage: str, system: str, payload: dict, schema: dict, temperature: float) -> dict | None:
         if self.remaining == 0:
             raise RuntimeError("CFQG attempted to exceed its LLM call budget")
-        record = {"stage": stage, "total_tokens": None}
+        record = {
+            "stage": stage, "model": None, "temperature": temperature, "total_tokens": None,
+            "input_tokens": None, "output_tokens": None, "reasoning_tokens": None,
+            "response_status": "error", "system_prompt_sha256": sha256(system.encode("utf-8")).hexdigest(),
+        }
         self.calls.append(record)
+        started = perf_counter()
         try:
+            model_for_stage = getattr(self.client, "model_for_stage", None)
+            model = model_for_stage(stage) if callable(model_for_stage) else None
+            record["model"] = model if isinstance(model, str) else None
             response = self.client.complete(
                 stage=stage, system=system, payload={**self.source, **payload},
                 schema=schema, temperature=temperature,
             )
-            record["total_tokens"] = response.total_tokens
-            data = json.loads(response.content)
-            if isinstance(data, dict):
-                return data
-            self.reject(stage, "ERR_INVALID_RESPONSE", detail="Expected a JSON object")
         except LLMError as error:
-            record["total_tokens"] = error.total_tokens
-            self.reject(stage, "ERR_LLM_CALL", detail=str(error))
-        except OSError as error:
+            usage = asdict(error.usage)
+            record.update({key: value for key, value in usage.items() if value is not None})
+            record["total_tokens"] = token_count(error.total_tokens)
+            self.reject(stage, "ERR_LLM_CALL", detail=error.reason or type(error).__name__)
+            return None
+        except Exception as error:
             self.reject(stage, "ERR_LLM_CALL", detail=type(error).__name__)
-        except (TypeError, UnicodeError, json.JSONDecodeError):
-            self.reject(stage, "ERR_INVALID_RESPONSE", detail="Expected a valid JSON object")
+            return None
+        finally:
+            record["latency_seconds"] = round(perf_counter() - started, 6)
+
+        if isinstance(response, LLMResponse):
+            usage = asdict(response.usage)
+            record.update({key: value for key, value in usage.items() if value is not None})
+            record["total_tokens"] = token_count(response.total_tokens)
+            try:
+                data = json.loads(response.content, parse_constant=reject_nonfinite_json)
+            except (TypeError, ValueError, RecursionError):
+                data = None
+            if isinstance(data, dict):
+                record["response_status"] = "json_object"
+                return data
+        self.reject(stage, "ERR_INVALID_RESPONSE", detail="Expected a valid JSON object")
         return None
 
     def validate(self, stage: str, model: type[Draft], data, **details) -> Draft | None:
@@ -87,14 +143,11 @@ class Run:
         items = response[field]
         if len(items) > limit:
             self.reject(stage, "ERR_BATCH_LIMIT", limit=limit, returned=len(items))
-        return items[:limit]
+        return items
 
     def propose(self, anchors, instance_access: bool) -> list[RankedLogic]:
         mechanisms = allowed_mechanisms(instance_access)
-        wire_item = create_model(
-            "RoutedCandidate", __base__=CandidateLogicDraft, mechanism=(Literal[mechanisms], ...),
-        )
-        proposal_schema = batch_schema("LogicProposalBatch", "proposals", wire_item, self.config.proposal_pool_size)
+        proposal_schema = logic_proposal_schema(mechanisms, len(self.scenarios), self.config.proposal_pool_size)
         system = prompts.PROPOSE + "\n" + "\n".join(
             f"{mechanism}: {prompts.MECHANISM_GUIDES[mechanism]}" for mechanism in mechanisms
         )
@@ -116,33 +169,45 @@ class Run:
                 payload["feedback"] = packet.model_dump()
 
             before = self.counts.copy()
+            rejected_start, accepted_start = len(self.rejections), len(valid)
             items = self.batch(
                 stage, system, payload, "proposals", proposal_schema, self.config.proposal_pool_size,
                 self.config.temperature_propose,
             )
             passed = []
-            for index, raw in enumerate(items, start=1):
-                item = self.validate(stage, CandidateLogicDraft, raw)
+            for index, raw in enumerate(items[:self.config.proposal_pool_size], start=1):
+                candidate_id = f"P{round_index + 1}_{index}"
+                item = self.validate(stage, CandidateLogicDraft, raw, candidate_id=candidate_id)
                 if item is None:
                     continue
                 if item.anchor_id in locked:
-                    self.reject(stage, "ERR_LOCKED_ANCHOR", raw)
+                    self.reject(stage, "ERR_LOCKED_ANCHOR", raw, candidate_id=candidate_id)
                     continue
                 screened = screen_logic(
-                    item, anchor_map, instance_access, len(self.scenarios), f"P{round_index + 1}_{index}",
+                    item, anchor_map, instance_access, len(self.scenarios), candidate_id,
                 )
                 if isinstance(screened, str):
-                    self.reject(stage, screened, raw)
+                    self.reject(stage, screened, raw, candidate_id=candidate_id)
                 else:
                     passed.append(screened)
 
             for row in sorted(passed, key=lambda item: item.rank_key):
                 premise = normalized(row.logic.false_premise)
                 if not premise or premise in known_premises:
-                    self.reject(stage, "ERR_DUPLICATE_PREMISE", row.logic.model_dump())
+                    self.reject(stage, "ERR_DUPLICATE_PREMISE", row.logic.model_dump(), candidate_id=row.candidate_id)
                 else:
                     known_premises.add(premise)
                     valid.append(row)
+
+            if self.trace is not None:
+                self.trace["proposal_rounds"].append({
+                    "stage": stage, "raw_proposals": items,
+                    "accepted_proposals": [
+                        {"candidate_id": row.candidate_id, "logic": row.logic.model_dump()}
+                        for row in valid[accepted_start:]
+                    ],
+                    "rejected_proposals": self.rejections[rejected_start:], "feedback_packet": None,
+                })
 
             covered = {row.anchor.anchor_id for row in valid}
             if (len(valid) >= self.config.target_k or self.remaining <= 1
@@ -158,23 +223,49 @@ class Run:
                 failure_prescription=PRESCRIPTIONS.get(cause, "仅针对未覆盖锚点补齐并完整填写审计。"),
             )
             self.feedback.append(packet.model_dump())
+            if self.trace is not None:
+                self.trace["proposal_rounds"][-1]["feedback_packet"] = self.feedback[-1]
+        if self.trace is not None:
+            self.trace["valid_ranked_logics"] = [
+                {
+                    "candidate_id": row.candidate_id, "anchor_id": row.anchor.anchor_id,
+                    "scenario_audits": [audit.model_dump() for audit in row.logic.scenario_audits],
+                    "encoding_interaction": row.logic.encoding_interaction,
+                    "precision_required": row.logic.precision_required, "pareto_tier": row.tier,
+                    "n_strong": row.strong, "n_partial": row.partial,
+                    "n_blind": len(self.scenarios) - row.strong - row.partial, "rank_key": list(row.rank_key),
+                }
+                for row in sorted(valid, key=lambda item: item.rank_key)
+            ]
         return valid
 
     def package(self, selected: list[RankedLogic], instance_access: bool) -> dict[str, PackagedUtteranceDraft]:
         accepted: dict[str, PackagedUtteranceDraft] = {}
         pending = {row.candidate_id: row for row in selected}
+        quality_order = sorted(selected, key=lambda row: row.rank_key)
+        previous: dict[str, dict] = {}
         previous_errors: dict[str, list[str]] = {}
         threshold = min(self.config.target_k, len(selected))
+        if self.trace is not None:
+            self.trace["preselected_candidate_ids"] = list(pending)
 
         for attempt in range(self.config.max_expression_repairs + 1):
             if not pending or self.remaining == 0 or len(accepted) >= threshold:
                 break
             stage = "package" if attempt == 0 else "repair"
             candidates = [
-                {"candidate_id": key, "anchor": row.anchor.model_dump(), "logic": row.logic.model_dump(),
-                 **({"errors": previous_errors[key]} if attempt else {})}
+                {
+                    "candidate_id": key, "anchor": row.anchor.model_dump(), "logic": row.logic.model_dump(),
+                    **({
+                        "previous_utterance": previous.get(key, {}).get("utterance"),
+                        "previous_pragmatic_quadrant": previous.get(key, {}).get("pragmatic_quadrant"),
+                        "previous_replaceable_span": previous.get(key, {}).get("replaceable_span"),
+                        "errors": previous_errors[key],
+                    } if attempt else {}),
+                }
                 for key, row in pending.items()
             ]
+            rejected_start = len(self.rejections)
             items = self.batch(
                 stage, prompts.PACKAGE if attempt == 0 else prompts.REPAIR,
                 {"b_has_instance_access": instance_access, "latent_scenarios": self.scenarios, "candidates": candidates},
@@ -182,28 +273,55 @@ class Run:
                     {key: row.logic.mechanism for key, row in pending.items()}, instance_access,
                 ), len(pending), self.config.temperature_package,
             )
+            drafts = accepted.copy()
             errors: dict[str, list[str]] = {}
-            for raw in items:
+            signals_by_id = {}
+            previous = {}
+            for raw in items[:len(pending)]:
                 key = raw.get("candidate_id") if isinstance(raw, dict) else None
                 if not isinstance(key, str) or key not in pending:
                     self.reject(stage, "ERR_UNKNOWN_CANDIDATE", raw)
                     continue
-                if key in accepted:
-                    self.reject(stage, "ERR_DUPLICATE_EXPRESSION", raw)
+                if key in drafts:
+                    self.reject(stage, "ERR_DUPLICATE_EXPRESSION", raw, candidate_id=key)
                     continue
+                previous[key] = {
+                    field: raw[field] for field in ("utterance", "pragmatic_quadrant", "replaceable_span")
+                    if isinstance(raw.get(field), str)
+                }
                 item = self.validate(stage, PackagedUtteranceDraft, raw, candidate_id=key)
                 if item is None:
                     errors[key] = ["ERR_INVALID_DRAFT"]
                     continue
                 row = pending[key]
+                signals = expression_signals(item.utterance)
+                if signals:
+                    signals_by_id[key] = signals
+                    self.expression_signal_counts.update(signals)
                 reasons = expression_errors(item, row, self.source["claim"], instance_access)
                 if item.anchor_id != row.anchor.anchor_id:
                     reasons.insert(0, "ERR_ANCHOR_MISMATCH")
                 if reasons:
                     errors[key] = reasons
                     for reason in reasons:
-                        self.reject(stage, reason, raw)
+                        self.reject(stage, reason, raw, candidate_id=key)
                 else:
+                    drafts[key] = item
+
+            accepted = {}
+            utterance_owners: dict[str, str] = {}
+            for row in quality_order:
+                key = row.candidate_id
+                item = drafts.get(key)
+                if item is None:
+                    continue
+                utterance = normalized(item.utterance)
+                if utterance in utterance_owners:
+                    self.reject(stage, "ERR_DUPLICATE_UTTERANCE", item.model_dump(),
+                                candidate_id=key, kept_candidate_id=utterance_owners[utterance])
+                    errors[key] = ["ERR_DUPLICATE_UTTERANCE"]
+                else:
+                    utterance_owners[utterance] = key
                     accepted[key] = item
 
             pending = {key: row for key, row in pending.items() if key not in accepted}
@@ -212,21 +330,43 @@ class Run:
                     self.reject(stage, "ERR_MISSING_EXPRESSION", candidate_id=key)
                     errors[key] = ["ERR_MISSING_EXPRESSION"]
             previous_errors = errors
+
+            if self.trace is not None:
+                self.trace["repair_results" if attempt else "packaging_results"] = {
+                    "requested_candidate_ids": [candidate["candidate_id"] for candidate in candidates],
+                    "repair_inputs": candidates if attempt else None, "raw_utterances": items,
+                    "accepted_utterances": [item.model_dump() for item in accepted.values()],
+                    "rejected_utterances": self.rejections[rejected_start:], "diagnostic_signals": signals_by_id,
+                }
         return accepted
 
     def result(self, cards: list[ChallengeCard] | None = None) -> GenerationResult:
         scope = self.draft.scope_check if self.draft else "in_scope"
-        out_of_scope = scope != "in_scope"
+        failed_stage = self.execution_errors[-1]["stage"] if self.execution_errors and not cards else None
+        if cards:
+            status = "ok"
+        elif failed_stage:
+            status = "generation_error"
+        else:
+            status = "out_of_scope" if scope != "in_scope" else "no_valid_candidate"
+
+        known_total = sum(call["total_tokens"] for call in self.calls if call["total_tokens"] is not None)
+        missing_usage = sum(call["total_tokens"] is None for call in self.calls)
         return GenerationResult(
-            claim=self.source["claim"], provided_context=self.source["context"],
-            status="out_of_scope" if out_of_scope else "ok" if cards else "no_valid_candidate",
-            out_of_scope_reason=scope, latent_scenarios=self.scenarios, cards=cards or [],
-            b_has_instance_access=None if out_of_scope or not self.draft else self.draft.b_has_instance_access,
-            llm_calls_used=len(self.calls), total_tokens_used=sum(c["total_tokens"] or 0 for c in self.calls),
-            diagnostics={"calls": self.calls, "dead_reason_counts": dict(self.counts),
-                         "rejections": self.rejections, "logic_feedback": self.feedback,
-                         "scope_explanation": self.draft.scope_explanation if self.draft else None,
-                         "b_access_reason": self.draft.b_access_reason if self.draft and not out_of_scope else None},
+            claim=self.source["claim"], provided_context=self.source["context"], status=status,
+            failed_stage=failed_stage, out_of_scope_reason=scope, latent_scenarios=self.scenarios, cards=cards or [],
+            b_has_instance_access=None if scope != "in_scope" or not self.draft else self.draft.b_has_instance_access,
+            llm_calls_used=len(self.calls), total_tokens_used=None if missing_usage else known_total,
+            known_total_tokens=known_total, usage_complete=missing_usage == 0, missing_usage_calls=missing_usage,
+            generation_latency_seconds=round(perf_counter() - self.started, 6),
+            diagnostics={
+                "calls": self.calls, "dead_reason_counts": dict(self.counts), "rejections": self.rejections,
+                "execution_errors": self.execution_errors, "logic_feedback": self.feedback,
+                "expression_signal_counts": dict(self.expression_signal_counts),
+                "scope_explanation": self.draft.scope_explanation if self.draft else None,
+                "b_access_reason": self.draft.b_access_reason if self.draft and scope == "in_scope" else None,
+            },
+            trace=self.trace,
         )
 
 
@@ -278,17 +418,28 @@ class EpistemicGenerator:
         )
         if data is None:
             return run.result()
+        if run.trace is not None:
+            run.trace["stage1_draft"] = data
         run.draft = run.validate("decompose", Stage1ADraft, data)
-        if run.draft is None or run.draft.scope_check != "in_scope":
+        if run.draft is None:
             return run.result()
-        run.scenarios = align_scenarios(run.draft)
-        if not run.scenarios:
-            run.reject("decompose", "ERR_SCENARIO_COUNT", run.draft.latent_scenarios)
+        if run.trace is not None:
+            run.trace["unresolved_gaps"] = run.draft.unresolved_gaps
+            run.trace["latent_scenarios"] = run.draft.latent_scenarios
+        scenarios = align_scenarios(run.draft)
+        if isinstance(scenarios, str):
+            run.reject("decompose", scenarios, run.draft.latent_scenarios,
+                       unresolved_gaps=run.draft.unresolved_gaps, scenario_count=len(run.draft.latent_scenarios))
             return run.result()
+        if run.draft.scope_check != "in_scope":
+            return run.result()
+        run.scenarios = scenarios
         anchors = flatten_anchors(run.draft)
         if not anchors:
             run.reject("decompose", "ERR_NO_ANCHORS")
             return run.result()
+        if run.trace is not None:
+            run.trace["flattened_anchors"] = [anchor.model_dump() for anchor in anchors]
 
         instance_access = run.draft.b_has_instance_access
         valid = run.propose(anchors, instance_access)
@@ -297,6 +448,8 @@ class EpistemicGenerator:
         finalists = select_portfolio(
             [row for row in selected if row.candidate_id in accepted], self.config.target_k,
         )
+        if run.trace is not None:
+            run.trace["final_selected_candidate_ids"] = [row.candidate_id for row in finalists]
         return run.result([
             make_card(index, row, accepted[row.candidate_id], len(run.scenarios), claim)
             for index, row in enumerate(finalists, start=1)

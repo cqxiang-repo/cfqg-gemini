@@ -7,17 +7,31 @@ from .schema import MECHANISMS, TYPE1, AnchorItem, CandidateLogicDraft, Packaged
 
 
 def normalized(text: str) -> str:
-    return " ".join(normalize("NFKC", text).casefold().split()).rstrip("。.!！?？")
+    return " ".join(normalize("NFKC", text).casefold().split()).rstrip(" 。.!！?？")
 
 
 def allowed_mechanisms(instance_access: bool) -> tuple[str, ...]:
     return MECHANISMS if instance_access else MECHANISMS[1:]
 
 
-def align_scenarios(draft: Stage1ADraft) -> list[str]:
-    expected = min(3, 1 + len(set(draft.unresolved_gaps)))
-    scenarios = draft.latent_scenarios[:expected]
-    return scenarios if len({normalized(s) for s in scenarios} - {""}) == expected else []
+def align_scenarios(draft: Stage1ADraft) -> list[str] | str:
+    if draft.scope_check != "in_scope":
+        if draft.unresolved_gaps or draft.latent_scenarios or draft.holistic_slots is not None or draft.script_scenes:
+            return "ERR_SCOPE_STRUCTURE"
+        return []
+    if draft.holistic_slots is None:
+        return "ERR_SCOPE_STRUCTURE"
+    gaps = set(draft.unresolved_gaps)
+    if len(gaps) != len(draft.unresolved_gaps):
+        return "ERR_DUPLICATE_GAP"
+    if len(draft.latent_scenarios) != min(3, 1 + len(gaps)):
+        return "ERR_SCENARIO_COUNT"
+    scenarios = [normalized(value) for value in draft.latent_scenarios]
+    if not all(scenarios):
+        return "ERR_EMPTY_SCENARIO"
+    if len(set(scenarios)) != len(scenarios):
+        return "ERR_DUPLICATE_SCENARIO"
+    return draft.latent_scenarios
 
 
 def flatten_anchors(draft: Stage1ADraft) -> list[AnchorItem]:
@@ -87,16 +101,15 @@ def screen_logic(item: CandidateLogicDraft, anchors: dict[str, AnchorItem],
                  instance_access: bool, scenario_count: int, candidate_id: str) -> RankedLogic | str:
     if item.anchor_id not in anchors or item.mechanism not in allowed_mechanisms(instance_access):
         return "ERR_ILLEGAL_MECHANISM"
-    if item.outsider_can_falsify_from_commonsense:
-        return "ERR_OUTSIDER_TRANSPARENT"
-    if not item.b_can_adjudicate_denial_or_acceptance:
-        return "ERR_UNCLOSED_SOLO_GUESS"
-
     audits = item.scenario_audits
     if sorted(a.scenario_index for a in audits) != list(range(scenario_count)) or any(
         (a.observability == "blind") != (a.refutation_path == "none") for a in audits
     ):
         return "ERR_AUDIT_INCONSISTENT"
+    if item.outsider_can_falsify_from_commonsense:
+        return "ERR_OUTSIDER_TRANSPARENT"
+    if not item.b_can_adjudicate_denial_or_acceptance:
+        return "ERR_UNCLOSED_SOLO_GUESS"
     tier = compute_pareto_tier(item)
     if tier == 3:
         return "ERR_FRAGILE_MEMORY_TIER3"
@@ -148,7 +161,16 @@ CHOICE = re.compile(
     r"[^，。；！？?]+还是(?!说|挺|蛮|比较|有点|很|得|算)[^，。；！？?]+[？?]\s*$"
     r"|\b(?:is|was|were|did|do|are)\b[^,!?]+\bor\b[^,!?]+\?\s*$", re.IGNORECASE,
 )
-QUESTION = re.compile(r"[?？]")
+EXPLICIT_CHOICE = re.compile(r"^\s*(?:到底|究竟)?(?:是|用)[^，,。！？?]+还是[^，,。！？?]+[？?]\s*$")
+DIRECT_QUIZ = re.compile(r"^[^，,。！？?]*(?:叫什么名字|叫什么学校)[？?]\s*$")
+CONFIRMATION_TAG = re.compile(r"(?:对吗|对不对|是不是这样|是吗)[？?]\s*$")
+
+
+def expression_signals(utterance: str) -> list[str]:
+    return [
+        signal for pattern, signal in ((DIRECT, "DIRECT_WORDING"), (CHOICE, "POSSIBLE_CHOICE"))
+        if pattern.search(utterance)
+    ]
 
 
 def language_script(text: str) -> str:
@@ -172,20 +194,26 @@ def expression_errors(item: PackagedUtteranceDraft, logic: RankedLogic,
         item.pragmatic_quadrant.startswith(("Q1_", "Q3_")) or WITNESSED.search(item.utterance)
     ):
         errors.append("ERR_STANCE_VIOLATION")
-    if item.is_direct_interrogation_or_binary_choice or DIRECT.search(item.utterance) or CHOICE.search(item.utterance):
+    if (
+        item.is_direct_interrogation_or_binary_choice or EXPLICIT_CHOICE.search(item.utterance)
+        or (not item.has_derivative_followup
+            and (DIRECT_QUIZ.search(item.utterance) or CONFIRMATION_TAG.search(item.utterance)))
+    ):
         errors.append("ERR_INTERROGATIVE_TONE")
-    if item.pragmatic_quadrant.endswith("_followup"):
-        if not item.utterance.endswith(("?", "？")):
-            errors.append("ERR_QUADRANT_FORM")
-    elif QUESTION.search(item.utterance):
+    if item.pragmatic_quadrant.endswith("_followup") != item.has_derivative_followup:
         errors.append("ERR_QUADRANT_FORM")
+    if not item.preserves_false_premise:
+        errors.append("ERR_FALSE_PREMISE_DRIFT")
 
     span = item.replaceable_span
     if logic.logic.mechanism == TYPE1:
         if not span or not normalized(span) or span not in item.utterance:
             errors.append("ERR_INVALID_SPAN")
-        elif normalized(span) in normalized(claim):
-            errors.append("ERR_SPAN_ECHOES_CLAIM")
+        elif normalized(span) not in normalized(logic.logic.false_premise):
+            if normalized(span) in normalized(claim):
+                errors.append("ERR_SPAN_ECHOES_CLAIM")
+            if "ERR_FALSE_PREMISE_DRIFT" not in errors:
+                errors.append("ERR_FALSE_PREMISE_DRIFT")
     elif span is not None:
         errors.append("ERR_INVALID_SPAN")
     if not item.is_natural_immediate_reply_to_claim:

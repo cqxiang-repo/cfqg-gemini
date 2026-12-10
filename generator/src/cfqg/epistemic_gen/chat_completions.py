@@ -6,7 +6,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener
 
-from .llm import LLMError, LLMResponse, NoRedirect
+from .llm import LLMError, LLMResponse, NoRedirect, UsageDetails, token_count
 
 LEGACY_STAGES = {
     "decompose": "decomposition",
@@ -98,6 +98,9 @@ class ChatCompletionsClient:
             resolved[stage] = model.strip()
         return resolved
 
+    def model_for_stage(self, stage: str) -> str:
+        return self._models[stage]
+
     def complete(
         self, *, stage: str, system: str, payload: dict, schema: dict, temperature: float,
     ) -> LLMResponse:
@@ -124,24 +127,36 @@ class ChatCompletionsClient:
                 data = json.load(response)
         except HTTPError as error:
             error.close()
-            raise LLMError(f"Chat Completions HTTP {error.code}") from None
+            raise LLMError(f"Chat Completions HTTP {error.code}", reason=f"http_{error.code}") from None
         except (URLError, OSError) as error:
-            raise LLMError(f"Chat Completions connection failed ({type(error).__name__})") from None
+            raise LLMError(f"Chat Completions connection failed ({type(error).__name__})", reason="connection_failed") from None
         except (UnicodeError, json.JSONDecodeError):
-            raise LLMError("Chat Completions returned invalid JSON") from None
+            raise LLMError("Chat Completions returned invalid JSON", reason="invalid_http_json") from None
 
         if not isinstance(data, dict):
-            raise LLMError("Chat Completions response was not an object")
+            raise LLMError("Chat Completions response was not an object", reason="invalid_response_object")
         usage = data.get("usage")
-        tokens = usage.get("total_tokens") if isinstance(usage, dict) else None
-        tokens = tokens if type(tokens) is int and tokens >= 0 else None
+        usage = usage if isinstance(usage, dict) else {}
+        details = usage.get("completion_tokens_details")
+        reasoning = token_count(details.get("reasoning_tokens")) if isinstance(details, dict) else None
+        if reasoning is None:
+            reasoning = token_count(usage.get("reasoning_tokens"))
+        model = data.get("model")
+        reported = UsageDetails(
+            input_tokens=token_count(usage.get("prompt_tokens")),
+            output_tokens=token_count(usage.get("completion_tokens")),
+            reasoning_tokens=reasoning,
+            model=model if isinstance(model, str) and model.strip() else self.model_for_stage(stage),
+        )
+        tokens = token_count(usage.get("total_tokens"))
         choices = data.get("choices")
         if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
-            raise LLMError("Chat Completions returned no choice", tokens)
+            raise LLMError("Chat Completions returned no choice", tokens, usage=reported, reason="no_choice")
         choice = choices[0]
         reason = choice.get("finish_reason")
         if reason not in (None, "stop"):
-            raise LLMError(f"Chat Completions generation ended with {reason}", tokens)
+            ending = reason if reason in ("length", "content_filter", "tool_calls", "function_call") else "unexpected_finish"
+            raise LLMError(f"Chat Completions generation ended with {ending}", tokens, usage=reported, reason=ending)
         message = choice.get("message")
         content = message.get("content") if isinstance(message, dict) else None
         if isinstance(content, list):
@@ -149,5 +164,5 @@ class ChatCompletionsClient:
                               if isinstance(part, dict) and part.get("type") == "text"
                               and isinstance(part.get("text"), str))
         if not isinstance(content, str) or not content.strip():
-            raise LLMError("Chat Completions returned no response text", tokens)
-        return LLMResponse(content, tokens)
+            raise LLMError("Chat Completions returned no response text", tokens, usage=reported, reason="no_response_text")
+        return LLMResponse(content, tokens, reported)

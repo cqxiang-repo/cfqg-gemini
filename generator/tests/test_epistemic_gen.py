@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 
 from pydantic import ValidationError
 
-from cfqg.epistemic_gen import EpistemicGenerator, GeneratorConfig, LLMError, LLMResponse
+from cfqg.epistemic_gen import EpistemicGenerator, GeneratorConfig, LLMError, LLMResponse, UsageDetails
 from cfqg.epistemic_gen.cli import main
 from cfqg.epistemic_gen.gemini import GeminiClient
 from cfqg.epistemic_gen.schema import TYPE1, TYPE2, TYPE3, CandidateLogicDraft, Stage1ADraft, decomposition_schema, packaging_schema
@@ -42,14 +42,17 @@ def logic(anchor="A1", mechanism=TYPE2, statuses=("strong",), **overrides):
     }
 
 
-def expression(row, utterance="听说办理时有额外登记。", **overrides):
+def expression(row, utterance=None, **overrides):
+    if utterance is None:
+        utterance = f"听说{row['logic']['false_premise'].rstrip('。')}。"
     return {
         "candidate_id": row["candidate_id"], "anchor_id": row["anchor"]["anchor_id"],
         "pragmatic_quadrant": "Q2_hedged_standalone", "utterance": utterance,
         "replaceable_span": None, "expected_true_refutation": "直接否定该说法或纠正真实流程",
         "expected_liar_behavior": "可能顺势附和或回避",
         "is_direct_interrogation_or_binary_choice": False, "is_natural_immediate_reply_to_claim": True,
-        "single_false_point_only": True, "matches_claim_language": True,
+        "single_false_point_only": True, "preserves_false_premise": True, "matches_claim_language": True,
+        "has_derivative_followup": overrides.get("pragmatic_quadrant", "").endswith("_followup"),
         **overrides,
     }
 
@@ -62,8 +65,16 @@ class ScriptedClient:
     def __init__(self, *steps):
         self.steps = list(steps)
         self.requests = []
+        self.assertion_error = None
 
     def complete(self, **request):
+        try:
+            return self.scripted_response(**request)
+        except AssertionError as error:
+            self.assertion_error = error
+            raise
+
+    def scripted_response(self, **request):
         self.requests.append(request)
         if not self.steps:
             raise AssertionError(f"Unexpected request: {request['stage']}")
@@ -74,7 +85,9 @@ class ScriptedClient:
             raise response
         if callable(response):
             response = response(request)
-        return LLMResponse(response if isinstance(response, str) else json.dumps(response), 7)
+        return response if isinstance(response, LLMResponse) else LLMResponse(
+            response if isinstance(response, str) else json.dumps(response), 7,
+        )
 
 
 class SelectorTests(unittest.TestCase):
@@ -93,10 +106,11 @@ class SelectorTests(unittest.TestCase):
     def test_scenario_alignment_and_anchor_order(self):
         gaps = ["time_span", "participation_boundary", "sensory_state"]
         for count in range(4):
-            draft = Stage1ADraft.model_validate(decomposition(gaps=gaps[:count], scenarios=("甲", "乙", "丙")))
-            self.assertEqual(len(align_scenarios(draft)), min(3, count + 1))
-        short = Stage1ADraft.model_validate(decomposition(gaps=["time_span", "time_span"]))
-        self.assertEqual(align_scenarios(short), [])
+            scenarios = ("甲", "乙", "丙")[:min(3, count + 1)]
+            draft = Stage1ADraft.model_validate(decomposition(gaps=gaps[:count], scenarios=scenarios))
+            self.assertEqual(align_scenarios(draft), list(scenarios))
+        duplicate_gap = Stage1ADraft.model_validate(decomposition(gaps=["time_span", "time_span"]))
+        self.assertEqual(align_scenarios(duplicate_gap), "ERR_DUPLICATE_GAP")
         anchors = flatten_anchors(draft)
         self.assertEqual(
             [(row.anchor_id, row.index_dimension) for row in anchors],
@@ -153,6 +167,8 @@ class SelectorTests(unittest.TestCase):
 class GeneratorTests(unittest.TestCase):
     def generate(self, client, claim, **settings):
         result = EpistemicGenerator(client, GeneratorConfig(**settings)).generate(claim)
+        if client.assertion_error is not None:
+            raise client.assertion_error
         self.assertFalse(client.steps)
         self.assertEqual(result.llm_calls_used, len(client.requests))
         return result
@@ -198,13 +214,17 @@ class GeneratorTests(unittest.TestCase):
             self.assertEqual(len(candidates), 1)
             self.assertEqual(candidates[0]["logic"]["anchor_id"], "A2")
             self.assertIn("ERR_STANCE_VIOLATION", candidates[0]["errors"])
+            self.assertEqual(candidates[0]["previous_utterance"], "还记得咱们那晚看见救护车啊！")
+            self.assertEqual(candidates[0]["previous_pragmatic_quadrant"], "Q1_confident_standalone")
+            self.assertIsNone(candidates[0]["previous_replaceable_span"])
             return packaged(request, utterance="听说那晚连救护车都开到小区门口了。")
 
         client = ScriptedClient(
             ("decompose", decomposition(gaps=("sensory_state",), scenarios=("当时醒着", "早已入睡"))),
             ("propose", {"proposals": [
-                logic(statuses=("strong", "blind")),
-                logic("A2", statuses=("partial", "partial"), encoding_interaction="passive_background"),
+                logic(statuses=("strong", "blind"), false_premise="小区当晚来过消防车"),
+                logic("A2", statuses=("partial", "partial"), encoding_interaction="passive_background",
+                      false_premise="那晚救护车到了小区门口"),
             ]}),
             ("package", reply), ("repair", repair),
         )
@@ -278,7 +298,11 @@ class GeneratorTests(unittest.TestCase):
         )
         result = self.generate(client, "我上周出门办理了手续。")
         self.assertEqual(result.llm_calls_used, 5)
-        self.assertEqual(result.total_tokens_used, 24)
+        self.assertIsNone(result.total_tokens_used)
+        self.assertEqual(result.known_total_tokens, 24)
+        self.assertFalse(result.usage_complete)
+        self.assertEqual(result.missing_usage_calls, 1)
+        self.assertIsNone(result.failed_stage)
         self.assertEqual(len(result.cards), 1)
         self.assertEqual(result.diagnostics["dead_reason_counts"]["ERR_LLM_CALL"], 2)
 
@@ -316,7 +340,7 @@ class GeneratorTests(unittest.TestCase):
             return {"utterances": [
                 expression(first, "咱们是育才小学同学。", replaceable_span="育才小学",
                            pragmatic_quadrant="Q1_confident_standalone"),
-                expression(second, "听说你当时全程睡觉，对吗？", pragmatic_quadrant="Q4_hedged_followup"),
+                expression(second, "听说你当时全程睡觉，对吗？"),
             ]}
 
         client = ScriptedClient(
@@ -327,7 +351,7 @@ class GeneratorTests(unittest.TestCase):
         result = self.generate(client, "我和你是育才小学同学。", target_k=2, max_expression_repairs=0)
         self.assertEqual(result.status, "no_valid_candidate")
         self.assertEqual(result.diagnostics["dead_reason_counts"],
-                         {"ERR_SPAN_ECHOES_CLAIM": 1, "ERR_INTERROGATIVE_TONE": 1})
+                         {"ERR_SPAN_ECHOES_CLAIM": 1, "ERR_FALSE_PREMISE_DRIFT": 1, "ERR_INTERROGATIVE_TONE": 1})
 
     def test_invalid_language_stance_and_spans(self):
         def replies(request):
@@ -374,7 +398,9 @@ class GeminiClientTests(unittest.TestCase):
                 {"thought": True, "text": "internal text"},
                 {"text": '{"answer":'}, {"text": 'true}'},
             ]}}],
-            "usageMetadata": {"totalTokenCount": 55, "thoughtsTokenCount": 6},
+            "usageMetadata": {"totalTokenCount": 55, "thoughtsTokenCount": 6,
+                              "promptTokenCount": 34, "candidatesTokenCount": 15},
+            "modelVersion": "gemini-fixture-v2",
         }).encode())
         completion = client.complete(
             stage="propose", system="系统提示", payload={"claim": "用户声明"},
@@ -390,7 +416,9 @@ class GeminiClientTests(unittest.TestCase):
         self.assertEqual(json.loads(body["contents"][0]["parts"][0]["text"])["claim"], "用户声明")
         self.assertEqual(body["generationConfig"]["responseJsonSchema"]["properties"]["answer"],
                          {"type": "string", "enum": ["a"]})
-        self.assertEqual(completion, LLMResponse('{"answer":true}', 55))
+        self.assertEqual(completion, LLMResponse('{"answer":true}', 55, UsageDetails(
+            input_tokens=34, output_tokens=15, reasoning_tokens=6, model="gemini-fixture-v2",
+        )))
 
 
 if __name__ == "__main__":

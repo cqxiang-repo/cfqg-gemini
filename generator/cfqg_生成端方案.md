@@ -58,13 +58,14 @@ class GeneratorConfig(StrictModel):
     max_logic_replenish_rounds: int = Field(default=1, ge=0, le=2) # 逻辑层缺口补齐最大反馈轮数
     max_expression_repairs: int = Field(default=1, ge=0, le=1)     # 表达层局部句式修复最大次数
     max_total_llm_calls: int = Field(default=5, ge=3, le=7)        # 单条 Claim 硬性调用上限
+    save_full_trace: bool = True                              # 记录完整生成轨迹
     temperature_decompose: float = 0.2
     temperature_propose: float = 0.7
     temperature_package: float = 0.5
 ```
 
 ### 1.2 最终交付物：`ChallengeCard` 与 `GenerationResult`
-* **核验者自主性设计**：当 `mechanism == "type1_instance_Override"` 时，`utterance` 中给出可直接说出口的具象默认假值，同时在 `replaceable_span` 与 `verifier_grounding` 中明确提示用户 $B$：“若默认假值碰巧与真实情况重合，可随手替换为你确知不符的同类别设定”。
+* **核验者自主性设计**：当 `mechanism == "type1_instance_substitution"` 时，`utterance` 中给出可直接说出口的具象默认假值，同时由 `replaceable_span` 标识具体错误值，并在 `verifier_grounding` 中提示用户 $B$：“若默认假值碰巧与真实情况重合，可随手替换为你确知不符的同类别设定”。
 
 ```python
 MechanismType = Literal[
@@ -92,7 +93,7 @@ class ChallengeCard(StrictModel):
     card_id: str                    # "C1", "C2", ... 按综合优先级排序，C1 为单轮单发首选
     anchor_id: str                  # 溯源锚点 ID，如 "A1", "A4"
     anchor_layer: Literal["L0_holistic", "L1_script_phase"]
-    phase_or_ holistic_dim: str      # 如 "L0:space" 或 "L1:车管所转移登记:rules"
+    phase_or_holistic_dim: str      # 如 "L0:space" 或 "L1:车管所转移登记:rules"
     index_dimension: Literal["space", "time", "protagonist", "causality", "props", "roles", "rules"]
     mechanism: MechanismType
     utterance: str                  # B 直接说出的自然单轮接话 (严格匹配输入 Claim 的语种)
@@ -108,14 +109,20 @@ class ChallengeCard(StrictModel):
 class GenerationResult(StrictModel):
     claim: str
     provided_context: str
-    status: Literal["ok", "out_of_scope", "no_valid_candidate"]
+    status: Literal["ok", "out_of_scope", "no_valid_candidate", "generation_error"]
+    failed_stage: str | None = None
     out_of_scope_reason: OutOfScopeReason
     b_has_instance_access: bool | None
     latent_scenarios: list[str]
     cards: list[ChallengeCard]      # 长度 0 ~ K，宁缺毋滥
     llm_calls_used: int
-    total_tokens_used: int
-    diagnostics: dict               # 留存被淘汰候选及死因计数，供实验审计与消融分析
+    total_tokens_used: int | None
+    known_total_tokens: int
+    usage_complete: bool
+    missing_usage_calls: int
+    generation_latency_seconds: float
+    diagnostics: dict
+    trace: dict | None = None
 ```
 
 ---
@@ -153,16 +160,16 @@ class Stage1ADraft(StrictModel):
     b_has_instance_access: bool     # True: B 亲身共历该实例或持有目标账户/档案记录; False: A 的单方独占经历且 B 无底牌
     b_access_reason: str
     unresolved_gaps: list[Literal["time_span", "participation_boundary", "sensory_state"]]
-    latent_scenarios: list[str] = Field(min_length=1, max_length=3)
-    holistic_slots: HolisticSlotsDraft | None = None
-    script_scenes: list[ScriptSceneDraft] = Field(default_factory=list, max_length=3)
+    latent_scenarios: list[str] = Field(max_length=3)
+    holistic_slots: HolisticSlotsDraft | None
+    script_scenes: list[ScriptSceneDraft] = Field(max_length=3)
 ```
 
 ### 2.3 Python 确定性处理逻辑（门控、校验与锚点展平）
-1. **作用域短路**：若 `draft.scope_check != "in_scope"`，立即终止流水线，返回 `status="out_of_scope"`（仅消耗 1 次调用）。
-2. **情境数量对齐强制截断/校验**：计算期望情境数 $S = \min(3, \max(1, \text{len}(\text{unresolved\_gaps})))$。若模型返回的 `latent_scenarios` 数量超出 $S$，按前 $S$ 项截断；确保不产生杠精冗余情境。
+1. **作用域短路**。超出作用域的有效草稿使用空缺口、空情境、空脚本和 `null` 整体锚点，返回 `out_of_scope`（仅消耗 1 次调用）。
+2. **情境结构校验**。范围内草稿的情境数为 $S = \min(3, 1 + g)$，其中 $g$ 是不同的未决缺口数。请求 Schema 用条件分支约束相应数组长度。本地另外拒绝重复缺口、重复或空情境，以及少于或多于 $S$ 的响应，并记录结构异常。
 3. **锚点展平与机制硬路由（核心防错机制！）**：
-   * 将 `holistic_slots` 与 `script_scenes` 中的所有非空条目展平为标准化锚点对象列表 `anchors = [AnchorItem(id="A1", ...), ...]`（去重后保留前 12~15 个）。
+   * 将 `holistic_slots` 与 `script_scenes` 中的所有非空条目展平为标准化锚点对象列表 `anchors = [AnchorItem(id="A1", ...), ...]`（去重后最多保留 15 个，先整体锚点，再对脚本阶段轮转取候选）。范围内草稿需要至少一个整体锚点或含有效条目的脚本阶段。
    * **知情权硬门控**：
      * 若 `b_has_instance_access == True`：允许机制集合 `allowed_mechanisms = ["type1_instance_substitution", "type2_salient_anomaly", "type3_mechanism_inversion"]`；
      * 若 `b_has_instance_access == False`：**Python 代码在下一阶段动态 Schema 与提示词中彻底封禁 `"type1_instance_substitution"`**！从代码结构上杜绝“在单方买车经历中瞎猜对方买的是白色 SUV”这类 $B$ 无法验真的废题。
@@ -207,7 +214,7 @@ class CandidateLogicDraft(StrictModel):
     scenario_audits: list[ScenarioAudit]
     outsider_can_falsify_from_commonsense: bool # 遮蔽基准态后，外行仅凭 Claim 和百科常识能否看出 false_premise 荒谬或矛盾？
     outsider_plausibility_note: str             # 外行为何会觉得该假命题合理（如符合何种外行直觉误区或常见分布）
-     simulated_liar_denial: str                 # 构造性反例：假设骗子不顺从，而是随口否认“不是这样，其实是 X”
+    simulated_liar_denial: str                 # 构造性反例：假设骗子不顺从，而是随口否认“不是这样，其实是 X”
     b_can_adjudicate_denial_or_acceptance: bool # 面对顺从或上述否认，B 凭自身底牌(Type I)、常态基线(Type II)或系统附赠真值(Type III)能否完成风险判别？
     verifier_grounding_note: str                # 写给 B 的判别底牌说明
 
@@ -222,7 +229,7 @@ class LogicProposalEnvelope(StrictModel):
    * `anchor_id` 不存在，或 `b_has_instance_access == False` 却使用了 `type1_instance_substitution` $\to$ 淘汰（记死因 `ERR_ILLEGAL_MECHANISM`）；
    * `outsider_can_falsify_from_commonsense == True` $\to$ 淘汰（记死因 `ERR_OUTSIDER_TRANSPARENT`，假话太离谱或考了公共常识）；
    * `b_can_adjudicate_denial_or_acceptance == False` $\to$ 淘汰（记死因 `ERR_UNCLOSED_SOLO_GUESS`，$B$ 端无法验真）；
-   * `scenario_audits` 未完整覆盖 $0 \dots S-1$，或 `observability != "blind"` 时 `refutation_path == "none"` $\to$ 淘汰（记死因 `ERR_AUDIT_INCONSISTENT`）。
+   * `scenario_audits` 必须对 $0 \dots S-1$ 各给出一项。请求 Schema 约束数组长度、逐位置编号和观测性对应的纠错路径，Python 复核索引覆盖。`blind` 当且仅当 `refutation_path == "none"`。缺失、重复和路径不符均记为 `ERR_AUDIT_INCONSISTENT`，按结构异常记录。
 
 2. **编码鲁棒性三级帕累托分层（Partial-Order Dominance Tiering）**：
    由 `{active_core / salient_shock ≻ passive_background}` 与 `{gist_category ≻ verbatim_exact}` 两个心理学定性偏序导出 3 个严格支配层：
@@ -266,12 +273,13 @@ class LogicProposalEnvelope(StrictModel):
 
 | 表层话语动作 \ 认识论姿态 | **$K^+$：笃定既定姿态** *(仅限 B 共历或持自身记录时可用)* | **$K^-$：弱确信缓冲 / 外部借源姿态** *(共历可用恍惚记忆；B 不在场时强制用传闻/亲友类比)* |
 | :--- | :--- | :--- |
-| **独立对齐陈述**<br>*(无附加衍生问句)* | **`Q1_confident_standalone`**<br>*“啊！你是我实验小学的同学啊！”*<br>*“我记得以前班里都叫你芒果大王哈哈！”* | **`Q2_hedged_standalone`**<br>*“哎我怎么恍惚记得咱俩当时是在 Overleaf 上改的初稿来着……”*<br>*“咦，我听说二手车过户旧铁牌能直接留着继续挂啊。”* |
+| **独立对齐表达**<br>*(无衍生互动内容，可含问号)* | **`Q1_confident_standalone`**<br>*“啊！你是我实验小学的同学啊！”*<br>*“我记得以前班里都叫你芒果大王哈哈！”* | **`Q2_hedged_standalone`**<br>*“我怎么记得咱俩当时是在 Overleaf 上改的论文来着？”*<br>*“咦，我听说二手车过户旧铁牌能直接留着继续挂啊。”* |
 | **背景衍生追问**<br>*(假前提作铺垫 + 紧贴体感/实务追问)* | **`Q3_confident_followup`**<br>*“行我配合注销，不过我白条绑的是招行公务副卡，注销影响报销入账吗？”* | **`Q4_hedged_followup`**<br>*“听说你们小区那晚失火来了消防车，你在家应该挺吵吧？”*<br>*“听说办完过户把原车主旧铁牌留着用挺省事，你也留原牌了吗？”* |
 
 ### 4.2 Call 3 结构化输出 Schema 与四条硬性护栏
 ```python
 class PackagedUtteranceDraft(StrictModel):
+    candidate_id: str
     anchor_id: str
     pragmatic_quadrant: PragmaticQuadrant
     utterance: str
@@ -281,14 +289,17 @@ class PackagedUtteranceDraft(StrictModel):
     # 结构化自检证人字段
     is_direct_interrogation_or_binary_choice: bool # 是否写成了直接质问假前提真伪或对称二选一？
     is_natural_immediate_reply_to_claim: bool      # 是否紧贴前句 Claim 自然接话（无莫名其妙的突兀转折话题）？
-    single_false_point_only: bool                  # 是否克制地只包含单一核心反事实点？
+    single_false_point_only: bool
+    preserves_false_premise: bool                 # 锚点、核心命题、属性和极性是否保留
+    has_derivative_followup: bool                 # 是否引出另一个相关的体感、业务或实务内容
+    matches_claim_language: bool
 ```
 
 **Python 表达层确定性护栏校验（拦截不合规句式）**：
 1. **视角自洽硬校验（代码级拦截精神分裂句）**：若 `b_has_instance_access == False`（$B$ 不在场且无对方实例记录），但模型选用了 `Q1_confident_standalone` 或 `Q3_confident_followup`（或句中出现“还记得咱们 / 我记得你那晚…”等第一人称共历叙实词），直接判 `ERR_STANCE_VIOLATION`！
-2. **非审讯句法校验**：`is_direct_interrogation_or_binary_choice == True`，或正则命中对称选择问句（如 `是不是…还是…` / `A还是B`）及直球查户口问句（`叫什么名字` / `是多少`），判 `ERR_INTERROGATIVE_TONE`！
-3. **槽位字面子串校验**：若 `mechanism == "type1_instance_substitution"`，校验 `replaceable_span` 非空且 `replaceable_span in utterance`；否则判 `ERR_INVALID_SPAN`。
-4. **轮次关联与单点简洁校验**：`is_natural_immediate_reply_to_claim` 与 `single_false_point_only` 必须同为 `True`，且 `utterance` 语种与原 `claim` 一致（中文 Claim 必须输出中文接话）。
+2. **合作性和象限一致性**。用 `has_derivative_followup` 核对 Q1/Q2 和 Q3/Q4。直接考校或对称二选一由离散标注和少量明确句式拦截。宽泛词语匹配只记诊断信号。“退款金额是多少”可以是合法衍生追问，“还是没睡好”可以表示持续状态。
+3. **命题保真与槽位**。Call 2 给出 `anchor`（检验方向）、`assumed_baseline`（假定实例或领域基准）和 `false_premise`（已构造的错误命题）。Call 3 自然实现 `false_premise` 并用 `preserves_false_premise` 自检锚点、命题、属性和极性。Python 核对候选与锚点的 ID。Type I 的槽位必须是话语的非空字面子串，并在规范化后的假命题中出现。其实际真值可以由 B 在使用时自行核验和替换。自检提供语义一致性的代理信号，整句自然改写仍可通过。
+4. **轮次关联、单点简洁与语种**。检查 `is_natural_immediate_reply_to_claim`、`single_false_point_only` 和 `matches_claim_language`，并对语种进行书写系统检查。
 
 ---
 
@@ -308,23 +319,33 @@ class PackagedUtteranceDraft(StrictModel):
 * 新产出的合格逻辑与已保留池合并，再次运行 3.2 节的多维贪心优选。
 
 ### 5.2 表达层局部修复（在 Call 3 之后检查）
-* **触发条件**：通过护栏的成句数 $< \min(\text{target\_k}, \text{len(selected\_logics)})$，且修复次数 `< max_expression_repairs`，且未超 `max_total_llm_calls`。
-* **操作**：保留已通过护栏的优质句子不动；**仅将未通过护栏的若干条逻辑连同其精确错误码（如 `ERR_STANCE_VIOLATION: B was not present, switch to Q2/Q4 hearsay or analogy`）** 打包发起 1 次轻量局部重写调用。
+* **触发条件**。通过护栏的话语经 Unicode NFKC、大小写和空白处理后去重。同一话语保留质量键更优的候选，重复项记 `ERR_DUPLICATE_UTTERANCE`。去重后才比较目标张数；满足缺口和预算时进入至多一次局部修复。
+* **操作**。仅重写失败项或重复项。请求携带原始逻辑、`previous_utterance`、`previous_pragmatic_quadrant`、`previous_replaceable_span` 和错误码，前一轮未返回时对应字段为空。修复后的话语与已经通过的原句再次去重，同一话语仍以质量键决定保留项。
 
 ### 5.3 最终组装与宁缺毋滥交付
 * 对所有通过表达层护栏的候选卡片，按 Step 2 的帕累托质量键与维度多样性最终选出前 `target_k` 张，赋予连续编号 `"C1" .. "Ck"`。
-* **诚实降级（Graceful Degradation）**：若预算耗尽后合格卡片数为 $1 \le K' < K$，如实交付这 $K'$ 张高质卡片；若 $K' = 0$，返回 `status="no_valid_candidate"` 及完整 `diagnostics` 淘汰记录，**严禁将未通过筛选的劣质废题混入输出充数**。
+* **降级与异常**。只要有可交付卡片即返回 `ok`。有效输入超出研究范围返回 `out_of_scope`。流程正常但没有通过筛选的候选时返回 `no_valid_candidate`。无卡可交付且有 API、JSON、Schema 或结构异常时返回 `generation_error`，由 `failed_stage` 标出最后一个记录到执行异常的阶段。错因和部分失败均可在 `diagnostics` 中查询。
+
+### 5.4 实验记录
+
+`save_full_trace` 默认开启。轨迹包含运行配置、提示词版本和每次调用的提示词哈希、模型标识与耗时、拆解草稿和情境、展平锚点、逐轮提案与反馈、通过候选的认知标签和质量键、造句及修复结果和最终候选 ID。关闭时仍可读取必要的错误诊断和调用用量。轨迹不包含服务商认证信息。
+
+用量以服务商报告为准，逐次保存输入、输出、推理和总 token 数。推理 token 不重复加入报告总量。若任一调用没有总量，`total_tokens_used` 为 `null`，并由 `known_total_tokens`、`usage_complete` 和 `missing_usage_calls` 提供汇总覆盖情况。
+
+### 5.5 保留的实验策略
+
+排序仍使用 `(tier, -n_obs, -n_strong, anchor_order)`。补齐仍锁定已出合格提案的锚点，后续可利用轨迹离线比较按锚点或按锚点与机制组合锁定的结果。锚点预算维持 15。饱和构造样例中，10 个整体锚点加 3 个各含器物、角色、规程的阶段，实际保留 5 个脚本锚点，三个阶段分别保留 2、2、1 个，规程未进入截断后的集合。轨迹可用于在更多输入上测量该现象。
 
 ---
 
 ## 6. 建议的代码模块拆分与自检清单 (供编码对表)
 
-建议在仓库中新建一个干净独立的包（如 `src/cfqg/epistemic_gen/`），彻底摆脱旧版图搜索历史包袱，整体代码量控制在 **500~700 行** 以内：
+实现位于独立的 `src/cfqg/epistemic_gen/` 包中。
 
 | 建议文件 | 核心职责 | 编码完成后的关键自检点 |
 | :--- | :--- | :--- |
 | `schema.py` | 放置第 1~4 节的全部 Pydantic Strict Models 与配置类 | 所有评估字段是否已彻底剔除连续浮点数打分？ |
 | `prompts.py` | 放置 Call 1 (拆解)、Call 2 (逻辑提案与审计)、Call 3 (四象限造句) 及局部修复的系统提示词与 JSON Schema 注入器 | 提示词中是否已删除“拉黑外行表层要素”、“构造三个切片”和“强制附加 QUD 无关问句”的旧残余？ |
-| `selector.py` | **纯 Python 无 LLM 逻辑**：情境数 $S$ 截断、知情权硬路由、三级帕累托计算、自适应非盲区门控、多维贪心优选、死因统计处方生成 | 1. `b_has_instance_access=False` 时若伪造一条 `type1` 输入，代码能否 100% 拦截？<br>2. $S=1, 2, 3$ 三种情境数下的非盲区准入边界单测是否全过？<br>3. $B$ 不在场却选了 `Q1/Q3` 笃定象限时，护栏能否 100% 拦下？ |
+| `selector.py` | **纯 Python 无 LLM 逻辑**：情境结构校验、知情权硬路由、三级帕累托计算、自适应非盲区门控、多维贪心优选、死因统计处方生成 | 1. `b_has_instance_access=False` 时若伪造一条 `type1` 输入，代码能否 100% 拦截？<br>2. $S=1, 2, 3$ 三种情境数下的非盲区准入边界单测是否全过？<br>3. $B$ 不在场却选了 `Q1/Q3` 笃定象限时，护栏能否 100% 拦下？ |
 | `generator.py` | 串联 Call 1 $\to$ Selector $\to$ (可选逻辑补齐) $\to$ Call 3 $\to$ (可选句式修复) 的主控制器与预算账本 | 1. 纯否定/主观/未来声明能否在 Call 1 后立刻短路退出？<br>2. 总调用次数在任何异常/重试下是否严格 $\le$ `max_total_llm_calls`？ |
-| `tests/test_epistemic_gen.py` | 针对确定性筛选器、护栏与五类典型 Claim（同学、独自居家、独自买二手车、假客服、否定同事）的单元测试 | 先用 Scripted Fixture 跑通确定性门控单测，再用真实 LLM 跑 5 条典型 Claim 人工检视卡片自然度。 |
+| `tests/` | 确定性门控、结构化契约、异常和统计回归测试 | 用 Scripted Fixture 验证 Python 规则及接口解析，再用真实 LLM 检查 Schema 兼容性和所产话语。离线测试结果与真实模型语义表现分别报告。 |

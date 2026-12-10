@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 
 from cfqg.epistemic_gen.chat_completions import ChatCompletionsClient
 from cfqg.epistemic_gen.cli import main
-from cfqg.epistemic_gen.llm import LLMResponse
+from cfqg.epistemic_gen.llm import LLMResponse, UsageDetails
 
 
 class ChatCompletionsTests(unittest.TestCase):
@@ -39,7 +39,8 @@ class ChatCompletionsTests(unittest.TestCase):
         client._opener = Mock()
         client._opener.open.return_value = io.BytesIO(json.dumps({
             "choices": [{"finish_reason": "stop", "message": {"content": '{"ok":true}'}}],
-            "usage": {"total_tokens": 35},
+            "usage": {"total_tokens": 35, "prompt_tokens": 18, "completion_tokens": 17,
+                      "completion_tokens_details": {"reasoning_tokens": 6}},
         }).encode())
         schema = {"title": "Probe", "type": "object", "properties": {"ok": {"type": "boolean"}}}
         completion = client.complete(
@@ -59,7 +60,9 @@ class ChatCompletionsTests(unittest.TestCase):
         self.assertEqual(body["response_format"], {"type": "json_schema", "json_schema": {
             "name": "Probe", "schema": schema, "strict": True,
         }})
-        self.assertEqual(completion, LLMResponse('{"ok":true}', 35))
+        self.assertEqual(completion, LLMResponse('{"ok":true}', 35, UsageDetails(
+            input_tokens=18, output_tokens=17, reasoning_tokens=6, model="propose-model",
+        )))
 
     def test_cli_passes_qwen_config_by_default(self):
         client = Mock()

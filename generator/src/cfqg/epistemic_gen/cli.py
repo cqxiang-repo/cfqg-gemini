@@ -37,8 +37,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         stream.write(output.encode("utf-8"))
 
-    failed = result.status == "no_valid_candidate" and "ERR_LLM_CALL" in result.diagnostics["dead_reason_counts"]
-    return int(failed)
+    return int(result.status == "generation_error")
 
 
 if __name__ == "__main__":

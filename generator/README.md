@@ -19,7 +19,20 @@ Copy-Item -LiteralPath llm.config.example.json -Destination llm.config.json
 
 如需使用 Gemini，传入 `--provider gemini --model <模型ID>`，并配置 `GEMINI_API_KEY` 或 `GOOGLE_API_KEY`。模型 ID 也可通过 `GEMINI_MODEL` 指定。
 
-结果状态为 `ok`、`out_of_scope` 或 `no_valid_candidate`。达到预算后返回已通过筛选的卡片。诊断记录每次调用用量、候选淘汰原因和反馈内容。总 token 数按服务端报告汇总，单次用量缺失时对应项为 `null`。
+## 结果与实验记录
+
+| 状态 | 含义 |
+| --- | --- |
+| `ok` | 至少交付一张通过护栏且去重后的卡片。部分调用失败时仍可返回卡片，异常记录在 `diagnostics.execution_errors`。 |
+| `out_of_scope` | 第一阶段判定输入不在研究范围内。 |
+| `no_valid_candidate` | 流程正常结束，认知筛选或表达护栏后没有可交付卡片。 |
+| `generation_error` | 有接口、响应或结构化数据异常，最终没有可交付卡片。`failed_stage` 指向最后一个记录到执行异常的阶段，CLI 返回退出码 1。 |
+
+模型在造句阶段自检是否保留原反事实命题，以及有无新的衍生追问。Python 检查锚点、Type I 字面槽位、语用姿态和象限一致性，按原有质量键去除重复话语，再判断是否需要局部修复。语义自检适合做筛选信号，其正确性仍需结合真实模型样例判断。
+
+完整轨迹默认启用。配置 `"save_full_trace": false` 可关闭 `trace`，同时保留错误诊断、反馈记录和调用用量。轨迹保存拆解草稿、情境、展平锚点、提案原文与筛选结果、排序键、造句与修复前后的候选，以及最终入选 ID。配置、提示词版本、每次调用的系统提示词哈希和可用模型标识支持复核。接口认证信息不写入轨迹。
+
+`total_tokens_used` 仅在所有调用均报告总量时给出。存在缺失时，它为 `null`，可通过 `known_total_tokens`、`usage_complete` 和 `missing_usage_calls` 读取覆盖情况。每次调用记录可用的输入、输出、推理、总 token 数和耗时，已计入服务商总量的推理 token 不另加。整条耗时见 `generation_latency_seconds`。可结合 `cards`、`llm_calls_used` 和 `diagnostics.calls` 离线计算每张有效卡的 token 数、平均调用次数、延迟和反馈触发比例。计算货币成本还需要对应模型的计价口径。
 
 ## 在 Python 中调用
 
@@ -40,8 +53,8 @@ print(result.model_dump_json(indent=2))
 ## 离线验证
 
 ```powershell
-$env:PYTHONPATH = "$PWD/src"
+python -m pip install -e .
 python -m unittest discover -s tests -v
 ```
 
-情境数量采用方案第 2.1 节的映射，0、1、至少 2 个缺口分别对应 1、2、3 个情境。多个候选可引用同一锚点，造句和修复用独立的 `candidate_id` 对应原始候选。语种护栏由模型语种自检与代码的 Unicode 书写系统检查共同构成。
+情境数量按不同缺口计数，0、1、至少 2 个缺口分别对应 1、2、3 个情境。重复缺口、重复或空情境、数量不符及审计索引或路径不一致会记录为结构异常。多个候选可引用同一锚点，造句和修复用独立的 `candidate_id` 对应原始候选。语种护栏由模型语种自检与代码的 Unicode 书写系统检查共同构成。离线测试覆盖确定性规则与结构化输出契约，真实 API 跑测用于检查服务端兼容性和样例语义。

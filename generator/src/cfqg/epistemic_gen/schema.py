@@ -30,6 +30,7 @@ class GeneratorConfig(StrictModel):
     max_logic_replenish_rounds: int = Field(default=1, ge=0, le=2)
     max_expression_repairs: int = Field(default=1, ge=0, le=1)
     max_total_llm_calls: int = Field(default=5, ge=3, le=7)
+    save_full_trace: bool = True
     temperature_decompose: float = Field(default=0.2, ge=0, le=2)
     temperature_propose: float = Field(default=0.7, ge=0, le=2)
     temperature_package: float = Field(default=0.5, ge=0, le=2)
@@ -66,30 +67,45 @@ class Stage1ADraft(StrictModel):
     script_scenes: list[ScriptSceneDraft] = Field(max_length=3)
 
 
+def require_nonempty_slot(definition: dict) -> dict:
+    properties = definition["properties"]
+    return {"anyOf": [
+        {**definition, "properties": {**properties, slot: {**shape, "minItems": 1}}}
+        for slot, shape in properties.items() if shape.get("type") == "array"
+    ]}
+
+
 def decomposition_schema() -> dict:
     schema = Stage1ADraft.model_json_schema()
     properties = schema["properties"]
+    definitions = schema["$defs"]
+    definitions["NonemptyHolisticSlots"] = require_nonempty_slot(definitions["HolisticSlotsDraft"])
+    definitions["NonemptyScriptScene"] = require_nonempty_slot(definitions["ScriptSceneDraft"])
+    holistic = {"$ref": "#/$defs/HolisticSlotsDraft"}
+    script = properties["script_scenes"]
+    anchor_cases = [
+        ({"$ref": "#/$defs/NonemptyHolisticSlots"}, script),
+        (holistic, {**script, "minItems": 1, "items": {"$ref": "#/$defs/NonemptyScriptScene"}}),
+    ]
     scope = properties["scope_check"]
-    variants = []
-    cases = [
-        (["in_scope"], gaps, min(3, gaps + 1)) for gaps in range(4)
-    ] + [(scope["enum"][1:], 0, 0)]
-    for reasons, gaps, scenarios in cases:
-        in_scope = reasons == ["in_scope"]
-        variants.append({
-            "type": "object",
-            "required": schema["required"],
-            "additionalProperties": False,
+
+    def variant(reasons: list[str], gaps: int, scenarios: int, slots: dict, scenes: dict) -> dict:
+        return {
+            "type": "object", "required": schema["required"], "additionalProperties": False,
             "properties": {
-                **properties,
-                "scope_check": {**scope, "enum": reasons},
-                "holistic_slots": {"$ref": "#/$defs/HolisticSlotsDraft"} if in_scope else {"type": "null"},
-                "script_scenes": properties["script_scenes"] if in_scope else {**properties["script_scenes"], "maxItems": 0},
+                **properties, "scope_check": {**scope, "enum": reasons},
+                "holistic_slots": slots, "script_scenes": scenes,
                 "unresolved_gaps": {**properties["unresolved_gaps"], "minItems": gaps, "maxItems": gaps},
                 "latent_scenarios": {**properties["latent_scenarios"], "minItems": scenarios, "maxItems": scenarios},
             },
-        })
-    return {"title": schema["title"], "$defs": schema["$defs"], "anyOf": variants}
+        }
+
+    variants = [
+        variant(["in_scope"], gaps, min(3, gaps + 1), slots, scenes)
+        for slots, scenes in anchor_cases for gaps in range(4)
+    ]
+    variants.append(variant(scope["enum"][1:], 0, 0, {"type": "null"}, {**script, "maxItems": 0}))
+    return {"title": schema["title"], "$defs": definitions, "anyOf": variants}
 
 
 class AnchorItem(StrictModel):
@@ -113,8 +129,8 @@ class ScenarioAudit(StrictModel):
 class CandidateLogicDraft(StrictModel):
     anchor_id: Text
     mechanism: MechanismType
-    assumed_baseline: Text
-    false_premise: Text
+    assumed_baseline: Text = Field(description="Assumed instance baseline or objective domain baseline")
+    false_premise: Text = Field(description="Completed false assertion to express in the final utterance")
     encoding_interaction: Literal["active_core", "salient_shock", "passive_background"]
     precision_required: Literal["gist_category", "verbatim_exact"]
     scenario_audits: list[ScenarioAudit] = Field(max_length=3)
@@ -142,6 +158,8 @@ class PackagedUtteranceDraft(StrictModel):
     is_direct_interrogation_or_binary_choice: bool
     is_natural_immediate_reply_to_claim: bool
     single_false_point_only: bool
+    preserves_false_premise: bool
+    has_derivative_followup: bool
     matches_claim_language: bool
 
 
@@ -166,14 +184,20 @@ class ChallengeCard(StrictModel):
 class GenerationResult(StrictModel):
     claim: str
     provided_context: str
-    status: Literal["ok", "out_of_scope", "no_valid_candidate"]
+    status: Literal["ok", "out_of_scope", "no_valid_candidate", "generation_error"]
+    failed_stage: str | None = None
     out_of_scope_reason: OutOfScopeReason
     b_has_instance_access: bool | None
     latent_scenarios: list[str]
     cards: list[ChallengeCard]
     llm_calls_used: int
-    total_tokens_used: int
+    total_tokens_used: int | None
+    known_total_tokens: int
+    usage_complete: bool
+    missing_usage_calls: int
+    generation_latency_seconds: float
     diagnostics: dict
+    trace: dict | None = None
 
 
 Draft = TypeVar("Draft", bound=StrictModel)
@@ -182,6 +206,34 @@ Draft = TypeVar("Draft", bound=StrictModel)
 def batch_schema(name: str, field: str, item: type[StrictModel], limit: int) -> dict:
     envelope = create_model(name, __base__=StrictModel, **{field: (list[item], Field(max_length=limit))})
     return envelope.model_json_schema()
+
+def logic_proposal_schema(mechanisms: tuple[str, ...], scenario_count: int, limit: int) -> dict:
+    wire_item = create_model("RoutedCandidate", __base__=CandidateLogicDraft, mechanism=(Literal[mechanisms], ...))
+    schema = batch_schema("LogicProposalBatch", "proposals", wire_item, limit)
+    definitions = schema["$defs"]
+    audit = definitions.pop("ScenarioAudit")
+
+    def audit_variant(index: int, visibility: list[str], paths: list[str]) -> dict:
+        return {
+            **audit, "properties": {
+                "scenario_index": {"type": "integer", "enum": [index]},
+                "observability": {"type": "string", "enum": visibility},
+                "refutation_path": {"type": "string", "enum": paths},
+            },
+        }
+
+    definitions["RoutedCandidate"]["properties"]["scenario_audits"] = {
+        "type": "array", "minItems": scenario_count, "maxItems": scenario_count,
+        "prefixItems": [
+            {"anyOf": [
+                audit_variant(index, ["strong", "partial"], ["premise_denial", "value_correction"]),
+                audit_variant(index, ["blind"], ["none"]),
+            ]}
+            for index in range(scenario_count)
+        ],
+    }
+    return schema
+
 
 def packaging_schema(mechanisms: dict[str, MechanismType], instance_access: bool) -> dict:
     schema = batch_schema("PackagedUtteranceBatch", "utterances", PackagedUtteranceDraft, len(mechanisms))

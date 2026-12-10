@@ -1,0 +1,270 @@
+import io
+import json
+import unittest
+from contextlib import redirect_stdout
+from unittest.mock import patch
+
+from cfqg.epistemic_gen import EpistemicGenerator, GeneratorConfig, LLMError, LLMResponse, UsageDetails
+from cfqg.epistemic_gen.cli import main
+from cfqg.epistemic_gen.schema import TYPE1, TYPE2, TYPE3, decomposition_schema, logic_proposal_schema, packaging_schema
+from cfqg.epistemic_gen.selector import normalized
+
+from test_epistemic_gen import ScriptedClient, decomposition, expression, logic, packaged
+
+
+class ReviewRegressions(unittest.TestCase):
+    def execute(self, *steps, claim="我办过这项手续。", **config):
+        client = ScriptedClient(*steps)
+        result = EpistemicGenerator(client, GeneratorConfig(**config)).generate(claim)
+        if client.assertion_error:
+            raise client.assertion_error
+        self.assertFalse(client.steps)
+        self.assertEqual(result.llm_calls_used, len(client.requests))
+        return result
+
+    def test_type1_preserves_false_value_and_verifier_discretion(self):
+        proposal = logic(mechanism=TYPE1, assumed_baseline="双方就读于实验小学",
+                         false_premise="双方就读于光明小学")
+        options = (
+            ({}, "啊！你是我光明小学的同学啊！", "光明小学", None),
+            ({}, "啊！你是我实验小学的同学啊！", "实验小学", "ERR_FALSE_PREMISE_DRIFT"),
+            ({"preserves_false_premise": False}, "我记得咱们没读过光明小学。", "光明小学", "ERR_FALSE_PREMISE_DRIFT"),
+            ({"anchor_id": "A2"}, "咱们是光明小学的同学。", "光明小学", "ERR_ANCHOR_MISMATCH"),
+            ({"preserves_false_premise": False}, "咱们当年是光明小学王老师班的。", "光明小学", "ERR_FALSE_PREMISE_DRIFT"),
+        )
+        for marks, utterance, span, expected in options:
+            with self.subTest(utterance=utterance, expected=expected):
+                result = self.execute(
+                    ("decompose", decomposition(access=True)), ("propose", {"proposals": [proposal]}),
+                    ("package", lambda request: packaged(request, utterance=utterance, replaceable_span=span,
+                                                        pragmatic_quadrant="Q1_confident_standalone", **marks)),
+                    claim="我是你的小学同学。", target_k=1, max_expression_repairs=0,
+                )
+                if expected:
+                    self.assertEqual(result.status, "no_valid_candidate")
+                    self.assertIn(expected, result.diagnostics["dead_reason_counts"])
+                else:
+                    card, = result.cards
+                    self.assertEqual(card.false_premise, "双方就读于光明小学")
+                    self.assertEqual(card.replaceable_span, "光明小学")
+                    self.assertIn("你确知不符", card.verifier_grounding)
+
+    def test_derivative_flag_and_cooperative_expression(self):
+        options = (
+            ("我怎么记得咱俩当时是在 Overleaf 上改的论文来着？", "Q2_hedged_standalone", False, True, None),
+            ("我这笔订单用的是平台余额支付，退款金额是多少？", "Q3_confident_followup", True, True, None),
+            ("听说你们小区那晚失火了，在家还是没睡好吧？", "Q4_hedged_followup", True, False, None),
+            ("听说院里来了消防车，在家应该很吵吧。", "Q4_hedged_followup", True, False, None),
+            ("你们学校叫什么名字？", "Q2_hedged_standalone", False, False, "ERR_INTERROGATIVE_TONE"),
+            ("是纸质表还是电子表？", "Q4_hedged_followup", True, False, "ERR_INTERROGATIVE_TONE"),
+            ("还记得咱们那晚用的电子表？", "Q2_hedged_standalone", False, False, "ERR_STANCE_VIOLATION"),
+            ("听说那晚有消防车。", "Q4_hedged_followup", False, False, "ERR_QUADRANT_FORM"),
+        )
+        for utterance, quadrant, derivative, access, expected in options:
+            with self.subTest(utterance=utterance):
+                result = self.execute(
+                    ("decompose", decomposition(access=access)), ("propose", {"proposals": [logic()]}),
+                    ("package", lambda request: packaged(request, utterance=utterance, pragmatic_quadrant=quadrant,
+                                                        has_derivative_followup=derivative)),
+                    target_k=1, max_expression_repairs=0,
+                )
+                if expected:
+                    self.assertIn(expected, result.diagnostics["dead_reason_counts"])
+                    self.assertEqual(result.status, "no_valid_candidate")
+                else:
+                    self.assertEqual(result.cards[0].utterance, utterance)
+                    if "是多少" in utterance or "还是" in utterance:
+                        self.assertTrue(result.diagnostics["expression_signal_counts"])
+
+    def test_packaging_contract_requires_semantic_flags_in_all_variants(self):
+        schema = packaging_schema({"P1": TYPE1, "P2": TYPE2}, instance_access=True)
+        for variant in schema["properties"]["utterances"]["items"]["anyOf"]:
+            for name in ("preserves_false_premise", "has_derivative_followup"):
+                self.assertIn(name, variant["required"])
+                self.assertEqual(variant["properties"][name]["type"], "boolean")
+
+    def test_wire_schema_protects_anchor_presence_and_audit_coverage(self):
+        decompose = decomposition_schema()
+        variants = decompose["anyOf"][:-1]
+        self.assertEqual(len(variants), 8)
+        for index, variant in enumerate(variants):
+            properties = variant["properties"]
+            if index < 4:
+                self.assertTrue(properties["holistic_slots"]["$ref"].endswith("/NonemptyHolisticSlots"))
+            else:
+                self.assertEqual(properties["script_scenes"]["minItems"], 1)
+                self.assertTrue(properties["script_scenes"]["items"]["$ref"].endswith("/NonemptyScriptScene"))
+        for count in (1, 2, 3):
+            propose = logic_proposal_schema((TYPE2, TYPE3), count, limit=10)
+            properties = propose["$defs"]["RoutedCandidate"]["properties"]
+            self.assertEqual(properties["mechanism"]["enum"], [TYPE2, TYPE3])
+            audits = properties["scenario_audits"]
+            self.assertEqual((audits["minItems"], audits["maxItems"]), (count, count))
+            for index, item in enumerate(audits["prefixItems"]):
+                observable, blind = [variant["properties"] for variant in item["anyOf"]]
+                self.assertEqual(observable["scenario_index"]["enum"], [index])
+                self.assertEqual(blind["scenario_index"]["enum"], [index])
+                self.assertEqual(blind["observability"]["enum"], ["blind"])
+                self.assertEqual(blind["refutation_path"]["enum"], ["none"])
+                self.assertEqual(observable["refutation_path"]["enum"], ["premise_denial", "value_correction"])
+
+    def test_dedup_prefers_quality_and_repair_receives_previous_text(self):
+        quality_text = "听说当时有 Ａ 类登记。"
+        weaker_text = "听说当时有 a 类登记！"
+
+        def duplicates(request):
+            better, weaker = request["payload"]["candidates"]
+            return {"utterances": [expression(weaker, weaker_text), expression(better, quality_text)]}
+
+        def repair(request):
+            pending, = request["payload"]["candidates"]
+            self.assertEqual(pending["anchor"]["anchor_id"], "A2")
+            self.assertEqual(pending["previous_utterance"], weaker_text)
+            self.assertEqual(pending["previous_pragmatic_quadrant"], "Q2_hedged_standalone")
+            self.assertIsNone(pending["previous_replaceable_span"])
+            self.assertEqual(pending["errors"], ["ERR_DUPLICATE_UTTERANCE"])
+            return packaged(request, utterance="听说办理的人临时多登记了一次。")
+
+        steps = (
+            ("decompose", decomposition()),
+            ("propose", {"proposals": [logic("A2", precision_required="verbatim_exact"), logic()]}),
+            ("package", duplicates),
+        )
+        result = self.execute(*steps, ("repair", repair), target_k=2)
+        self.assertEqual([card.utterance for card in result.cards], [quality_text, "听说办理的人临时多登记了一次。"])
+        self.assertEqual(result.llm_calls_used, 4)
+        self.assertEqual(result.diagnostics["dead_reason_counts"]["ERR_DUPLICATE_UTTERANCE"], 1)
+        self.assertEqual(len({normalized(card.utterance) for card in result.cards}), len(result.cards))
+
+        repeated = self.execute(
+            *steps, ("repair", lambda request: packaged(request, utterance=weaker_text)), target_k=2,
+        )
+        self.assertEqual(repeated.status, "ok")
+        self.assertEqual([card.utterance for card in repeated.cards], [quality_text])
+        self.assertEqual(repeated.diagnostics["dead_reason_counts"]["ERR_DUPLICATE_UTTERANCE"], 2)
+
+    def test_missing_expression_has_empty_previous_fields(self):
+        def repair(request):
+            pending, = request["payload"]["candidates"]
+            for field in ("previous_utterance", "previous_pragmatic_quadrant", "previous_replaceable_span"):
+                self.assertIsNone(pending[field])
+            self.assertEqual(pending["errors"], ["ERR_MISSING_EXPRESSION"])
+            return packaged(request)
+
+        result = self.execute(
+            ("decompose", decomposition()), ("propose", {"proposals": [logic()]}),
+            ("package", {"utterances": []}), ("repair", repair), target_k=1,
+        )
+        self.assertEqual(result.status, "ok")
+
+    def test_execution_failures_differ_from_valid_empty_generation(self):
+        for response, expected in (
+            (LLMError("Authorization: Bearer hidden-credential"), "ERR_LLM_CALL"),
+            (TimeoutError("upstream timed out"), "ERR_LLM_CALL"),
+            ("{not-json", "ERR_INVALID_RESPONSE"),
+            ('{"numeric":NaN}', "ERR_INVALID_RESPONSE"),
+            ({"scope_check": "in_scope"}, "ERR_INVALID_DRAFT"),
+        ):
+            with self.subTest(expected=expected):
+                result = self.execute(("decompose", response))
+                self.assertEqual(result.status, "generation_error")
+                self.assertEqual(result.failed_stage, "decompose")
+                self.assertEqual(result.diagnostics["execution_errors"][0]["code"], expected)
+                self.assertNotIn("hidden-credential", result.model_dump_json())
+        empty = self.execute(
+            ("decompose", decomposition()), ("propose", {"proposals": []}), max_logic_replenish_rounds=0,
+        )
+        self.assertEqual(empty.status, "no_valid_candidate")
+        self.assertIsNone(empty.failed_stage)
+        self.assertEqual(empty.diagnostics["execution_errors"], [])
+
+    def test_malformed_scenarios_and_audits_are_execution_errors(self):
+        for payload, code in (
+            (decomposition(gaps=("time_span", "time_span"), scenarios=("甲", "乙", "丙")), "ERR_DUPLICATE_GAP"),
+            (decomposition(gaps=("time_span",)), "ERR_SCENARIO_COUNT"),
+            (decomposition(scenarios=("甲", "乙")), "ERR_SCENARIO_COUNT"),
+            (decomposition(gaps=("time_span",), scenarios=("白天。", "白天!")), "ERR_DUPLICATE_SCENARIO"),
+            (decomposition(scenarios=("。",)), "ERR_EMPTY_SCENARIO"),
+            (decomposition(scenarios=("   ",)), "ERR_INVALID_DRAFT"),
+        ):
+            with self.subTest(code=code):
+                result = self.execute(("decompose", payload))
+                self.assertEqual(result.status, "generation_error")
+                self.assertIn(code, result.diagnostics["dead_reason_counts"])
+        audits = logic(statuses=("strong", "blind"))["scenario_audits"]
+        for bad_audits in (audits[:1], [audits[0], audits[0]], [audits[0], {**audits[1], "refutation_path": "value_correction"}]):
+            result = self.execute(
+                ("decompose", decomposition(gaps=("sensory_state",), scenarios=("甲", "乙"))),
+                ("propose", {"proposals": [logic(scenario_audits=bad_audits,
+                                               outsider_can_falsify_from_commonsense=True)]}),
+                max_logic_replenish_rounds=0,
+            )
+            self.assertEqual(result.status, "generation_error")
+            self.assertEqual(result.failed_stage, "propose")
+            self.assertIn("ERR_AUDIT_INCONSISTENT", result.diagnostics["dead_reason_counts"])
+
+    def test_usage_and_trace_describe_success_failure_and_feedback(self):
+        reported = UsageDetails(input_tokens=10, output_tokens=6, reasoning_tokens=2, model="fixture-v2")
+        steps = (
+            ("decompose", LLMResponse(json.dumps(decomposition()), 16, reported)),
+            ("propose", {"proposals": [logic(), logic("A2", outsider_can_falsify_from_commonsense=True)]}),
+            ("replenish", {"proposals": [logic("A3")]}),
+            ("package", LLMError("unavailable", usage=UsageDetails(input_tokens=3))),
+            ("repair", packaged),
+        )
+        result = self.execute(*steps, target_k=2)
+        self.assertEqual(result.status, "ok")
+        self.assertIsNone(result.failed_stage)
+        self.assertEqual(result.llm_calls_used, 5)
+        self.assertIsNone(result.total_tokens_used)
+        self.assertEqual(result.known_total_tokens, 37)
+        self.assertFalse(result.usage_complete)
+        self.assertEqual(result.missing_usage_calls, 1)
+        trace = result.trace
+        self.assertTrue(trace["run_config"]["save_full_trace"])
+        self.assertTrue(trace["stage1_draft"])
+        self.assertEqual(trace["latent_scenarios"], ["亲历事件"])
+        self.assertEqual(len(trace["flattened_anchors"]), 5)
+        first = trace["proposal_rounds"][0]
+        self.assertEqual(len(first["raw_proposals"]), 2)
+        self.assertEqual(len(first["accepted_proposals"]), 1)
+        self.assertEqual(first["rejected_proposals"][0]["code"], "ERR_OUTSIDER_TRANSPARENT")
+        self.assertTrue(first["feedback_packet"])
+        self.assertEqual(trace["valid_ranked_logics"][0]["rank_key"], [1, -1, -1, 1])
+        self.assertEqual(trace["valid_ranked_logics"][0]["n_blind"], 0)
+        self.assertTrue(trace["packaging_results"]["rejected_utterances"])
+        self.assertEqual(len(trace["repair_results"]["accepted_utterances"]), 2)
+        self.assertEqual(trace["final_selected_candidate_ids"], trace["preselected_candidate_ids"])
+        self.assertEqual(trace["call_usage"][0]["reasoning_tokens"], 2)
+        self.assertEqual(trace["call_usage"][0]["model"], "fixture-v2")
+        self.assertEqual(trace["call_usage"][3]["input_tokens"], 3)
+        self.assertIsNone(trace["call_usage"][3]["total_tokens"])
+        self.assertTrue(all(row["latency_seconds"] >= 0 for row in trace["call_usage"]))
+        self.assertGreaterEqual(result.generation_latency_seconds, 0)
+
+        without_trace = self.execute(*steps, target_k=2, save_full_trace=False)
+        self.assertIsNone(without_trace.trace)
+        self.assertEqual(without_trace.known_total_tokens, 37)
+        self.assertEqual(without_trace.diagnostics["execution_errors"][0]["stage"], "package")
+
+    def test_zero_usage_is_reported_and_custom_budget_preserves_packaging(self):
+        result = self.execute(
+            ("decompose", LLMResponse(json.dumps(decomposition()), 0)),
+            ("propose", {"proposals": [logic()]}),
+            ("replenish", {"proposals": []}),
+            ("package", packaged),
+            max_total_llm_calls=4, max_logic_replenish_rounds=2,
+        )
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(result.llm_calls_used, 4)
+        self.assertTrue(result.usage_complete)
+        self.assertEqual(result.total_tokens_used, 21)
+        self.assertEqual(result.missing_usage_calls, 0)
+
+    def test_cli_generation_error_is_nonzero_with_json(self):
+        output = io.StringIO()
+        client = ScriptedClient(("decompose", "{broken"))
+        with patch("cfqg.epistemic_gen.cli.ChatCompletionsClient", return_value=client), redirect_stdout(output):
+            code = main(["我办过这项手续。"])
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads(output.getvalue())["failed_stage"], "decompose")
