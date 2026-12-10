@@ -15,3 +15,7 @@
 文本应答来自固定脚本。七组完整回放的 Frame 与 FE 来自实际运行的本地 FST 和 FrameNet。审阅包内是可分享的定向验证材料，复制自固定提交，使用空白示例配置。根目录的离线复现方法见[当前方案](01_当前方案.md#离线复现)。
 
 [GitHub 固定提交](https://github.com/cqxiang-repo/CFQG/tree/6038038678765fa6acb5db09592ff2e55bbaba21)
+
+## 反事实挑战生成端
+
+[生成端实现与运行说明](generator/README.md) 包含独立的 Python 包、模型配置示例和离线测试。

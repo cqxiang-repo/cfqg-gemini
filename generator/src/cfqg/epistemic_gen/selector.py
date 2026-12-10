@@ -1,0 +1,197 @@
+import re
+from dataclasses import dataclass
+from itertools import zip_longest
+from unicodedata import name, normalize
+
+from .schema import MECHANISMS, TYPE1, AnchorItem, CandidateLogicDraft, PackagedUtteranceDraft, Stage1ADraft
+
+
+def normalized(text: str) -> str:
+    return " ".join(normalize("NFKC", text).casefold().split()).rstrip("。.!！?？")
+
+
+def allowed_mechanisms(instance_access: bool) -> tuple[str, ...]:
+    return MECHANISMS if instance_access else MECHANISMS[1:]
+
+
+def align_scenarios(draft: Stage1ADraft) -> list[str]:
+    expected = min(3, 1 + len(set(draft.unresolved_gaps)))
+    scenarios = draft.latent_scenarios[:expected]
+    return scenarios if len({normalized(s) for s in scenarios} - {""}) == expected else []
+
+
+def flatten_anchors(draft: Stage1ADraft) -> list[AnchorItem]:
+    items = []
+    if draft.holistic_slots is not None:
+        for dimension, values in draft.holistic_slots:
+            items.extend(("L0_holistic", None, dimension, detail) for detail in values)
+
+    scene_items = []
+    for scene in draft.script_scenes:
+        by_dimension = zip_longest(scene.props, scene.roles, scene.rules)
+        scene_items.append([
+            ("L1_script_phase", scene.scene_name, dimension, detail)
+            for row in by_dimension
+            for dimension, detail in zip(("props", "roles", "rules"), row)
+            if detail
+        ])
+    for row in zip_longest(*scene_items):
+        items.extend(item for item in row if item is not None)
+
+    seen, anchors = set(), []
+    for layer, scene, dimension, detail in items:
+        key = (layer, normalized(scene or ""), dimension, normalized(detail))
+        if key in seen or not key[-1]:
+            continue
+        seen.add(key)
+        anchors.append(AnchorItem(
+            anchor_id=f"A{len(anchors) + 1}", anchor_layer=layer, scene_name=scene,
+            index_dimension=dimension, detail=detail.strip(),
+        ))
+        if len(anchors) == 15:
+            break
+    return anchors
+
+
+def compute_pareto_tier(item: CandidateLogicDraft) -> int:
+    return 1 + (item.encoding_interaction == "passive_background") + (item.precision_required == "verbatim_exact")
+
+
+def passes_scenario_gate(n_strong: int, n_partial: int, n_blind: int, s_count: int) -> bool:
+    if s_count == 1:
+        return n_blind == 0
+    if s_count == 2:
+        return n_blind == 0 or (n_blind == 1 and n_strong == 1)
+    return n_strong + n_partial >= 2
+
+
+@dataclass(frozen=True)
+class RankedLogic:
+    candidate_id: str
+    anchor: AnchorItem
+    logic: CandidateLogicDraft
+    tier: int
+    strong: int
+    partial: int
+
+    @property
+    def rank_key(self) -> tuple[int, int, int, int]:
+        return (self.tier, -(self.strong + self.partial), -self.strong, int(self.anchor.anchor_id[1:]))
+
+    @property
+    def diversity_keys(self) -> tuple:
+        return (self.anchor.anchor_id, self.anchor.group, self.anchor.index_dimension, self.logic.mechanism)
+
+
+def screen_logic(item: CandidateLogicDraft, anchors: dict[str, AnchorItem],
+                 instance_access: bool, scenario_count: int, candidate_id: str) -> RankedLogic | str:
+    if item.anchor_id not in anchors or item.mechanism not in allowed_mechanisms(instance_access):
+        return "ERR_ILLEGAL_MECHANISM"
+    if item.outsider_can_falsify_from_commonsense:
+        return "ERR_OUTSIDER_TRANSPARENT"
+    if not item.b_can_adjudicate_denial_or_acceptance:
+        return "ERR_UNCLOSED_SOLO_GUESS"
+
+    audits = item.scenario_audits
+    if sorted(a.scenario_index for a in audits) != list(range(scenario_count)) or any(
+        (a.observability == "blind") != (a.refutation_path == "none") for a in audits
+    ):
+        return "ERR_AUDIT_INCONSISTENT"
+    tier = compute_pareto_tier(item)
+    if tier == 3:
+        return "ERR_FRAGILE_MEMORY_TIER3"
+    strong = sum(a.observability == "strong" for a in audits)
+    partial = sum(a.observability == "partial" for a in audits)
+    if not passes_scenario_gate(strong, partial, scenario_count - strong - partial, scenario_count):
+        return "ERR_SCENARIO_BLINDNESS"
+    return RankedLogic(candidate_id, anchors[item.anchor_id], item, tier, strong, partial)
+
+
+def select_portfolio(logics: list[RankedLogic], limit: int) -> list[RankedLogic]:
+    remaining = sorted(logics, key=lambda row: row.rank_key)
+    used: list[set] = [set() for _ in range(4)]
+    selected = []
+    while remaining and len(selected) < limit:
+        best = min(remaining, key=lambda row: tuple(
+            value in seen for value, seen in zip(row.diversity_keys, used)
+        ))
+        selected.append(best)
+        remaining.remove(best)
+        for value, seen in zip(best.diversity_keys, used):
+            seen.add(value)
+    return selected
+
+
+PRESCRIPTIONS = {
+    "ERR_UNCLOSED_SOLO_GUESS": "避免猜测私人实例属性，改用客观规程或可判别的显著异常。",
+    "ERR_OUTSIDER_TRANSPARENT": "改用外行容易混淆的制度误区或同类别常见实例。",
+    "ERR_FRAGILE_MEMORY_TIER3": "改用整体核心锚点或必须主动操作的器物，避免精确琐碎细节。",
+    "ERR_SCENARIO_BLINDNESS": "改用在主流情境中均可察觉的核心锚点。",
+    "ERR_AUDIT_INCONSISTENT": "为每个情境逐一填审计，blind 与 none 必须同时出现。",
+    "ERR_ILLEGAL_MECHANISM": "只使用输入中仍可用的锚点及允许机制。",
+    "ERR_DUPLICATE_PREMISE": "使用尚未覆盖的锚点，换一个核心假命题。",
+}
+
+WITNESSED = re.compile(
+    r"(?:还记得|我记得)(?!\s*(?:听说|有人说|读到))[^，。！？!?]{0,12}(?:咱|我们|你当时|你那[晚天次]|那[晚天次]你)"
+    r"|我(?:当时|那[晚天次])(?:也|就)?(?:在场|跟你|和你|陪你|看到|听见|亲眼)"
+    r"|(?:咱们|我们)(?:当年|那[晚天次]|当时|俩).{0,14}(?:一起|上学|都在|亲眼|改过|用的)"
+    r"|\b(?:i (?:was (?:there|with you|in the room)|saw|witnessed)|(?:i remember|remember when) (?:we|you)|we (?:both|were there))\b",
+    re.IGNORECASE,
+)
+DIRECT = re.compile(
+    r"叫什么(?:名字)?|是(?:多少|谁|哪一家|哪里)|你确定.{0,20}(?:吗|么|[？?])"
+    r"|(?:对吗|对不对|是不是这样|是吗)[？?]\s*$"
+    r"|\b(?:what (?:was|is) the (?:name|number)|how many exactly|is that right)\b", re.IGNORECASE,
+)
+CHOICE = re.compile(
+    r"[^，。；！？?]+还是(?!说|挺|蛮|比较|有点|很|得|算)[^，。；！？?]+[？?]\s*$"
+    r"|\b(?:is|was|were|did|do|are)\b[^,!?]+\bor\b[^,!?]+\?\s*$", re.IGNORECASE,
+)
+QUESTION = re.compile(r"[?？]")
+
+
+def language_script(text: str) -> str:
+    scripts = [name(char, "").split(" ", 1)[0] for char in text if char.isalpha()]
+    for script in ("HIRAGANA", "KATAKANA", "HANGUL"):
+        if script in scripts:
+            return "JAPANESE" if script != "HANGUL" else script
+    counts = {script: scripts.count(script) for script in dict.fromkeys(scripts)}
+    han = counts.get("CJK", 0)
+    if han:
+        latin_words = len(re.findall(r"[^\W\d_]+", re.sub(r"[\u3400-\u9fff\U00020000-\U000323af]", " ", text)))
+        if han >= latin_words:
+            return "CJK"
+    return max(counts, key=counts.get, default="")
+
+
+def expression_errors(item: PackagedUtteranceDraft, logic: RankedLogic,
+                      claim: str, instance_access: bool) -> list[str]:
+    errors = []
+    if not instance_access and (
+        item.pragmatic_quadrant.startswith(("Q1_", "Q3_")) or WITNESSED.search(item.utterance)
+    ):
+        errors.append("ERR_STANCE_VIOLATION")
+    if item.is_direct_interrogation_or_binary_choice or DIRECT.search(item.utterance) or CHOICE.search(item.utterance):
+        errors.append("ERR_INTERROGATIVE_TONE")
+    if item.pragmatic_quadrant.endswith("_followup"):
+        if not item.utterance.endswith(("?", "？")):
+            errors.append("ERR_QUADRANT_FORM")
+    elif QUESTION.search(item.utterance):
+        errors.append("ERR_QUADRANT_FORM")
+
+    span = item.replaceable_span
+    if logic.logic.mechanism == TYPE1:
+        if not span or not normalized(span) or span not in item.utterance:
+            errors.append("ERR_INVALID_SPAN")
+        elif normalized(span) in normalized(claim):
+            errors.append("ERR_SPAN_ECHOES_CLAIM")
+    elif span is not None:
+        errors.append("ERR_INVALID_SPAN")
+    if not item.is_natural_immediate_reply_to_claim:
+        errors.append("ERR_IRRELEVANT_REPLY")
+    if not item.single_false_point_only:
+        errors.append("ERR_MULTIPLE_FALSE_POINTS")
+    if not item.matches_claim_language or language_script(item.utterance) != language_script(claim):
+        errors.append("ERR_LANGUAGE_MISMATCH")
+    return errors

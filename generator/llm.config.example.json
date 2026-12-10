@@ -1,0 +1,16 @@
+{
+  "api": {
+    "base_url_env": "CFQG_BASE_URL",
+    "api_key_env": "CFQG_API_KEY",
+    "timeout_seconds": 120,
+    "send_temperature": true,
+    "token_limit_field": "max_tokens",
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    }
+  },
+  "model": "Qwen3.8-27B-1",
+  "max_output_tokens": 8192
+}
