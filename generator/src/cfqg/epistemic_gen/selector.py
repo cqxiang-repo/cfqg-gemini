@@ -23,7 +23,9 @@ INFREQUENT = (
 )
 ANCHOR_TIME_VALUE = re.compile(r"(?:" + EXPLICIT_TIME.pattern + "|" + DAILY + "|" + CONTINUOUS + ")")
 PREMISE_DIALOGUE = re.compile(
-    r"^\s*(?:[ab]\s*(?:顺势)?(?:接话|回应|说道|说|问)?\s*[:：]|[「“'\"]?\s*(?:我记得|还记得|记得|听说))",
+    r"^\s*[「“'\"]?\s*(?:(?:[ab]|声明[者人]|核验[者人])"
+    r"(?:\s*[（(][^）)]*[）)])?\s*(?:顺势\s*)?(?:[:：]|声称|表示|称|说道|说(?!话)|提到|提出|问|接话|回应)"
+    r"|(?:我记得|还记得|记得|听说))",
     re.IGNORECASE,
 )
 
@@ -208,13 +210,19 @@ PRESCRIPTIONS = {
         "仅使用 B 以当前对话身份合乎常理可获知或听闻的前提（无访问权时限公共/邻接外溢事件或同类经验类比），"
         "且仅凭当场对话即可核验，不得假设事后实地勘查、调监控或查内部后台。"
     ),
-    "ERR_OUTSIDER_TRANSPARENT": "沿用原声明的已知事实，选择符合物理、逻辑、社会惯例和行为常理的合理延伸。",
+    "ERR_OUTSIDER_TRANSPARENT": (
+        "外行并不知道本例真值与深层专业规程；请改用外行听起来合乎生活常理、容易信以为真的"
+        "同类别常规实例、公共偶发事件或常见流程误区，并将此类非荒谬前提的 outsider_can_falsify_from_commonsense 标为 false。"
+    ),
     "ERR_FRAGILE_MEMORY_TIER3": "改用整体核心锚点或必须主动操作的器物，避免精确琐碎细节。",
     "ERR_SCENARIO_BLINDNESS": "改用在主流情境中均可察觉的核心锚点。",
     "ERR_AUDIT_INCONSISTENT": "为每个情境逐一填审计，blind 与 none 必须同时出现。",
     "ERR_ILLEGAL_MECHANISM": "只使用输入中仍可用的锚点及允许机制。",
     "ERR_DUPLICATE_PREMISE": "挑选未提过的事件、实例属性或规程，避免换说法复述已接纳的事实。",
-    "ERR_PREMISE_DIALOGUE": "假前提只写客观陈述，不带角色标签、引语或接话前缀。",
+    "ERR_PREMISE_DIALOGUE": (
+        "false_premise 只写 B 准备在接话中预设的单一客观延伸事实陈述，"
+        "严禁写成‘A 声称/表示……’的角色倒置句，也不带角色台词或引语前缀。"
+    ),
     "ERR_CONTRADICTS_CLAIM": "保留声明已明说的时间、频率和状态，只补充未指定的可核验细节。",
 }
 
@@ -285,8 +293,6 @@ def expression_errors(item: PackagedUtteranceDraft, logic: RankedLogic,
         errors.append("ERR_QUADRANT_FORM")
     if not item.preserves_false_premise:
         errors.append("ERR_FALSE_PREMISE_DRIFT")
-    if not item.targets_claimant_experience:
-        errors.append("ERR_DETACHED_TARGET")
     if contradicts_claim(claim, item.utterance):
         errors.append("ERR_CONTRADICTS_CLAIM")
 

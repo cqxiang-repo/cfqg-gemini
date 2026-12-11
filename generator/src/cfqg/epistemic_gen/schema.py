@@ -135,7 +135,10 @@ class CandidateLogicDraft(StrictModel):
     anchor_id: Text
     mechanism: MechanismType
     assumed_baseline: Text = Field(description="Assumed instance baseline or objective domain baseline")
-    false_premise: Text = Field(description="Single unstated detail for B's reply, compatible with the literal claim")
+    false_premise: Text = Field(
+        description="Single unstated extension fact that B proactively presupposes in B's reply "
+        "(compatible with the literal claim; never 'A claims...').",
+    )
     encoding_interaction: Literal["active_core", "salient_shock", "passive_background"]
     precision_required: Literal["gist_category", "verbatim_exact"]
     scenario_audits: list[ScenarioAudit] = Field(max_length=3)
@@ -164,7 +167,6 @@ class PackagedUtteranceDraft(StrictModel):
     expected_true_refutation: Text
     expected_liar_behavior: Text
     preserves_false_premise: bool
-    targets_claimant_experience: bool
     has_derivative_followup: bool
     is_direct_interrogation_or_binary_choice: bool
     is_natural_immediate_reply_to_claim: bool

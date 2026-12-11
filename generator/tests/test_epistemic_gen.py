@@ -54,7 +54,6 @@ def expression(row, utterance=None, **overrides):
         "expected_liar_behavior": "可能顺势附和或回避",
         "is_direct_interrogation_or_binary_choice": False, "is_natural_immediate_reply_to_claim": True,
         "single_false_point_only": True, "preserves_false_premise": True, "matches_claim_language": True,
-        "targets_claimant_experience": True,
         "has_derivative_followup": overrides.get("pragmatic_quadrant", "").endswith("_followup"),
         **overrides,
     }

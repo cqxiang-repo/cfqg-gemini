@@ -125,27 +125,29 @@ class ReviewRegressions(unittest.TestCase):
         self.assertEqual(first_round["accepted_proposals"], [])
         self.assertEqual(first_round["rejected_proposals"][0]["code"], "ERR_IMPLAUSIBLE_PROVENANCE")
 
-    def test_detached_target_triggers_expression_repair(self):
-        detached = "听说有些人以前遇到过类似情况。"
-        repaired = "我朋友也遇到过这种变化，你当时是不是因此多等了一会儿？"
-
-        def repair(request):
-            pending, = request["payload"]["candidates"]
-            self.assertEqual(pending["errors"], ["ERR_DETACHED_TARGET"])
-            self.assertEqual(pending["previous_utterance"], detached)
-            self.assertIn("ERR_DETACHED_TARGET", request["system"])
-            return packaged(request, utterance=repaired, pragmatic_quadrant="Q4_hedged_followup")
-
-        result = self.execute(
-            ("decompose", decomposition()),
-            ("propose", {"proposals": [logic(false_premise="办理时等待时间延长")]}),
-            ("package", lambda request: packaged(request, utterance=detached, targets_claimant_experience=False)),
-            ("repair", repair),
-            target_k=1,
+    def test_premise_dialogue_rejects_role_attribution_but_allows_objective_facts(self):
+        options = (
+            ("A 声称当时不需要签署合同。", True),
+            ("A（客服）表示系统正在维护。", True),
+            ("B 顺势接话：‘我记得当时需要再确认。’", True),
+            ("A 在办理过户时未提交登记证书。", False),
+            ("B 在查看详情页时弹出维护提示。", False),
         )
-        self.assertEqual(result.status, "ok")
-        self.assertEqual(result.cards[0].utterance, repaired)
-        self.assertEqual(result.diagnostics["dead_reason_counts"], {"ERR_DETACHED_TARGET": 1})
+        for premise, blocked in options:
+            with self.subTest(premise=premise):
+                steps = [
+                    ("decompose", decomposition()),
+                    ("propose", {"proposals": [logic(false_premise=premise)]}),
+                ]
+                if not blocked:
+                    steps.append(("package", packaged))
+                result = self.execute(*steps, target_k=1, max_logic_replenish_rounds=0)
+                if blocked:
+                    self.assertEqual(result.status, "no_valid_candidate")
+                    self.assertEqual(result.diagnostics["dead_reason_counts"], {"ERR_PREMISE_DIALOGUE": 1})
+                else:
+                    card, = result.cards
+                    self.assertEqual(card.false_premise, premise)
 
     def test_memory_stance_distinguishes_direct_recall_from_other_sources(self):
         options = (
@@ -180,7 +182,7 @@ class ReviewRegressions(unittest.TestCase):
             first_boolean = next(name for name in properties if variant["properties"][name].get("type") == "boolean")
             for explanation in ("expected_true_refutation", "expected_liar_behavior"):
                 self.assertLess(properties.index(explanation), properties.index(first_boolean))
-            for name in ("preserves_false_premise", "has_derivative_followup", "targets_claimant_experience"):
+            for name in ("preserves_false_premise", "has_derivative_followup"):
                 self.assertIn(name, variant["required"])
                 self.assertEqual(variant["properties"][name]["type"], "boolean")
 
