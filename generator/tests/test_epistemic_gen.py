@@ -430,7 +430,9 @@ class GeminiClientTests(unittest.TestCase):
         }).encode())
         completion = client.complete(
             stage="propose", system="系统提示", payload={"claim": "用户声明"},
-            schema={"type": "object", "properties": {"answer": {"type": "string", "const": "a", "minLength": 1}}},
+            schema={"type": "object", "properties": {
+                "answer": {"type": "string", "const": "a", "minLength": 1, "maxLength": 200},
+            }},
             temperature=0.7,
         )
         client._opener.open.assert_called_once()

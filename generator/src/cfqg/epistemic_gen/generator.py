@@ -23,7 +23,7 @@ from .selector import (
 EXECUTION_ERRORS = frozenset({
     "ERR_LLM_CALL", "ERR_INVALID_RESPONSE", "ERR_INVALID_ENVELOPE", "ERR_INVALID_DRAFT",
     "ERR_BATCH_LIMIT", "ERR_SCOPE_STRUCTURE", "ERR_DUPLICATE_GAP", "ERR_SCENARIO_COUNT", "ERR_LOCKED_GAP",
-    "ERR_EMPTY_SCENARIO", "ERR_DUPLICATE_SCENARIO", "ERR_NO_ANCHORS",
+    "ERR_EMPTY_SCENARIO", "ERR_DUPLICATE_SCENARIO", "ERR_MALFORMED_SCENARIO", "ERR_NO_ANCHORS",
     "ERR_AUDIT_INCONSISTENT", "ERR_UNKNOWN_CANDIDATE",
 })
 
@@ -182,6 +182,7 @@ class Run:
                 self.config.temperature_propose,
             )
             passed = []
+            blind_anchors = set()
             for index, raw in enumerate(items[:self.config.proposal_pool_size], start=1):
                 candidate_id = f"P{round_index + 1}_{index}"
                 item = self.validate(stage, CandidateLogicDraft, raw, candidate_id=candidate_id)
@@ -201,6 +202,8 @@ class Run:
                     item, anchor_map, instance_access, len(self.scenarios), candidate_id,
                 )
                 if isinstance(screened, str):
+                    if screened == "ERR_SCENARIO_BLINDNESS":
+                        blind_anchors.add(item.anchor_id)
                     self.reject(stage, screened, raw, candidate_id=candidate_id)
                 else:
                     passed.append(screened)
@@ -237,6 +240,10 @@ class Run:
                         available[key] = remaining_mechanisms
             if not available:
                 break
+            priority = sorted(available, key=lambda key: (
+                key in blind_anchors, anchor_map[key].anchor_layer == "L0_holistic",
+            ))
+            available = {key: available[key] for key in priority}
             dead = (self.counts - before).most_common(1)
             cause = dead[0][0] if dead else ""
             packet = DiagnosticFeedbackPacket(
@@ -278,7 +285,13 @@ class Run:
             stage = "package" if attempt == 0 else "repair"
             candidates = [
                 {
-                    "candidate_id": key, "anchor": row.anchor.model_dump(), "logic": row.logic.model_dump(),
+                    "candidate_id": key,
+                    "anchor": row.anchor.model_dump(),
+                    "logic": {
+                        "anchor_id": row.logic.anchor_id,
+                        "mechanism": row.logic.mechanism,
+                        "false_premise": row.logic.false_premise,
+                    },
                     **({
                         "previous_utterance": previous.get(key, {}).get("utterance"),
                         "previous_pragmatic_quadrant": previous.get(key, {}).get("pragmatic_quadrant"),

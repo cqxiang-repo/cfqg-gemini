@@ -11,7 +11,7 @@ def gemini_schema(value):
     if isinstance(value, list):
         return [gemini_schema(item) for item in value]
     if isinstance(value, dict):
-        result = {key: gemini_schema(item) for key, item in value.items() if key != "minLength"}
+        result = {key: gemini_schema(item) for key, item in value.items() if key not in ("minLength", "maxLength")}
         if "const" in result:
             result["enum"] = [result.pop("const")]
         return result

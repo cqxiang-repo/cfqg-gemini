@@ -3,6 +3,7 @@ from typing import Annotated, Literal, TypeVar, get_args
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, create_model, model_validator
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+ScenarioText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 MechanismType = Literal[
     "type1_instance_substitution", "type2_salient_anomaly", "type3_mechanism_inversion"
 ]
@@ -62,7 +63,7 @@ class Stage1ADraft(StrictModel):
     b_has_instance_access: bool
     b_access_reason: Text
     unresolved_gaps: list[Literal["time_span", "participation_boundary", "sensory_state"]] = Field(max_length=3)
-    latent_scenarios: list[Text] = Field(max_length=3)
+    latent_scenarios: list[ScenarioText] = Field(max_length=3)
     holistic_slots: HolisticSlotsDraft | None
     script_scenes: list[ScriptSceneDraft] = Field(max_length=3)
 

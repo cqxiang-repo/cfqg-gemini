@@ -6,8 +6,10 @@ from unittest.mock import patch
 
 from cfqg.epistemic_gen import EpistemicGenerator, GeneratorConfig, LLMError, LLMResponse, UsageDetails
 from cfqg.epistemic_gen.cli import main
-from cfqg.epistemic_gen.schema import TYPE1, TYPE2, TYPE3, decomposition_schema, logic_proposal_schema, packaging_schema
-from cfqg.epistemic_gen.selector import PRESCRIPTIONS, contradicts_claim, locked_claim_gaps, normalized
+from cfqg.epistemic_gen.schema import (
+    TYPE1, TYPE2, TYPE3, Stage1ADraft, decomposition_schema, logic_proposal_schema, packaging_schema,
+)
+from cfqg.epistemic_gen.selector import PRESCRIPTIONS, contradicts_claim, flatten_anchors, locked_claim_gaps, normalized
 
 from test_epistemic_gen import ScriptedClient, decomposition, expression, logic, packaged
 
@@ -99,6 +101,110 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(contradicts_claim(claim, "我们每周二和周四一起排练。"))
         self.assertFalse(contradicts_claim(claim, "我们每周两天一起做准备。"))
         self.assertTrue(contradicts_claim("我一直用同一个方法。", "我并非一直用同一个方法。"))
+
+    def test_explicit_phases_quoted_modifiers_and_personal_participation(self):
+        shared = "我们六年级一直坐在一起，每天一起吃午饭。"
+        solo = "我之前自己买过一件大件商品。"
+        for claim, premise, conflicts in (
+            (shared, "我们是在五年级时一直坐在一起并每天吃午饭的。", True),
+            (shared, "我们当时每周换座位，所以并不是‘一直’坐在一起。", True),
+            (shared, "我们每天轮流去，并不是‘一起’吃。", True),
+            (solo, "手续是由 A 的代理人代为办理的，A 本人并未直接参与签字。", True),
+            (shared, "我们是六年级时在走廊吃午饭的。", False),
+            (shared, "当时使用的是五年制课程留下的教具。", False),
+            (shared, "我们6年级在同一间教室学习。", False),
+            (solo, "那次店里同时提供委托代办服务。", False),
+            ("我们一起排练。", "我们当时分开排练了。", True),
+            ("我们一起排练。", "他们当时分开排练了。", False),
+            ("我们并不是‘一起’排练的。", "我们并不是‘一起’排练的。", False),
+            ("我在5月份到场。", "我是在6月到场的。", True),
+            ("我在2025年办完。", "我是在2024年办完的。", True),
+        ):
+            with self.subTest(claim=claim, premise=premise):
+                self.assertIs(contradicts_claim(claim, premise), conflicts)
+
+    def test_numbered_and_deictic_time_locks_keep_a_fallback_anchor(self):
+        for time in ("那晚", "当天", "六年级", "5月份", "2025年"):
+            with self.subTest(time=time):
+                claim = f"{time}我到过那里。"
+                self.assertIn("time_span", locked_claim_gaps(claim))
+                draft = Stage1ADraft.model_validate(decomposition(
+                    holistic_slots={"space": [], "time": [time], "protagonist": [], "causality": []},
+                    script_scenes=[],
+                ))
+                anchor, = flatten_anchors(draft, claim)
+                self.assertEqual((anchor.anchor_id, anchor.detail), ("A1", time))
+                draft.holistic_slots.space.append("活动场所")
+                anchor, = flatten_anchors(draft, claim)
+                self.assertEqual((anchor.anchor_id, anchor.detail), ("A1", "活动场所"))
+
+    def test_replenish_puts_previously_blind_anchors_last(self):
+        def replenish(request):
+            payload = request["payload"]
+            self.assertEqual(
+                [anchor["anchor_id"] for anchor in payload["anchors"]], ["A5", "A2", "A3", "A4", "A1"],
+            )
+            feedback = payload["feedback"]
+            self.assertEqual(list(feedback["uncovered_anchors_and_mechanisms"]), ["A5", "A2", "A3", "A4", "A1"])
+            self.assertEqual(feedback["failure_prescription"], PRESCRIPTIONS["ERR_SCENARIO_BLINDNESS"])
+            return {"proposals": [logic("A5", statuses=("strong", "partial", "blind"))]}
+
+        result = self.execute(
+            ("decompose", decomposition(gaps=("time_span", "sensory_state"), scenarios=("甲", "乙", "丙"))),
+            ("propose", {"proposals": [logic(key, statuses=("strong", "blind", "blind")) for key in ("A1", "A4")]}),
+            ("replenish", replenish), ("package", packaged),
+            target_k=1,
+        )
+        self.assertEqual(result.cards[0].anchor_id, "A5")
+
+    def test_package_and_repair_only_receive_logic_needed_for_expression(self):
+        premise = "确认时页面显示了一次额外提示。"
+        proposal = logic(false_premise=premise, assumed_baseline="平时没有额外提示",
+                         verifier_grounding_note="拿自己看到的页面对照")
+
+        def assert_minimal_logic(request):
+            candidate, = request["payload"]["candidates"]
+            self.assertEqual(candidate["logic"], {"anchor_id": "A1", "mechanism": TYPE2, "false_premise": premise})
+            return candidate
+
+        def package(request):
+            assert_minimal_logic(request)
+            return packaged(request, utterance="听说页面没有额外提示。", preserves_false_premise=False)
+
+        def repair(request):
+            candidate = assert_minimal_logic(request)
+            self.assertEqual(candidate["errors"], ["ERR_FALSE_PREMISE_DRIFT"])
+            return packaged(request, utterance="听说你当时页面又跳了一次提示。")
+
+        result = self.execute(
+            ("decompose", decomposition()), ("propose", {"proposals": [proposal]}),
+            ("package", package), ("repair", repair),
+            target_k=1,
+        )
+        self.assertIn(proposal["assumed_baseline"], result.cards[0].verifier_grounding)
+        self.assertIn(proposal["verifier_grounding_note"], result.cards[0].verifier_grounding)
+
+    def test_role_reversal_or_invented_previous_report_triggers_repair(self):
+        for utterance in (
+            "我这边后台看到的编号是纯数字的，你报的这个对不上",
+            "我这边后台看到的编号是纯数字的。",
+            "你刚刚报的编号是纯数字的啊。",
+        ):
+            with self.subTest(utterance=utterance):
+                def repair(request):
+                    candidate, = request["payload"]["candidates"]
+                    self.assertEqual(candidate["errors"], ["ERR_ROLE_REVERSAL"])
+                    self.assertEqual(candidate["previous_utterance"], utterance)
+                    return packaged(request, utterance="我这边页面上显示的是纯数字。")
+
+                result = self.execute(
+                    ("decompose", decomposition(access=True)),
+                    ("propose", {"proposals": [logic(false_premise="编号显示为纯数字")]}),
+                    ("package", lambda request: packaged(request, utterance=utterance)),
+                    ("repair", repair), target_k=1,
+                )
+                self.assertEqual(result.diagnostics["dead_reason_counts"], {"ERR_ROLE_REVERSAL": 1})
+                self.assertEqual(result.cards[0].utterance, "我这边页面上显示的是纯数字。")
 
     def test_provenance_rejection_drives_replenishment(self):
         def replenish(request):
@@ -192,6 +298,7 @@ class ReviewRegressions(unittest.TestCase):
         self.assertEqual(len(variants), 8)
         for index, variant in enumerate(variants):
             properties = variant["properties"]
+            self.assertEqual(properties["latent_scenarios"]["items"]["maxLength"], 200)
             if index < 4:
                 self.assertTrue(properties["holistic_slots"]["$ref"].endswith("/NonemptyHolisticSlots"))
             else:
@@ -304,6 +411,10 @@ class ReviewRegressions(unittest.TestCase):
             (decomposition(gaps=("time_span",), scenarios=("白天。", "白天!")), "ERR_DUPLICATE_SCENARIO"),
             (decomposition(scenarios=("。",)), "ERR_EMPTY_SCENARIO"),
             (decomposition(scenarios=("   ",)), "ERR_INVALID_DRAFT"),
+            (decomposition(scenarios=("script_scenes",)), "ERR_MALFORMED_SCENARIO"),
+            (decomposition(scenarios=("场景参照 holistic_slots 的结构。",)), "ERR_MALFORMED_SCENARIO"),
+            (decomposition(scenarios=("repeated_payload_" * 3,)), "ERR_MALFORMED_SCENARIO"),
+            (decomposition(scenarios=("活动" * 101,)), "ERR_INVALID_DRAFT"),
         ):
             with self.subTest(code=code):
                 result = self.execute(("decompose", payload))

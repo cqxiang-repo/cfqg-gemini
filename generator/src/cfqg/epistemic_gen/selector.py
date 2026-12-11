@@ -10,17 +10,40 @@ def normalized(text: str) -> str:
     return " ".join(normalize("NFKC", text).casefold().split()).rstrip(" 。.!！?？")
 
 
-# The guards below compare explicit grammatical markers and a shared literal activity.
-EXPLICIT_TIME = re.compile(r"(?:今[天晚]|昨天|昨晚|前天|去年|前年|今年|[12][0-9]{3}年|全程|整[天晚年]|全年)")
+# The guards below compare explicit time values and grammatical markers of the same activity.
+NUMBERED_TIME = (
+    r"(?<![0-9一二三四五六七八九十])([1-9]|1[0-2]|十[一二]?|[一二三四五六七八九])[年学]级",
+    r"([初高大][一二三四1-4])",
+    r"(?<![0-9])([12][0-9]{3})年",
+    r"(?<![0-9])(1[0-2]|[1-9])月份?",
+)
+TIME_PATTERNS = tuple(re.compile(pattern) for pattern in NUMBERED_TIME)
+EXPLICIT_TIME = re.compile(
+    r"(?:今[天晚]|昨天|昨晚|前天|去年|前年|今年|那[天晚夜次]|当[天晚夜时]|全程|整[天晚年]|全年|"
+    + "|".join(NUMBERED_TIME) + ")"
+)
 EXPLICIT_PARTICIPATION = re.compile(r"(?:独自|单独|一个人|一起|一同|共同|每天|每日|天天)")
 DAILY = r"(?:每天|每日|天天)"
 CONTINUOUS = r"(?:全程|始终|一直)"
-CLAUSE_TAIL = r"\s*(?:都)?(?:一起|一同|共同)?(?P<activity>[^，,。.;；！!？?]+)"
+TOGETHER = r"(?:一起|一同|共同)"
+NEGATION = r"(?:并不是|并非|不是|没有|不再|并未)"
+QUOTES = "「」『』“”‘’\"'"
+QUOTED_MODIFIER_DENIAL = re.compile(rf"{NEGATION}\s*[{QUOTES}](一直|一起)[{QUOTES}]")
+QUOTES_AND_SPACE = rf"\s*[{QUOTES}]*\s*"
+CLAUSE_BREAK = re.compile(r"[，,。.;；！!？?]")
+CLAUSE_TAIL = rf"{QUOTES_AND_SPACE}(?:都)?{TOGETHER}?(?P<activity>[^，,。.;；！!？?]+)"
+JOINT_SUBJECT = r"(?:我和你|你和我|你我|我们|咱们|咱俩|我俩|双方|两人)"
+CLAUSE_SUBJECT = re.compile(rf"^\s*(?:(?P<joint>{JOINT_SUBJECT})|(?P<other>[ab](?![a-z])|[我你他她](?:们)?))")
 WEEKDAY = r"[一二三四五六日天]"
 INFREQUENT = (
     r"每周(?:只|仅|只有)?(?:[一二两三四五六1-6]天|" + WEEKDAY
     + r"(?:[和、及与]周?" + WEEKDAY + r")*)|只有部分日子|并不总是"
 )
+SELF_ACTION = re.compile(r"自己|独自|一个人|亲自")
+PROXY_ACTION = re.compile(r"(?:由|请|委托|授权)[^，,。！？?]{0,12}(?:代办|代为|代签|代替)")
+SELF_ABSENCE = re.compile(r"(?:本人|自己|a)?\s*(?:并未|没有|未|没)\s*(?:直接|亲自)?\s*(?:参与|到场|去现场|出面)")
+CHINESE_DIGITS = str.maketrans("一二三四五六七八九", "123456789")
+SCENARIO_ARTIFACT = re.compile(r"script_scenes|holistic_slots|unresolved_gaps|latent_scenarios|[a-z0-9_]{25,}")
 ANCHOR_TIME_VALUE = re.compile(r"(?:" + EXPLICIT_TIME.pattern + "|" + DAILY + "|" + CONTINUOUS + ")")
 PREMISE_DIALOGUE = re.compile(
     r"^\s*[「“'\"]?\s*(?:(?:[ab]|声明[者人]|核验[者人])"
@@ -39,15 +62,53 @@ def locked_claim_gaps(claim: str) -> frozenset[str]:
     return frozenset(locks)
 
 
+def time_values(pattern: re.Pattern, text: str) -> set[str]:
+    values = {value.translate(CHINESE_DIGITS) for value in pattern.findall(text)}
+    return {"10" if value == "十" else value.replace("十", "1") for value in values}
+
+
+def clause_subject(text: str, offset: int) -> str | None:
+    match = CLAUSE_SUBJECT.match(CLAUSE_BREAK.split(text[:offset])[-1])
+    if match:
+        return "joint" if match["joint"] else match["other"]
+    return None
+
+
+def marked_activities(text: str, markers: str) -> set[tuple[str, str | None]]:
+    activities = set()
+    for match in re.finditer(markers + CLAUSE_TAIL, text):
+        if match.groupdict().get("negated"):
+            continue
+        activity = match["activity"].strip(QUOTES + " ").rstrip("的了").rstrip(QUOTES + " ")
+        if activity:
+            activities.add((activity, clause_subject(text, match.start())))
+    return activities
+
+
 def contradicts_claim(claim: str, text: str) -> bool:
-    opposites = (
-        (DAILY, r"(?:不是|并非|不再)" + DAILY + "|" + INFREQUENT),
-        (CONTINUOUS, r"(?:没有|不是|并非|不再)" + CONTINUOUS),
-    )
-    for affirmation, negation in opposites:
-        stated = re.search(r"(?<!并非)(?<!不是)(?<!没有)(?<!不再)" + affirmation + CLAUSE_TAIL, claim)
-        opposed = re.search(r"(?:" + negation + ")" + CLAUSE_TAIL, text)
-        if stated and opposed and normalized(stated["activity"]) == normalized(opposed["activity"]):
+    claim, text = normalized(claim), normalized(text)
+    for marker in QUOTED_MODIFIER_DENIAL.findall(text):
+        mentions = re.finditer(rf"(?P<negated>{NEGATION}{QUOTES_AND_SPACE})?{marker}", claim)
+        if any(not mention["negated"] for mention in mentions):
+            return True
+    for pattern in TIME_PATTERNS:
+        stated = time_values(pattern, claim)
+        if len(stated) == 1:
+            offered = time_values(pattern, text)
+            if offered and stated.isdisjoint(offered):
+                return True
+    if SELF_ACTION.search(claim) and PROXY_ACTION.search(text) and SELF_ABSENCE.search(text):
+        return True
+
+    for modifier, alternative in ((DAILY, INFREQUENT), (CONTINUOUS, ""), (TOGETHER, r"轮流|各自|分开")):
+        prefix = NEGATION + QUOTES_AND_SPACE
+        stated = marked_activities(claim, rf"(?P<negated>{prefix})?{modifier}")
+        negated = prefix + modifier
+        opposed = marked_activities(text, rf"(?:{negated}|{alternative})" if alternative else negated)
+        if any(
+            left == right and (a is None or b is None or a == b)
+            for left, a in stated for right, b in opposed
+        ):
             return True
     return False
 
@@ -86,6 +147,8 @@ def align_scenarios(draft: Stage1ADraft) -> list[str] | str:
     scenarios = [normalized(value) for value in draft.latent_scenarios]
     if not all(scenarios):
         return "ERR_EMPTY_SCENARIO"
+    if any(SCENARIO_ARTIFACT.search(scenario) for scenario in scenarios):
+        return "ERR_MALFORMED_SCENARIO"
     if len(set(scenarios)) != len(scenarios):
         return "ERR_DUPLICATE_SCENARIO"
     return draft.latent_scenarios
@@ -117,20 +180,26 @@ def flatten_anchors(draft: Stage1ADraft, claim: str = "") -> list[AnchorItem]:
         items.extend(item for item in row if item is not None)
 
     seen, anchors = set(), []
+    fallback = None
     for layer, scene, dimension, detail in items:
         content = normalized(detail)
         key = (layer, normalized(scene or ""), dimension, content)
         if not content or content in PLACEHOLDER_ANCHORS or key in seen:
             continue
-        if dimension in {"time", "causality"} and content in claim_text and ANCHOR_TIME_VALUE.fullmatch(content):
-            continue
-        seen.add(key)
-        anchors.append(AnchorItem(
+        anchor = AnchorItem(
             anchor_id=f"A{len(anchors) + 1}", anchor_layer=layer, scene_name=scene,
             index_dimension=dimension, detail=detail.strip(),
-        ))
+        )
+        if dimension in {"time", "causality"} and content in claim_text and ANCHOR_TIME_VALUE.fullmatch(content):
+            if fallback is None:
+                fallback = anchor
+            continue
+        seen.add(key)
+        anchors.append(anchor)
         if len(anchors) == 15:
             break
+    if not anchors and fallback is not None:
+        anchors.append(fallback)
     return anchors
 
 
@@ -215,7 +284,11 @@ PRESCRIPTIONS = {
         "同类别常规实例、公共偶发事件或常见流程误区，并将此类非荒谬前提的 outsider_can_falsify_from_commonsense 标为 false。"
     ),
     "ERR_FRAGILE_MEMORY_TIER3": "改用整体核心锚点或必须主动操作的器物，避免精确琐碎细节。",
-    "ERR_SCENARIO_BLINDNESS": "改用在主流情境中均可察觉的核心锚点。",
+    "ERR_SCENARIO_BLINDNESS": (
+        "上一批假前提绑定了单一假设情境的特定时间或渠道分支，导致在其余情境下为 blind；"
+        "请改用所有情境均必经的通用环节、共享核心锚点或跨渠道通用规程，"
+        "且不要在 false_premise 中限定单一情境分支的假设日期或特定渠道。"
+    ),
     "ERR_AUDIT_INCONSISTENT": "为每个情境逐一填审计，blind 与 none 必须同时出现。",
     "ERR_ILLEGAL_MECHANISM": "只使用输入中仍可用的锚点及允许机制。",
     "ERR_DUPLICATE_PREMISE": "挑选未提过的事件、实例属性或规程，避免换说法复述已接纳的事实。",
@@ -253,6 +326,8 @@ CHOICE = re.compile(
 EXPLICIT_CHOICE = re.compile(r"^\s*(?:到底|究竟)?(?:是|用)[^，,。！？?]+还是[^，,。！？?]+[？?]\s*$")
 DIRECT_QUIZ = re.compile(r"^[^，,。！？?]*叫什么(?:名字)?[？?]\s*$")
 CONFIRMATION_TAG = re.compile(r"(?:对吗|对不对|是不是这样|是吗)[？?]\s*$")
+SELF_BACKEND = re.compile(r"我(?:这边|这儿|们这边|个人|账户)?的?(?:系统)?后台")
+ATTRIBUTED_REPORT = re.compile(r"你(?:刚才|刚刚)?报的")
 
 
 def expression_signals(utterance: str) -> list[str]:
@@ -283,6 +358,11 @@ def expression_errors(item: PackagedUtteranceDraft, logic: RankedLogic,
         item.pragmatic_quadrant.startswith(("Q1_", "Q3_")) or WITNESSED.search(item.utterance)
     ):
         errors.append("ERR_STANCE_VIOLATION")
+    if (
+        ("后台" not in claim and SELF_BACKEND.search(item.utterance))
+        or ("报" not in claim and ATTRIBUTED_REPORT.search(item.utterance))
+    ):
+        errors.append("ERR_ROLE_REVERSAL")
     if (
         item.is_direct_interrogation_or_binary_choice or EXPLICIT_CHOICE.search(item.utterance)
         or (not item.has_derivative_followup
