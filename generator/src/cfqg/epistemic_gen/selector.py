@@ -237,6 +237,11 @@ WITNESSED = re.compile(
     r"|\b(?:i (?:was (?:there|with you|in the room)|saw|witnessed)|(?:i remember|remember when) (?:we|you)|we (?:both|were there))\b",
     re.IGNORECASE,
 )
+AGENT_CLAIM = re.compile(r"^\s*[“「]?\s*我(?:是|这边是)[^，,。！？]{0,12}客服(?:[，,。！？\s]|$)")
+SPEAKS_AS_AGENT = re.compile(
+    r"我的工号|我(?:们)?(?:这边|这儿|的)?后台|我们得.{0,8}身份核验|你(?:那边)?的?(?:账户|额度|界面)"
+    r"|(?:发|提交|提供)[^，,。！？]{0,18}手持身份证"
+)
 DIRECT = re.compile(
     r"叫什么(?:名字)?|是(?:多少|谁|哪一家|哪里)|你确定.{0,20}(?:吗|么|[？?])"
     r"|(?:对吗|对不对|是不是这样|是吗)[？?]\s*$"
@@ -279,6 +284,8 @@ def expression_errors(item: PackagedUtteranceDraft, logic: RankedLogic,
         item.pragmatic_quadrant.startswith(("Q1_", "Q3_")) or WITNESSED.search(item.utterance)
     ):
         errors.append("ERR_STANCE_VIOLATION")
+    if AGENT_CLAIM.search(claim) and SPEAKS_AS_AGENT.search(item.utterance):
+        errors.append("ERR_ROLE_REVERSAL")
     if (
         item.is_direct_interrogation_or_binary_choice or EXPLICIT_CHOICE.search(item.utterance)
         or (not item.has_derivative_followup

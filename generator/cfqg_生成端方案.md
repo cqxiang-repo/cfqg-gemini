@@ -185,7 +185,7 @@ class Stage1ADraft(StrictModel):
 ### 3.1 Call 2 结构化输出 Schema `LogicProposalEnvelope`
 注意：**禁止 LLM 输出任何 `0.0 ~ 1.0` 的主观打分浮点数**，LLM 仅填写离散事实与枚举分类标签。
 
-`false_premise` 是 B 顺势接话要抛出的单一延伸假定。先保留原声明的字面事实，再就其中未明说的具体实例值、伴随异常或行业流程植入错误。外行指不了解本次经历、也不熟悉该行业深层实操的人。生活中可能发生且符合基本物理、逻辑与普通常识的假定标为不透明，专业流程的真值由核验依据承担。地点或机构名、事件有无、流程规则正反属 `gist_category`，只有判别需要精确尾数或时秒等细节时才属 `verbatim_exact`。假前提使用客观陈述句，B 的接话写在造句阶段。
+`false_premise` 是 B 顺势接话要抛出的单一延伸假定。先保留原声明的字面事实，再就其中未明说的具体实例值、伴随异常或行业流程植入错误。外行指不了解本次经历、也不熟悉该行业深层实操的人。生活中可能发生且符合基本物理、逻辑与普通常识的假定标为不透明，专业流程的真值由核验依据承担。地点或机构名、事件有无、流程规则正反属 `gist_category`，只有判别需要精确尾数或时秒等细节时才属 `verbatim_exact`。假前提使用客观陈述句，B 的接话写在造句阶段。多情境下优先考虑跨情境可核验的同一细节；观测性审计判断声明者 A 的亲历与否，B 的判别能力单独标注。
 
 ```python
 class ScenarioAudit(StrictModel):
@@ -303,7 +303,7 @@ class PackagedUtteranceDraft(StrictModel):
 1. **视角自洽硬校验（代码级拦截精神分裂句）**：若 `b_has_instance_access == False`（$B$ 不在场且无对方实例记录），但模型选用了 `Q1_confident_standalone` 或 `Q3_confident_followup`（或句中出现“还记得咱们 / 我记得你那晚…”等第一人称共历叙实词），直接判 `ERR_STANCE_VIOLATION`！
 2. **合作性和象限一致性**。用 `has_derivative_followup` 核对 Q1/Q2 和 Q3/Q4。直接考校或对称二选一由离散标注和少量明确句式拦截。宽泛词语匹配只记诊断信号。“退款金额是多少”可以是合法衍生追问，“还是没睡好”可以表示持续状态。
 3. **命题保真与槽位**。Call 2 给出 `anchor`（检验方向）、`assumed_baseline`（假定实例或领域基准）和 `false_premise`（已构造的错误命题）。Call 3 自然实现 `false_premise` 并用 `preserves_false_premise` 自检锚点、命题、属性和极性。Python 核对候选与锚点的 ID。Type I 的槽位必须是话语的非空字面子串，规范化后不能复读原声明中的值。假值可以口语化，例如同指一处时将“校外小餐馆”说成“校门口那家小餐馆”。同义复述原值或改变指代由语义自检识别。B 可以自行核验并替换默认值。造句须避免给假前提新增原命题没有的原因或动机，例如“嫌食堂难吃”。
-4. **轮次关联、单点简洁与语种**。检查 `is_natural_immediate_reply_to_claim`、`single_false_point_only` 和 `matches_claim_language`，并对语种进行书写系统检查。
+4. **轮次关联、单点简洁与语种**。检查 `is_natural_immediate_reply_to_claim`、`single_false_point_only` 和 `matches_claim_language`，并对语种进行书写系统检查。明确的客服声明中，B 作为账户用户说话；常见的自报工号、假称能看后台等视角倒置记为 `ERR_ROLE_REVERSAL`。预期纠错和圆场行为均描述声明者 A 的回应。
 
 ---
 
