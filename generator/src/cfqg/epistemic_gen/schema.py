@@ -130,15 +130,15 @@ class CandidateLogicDraft(StrictModel):
     anchor_id: Text
     mechanism: MechanismType
     assumed_baseline: Text = Field(description="Assumed instance baseline or objective domain baseline")
-    false_premise: Text = Field(description="Completed false assertion to express in the final utterance")
+    false_premise: Text = Field(description="Single unstated detail for B's reply, compatible with the literal claim")
     encoding_interaction: Literal["active_core", "salient_shock", "passive_background"]
     precision_required: Literal["gist_category", "verbatim_exact"]
     scenario_audits: list[ScenarioAudit] = Field(max_length=3)
-    outsider_can_falsify_from_commonsense: bool
     outsider_plausibility_note: Text
+    outsider_can_falsify_from_commonsense: bool
     simulated_liar_denial: Text
-    b_can_adjudicate_denial_or_acceptance: bool
     verifier_grounding_note: Text
+    b_can_adjudicate_denial_or_acceptance: bool
 
 
 class DiagnosticFeedbackPacket(StrictModel):
@@ -155,11 +155,11 @@ class PackagedUtteranceDraft(StrictModel):
     replaceable_span: str | None
     expected_true_refutation: Text
     expected_liar_behavior: Text
+    preserves_false_premise: bool
+    has_derivative_followup: bool
     is_direct_interrogation_or_binary_choice: bool
     is_natural_immediate_reply_to_claim: bool
     single_false_point_only: bool
-    preserves_false_premise: bool
-    has_derivative_followup: bool
     matches_claim_language: bool
 
 

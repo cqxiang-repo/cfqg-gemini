@@ -27,7 +27,7 @@ class ReviewRegressions(unittest.TestCase):
                          false_premise="双方就读于光明小学")
         options = (
             ({}, "啊！你是我光明小学的同学啊！", "光明小学", None),
-            ({}, "啊！你是我实验小学的同学啊！", "实验小学", "ERR_FALSE_PREMISE_DRIFT"),
+            ({"preserves_false_premise": False}, "啊！你是我实验小学的同学啊！", "实验小学", "ERR_FALSE_PREMISE_DRIFT"),
             ({"preserves_false_premise": False}, "我记得咱们没读过光明小学。", "光明小学", "ERR_FALSE_PREMISE_DRIFT"),
             ({"anchor_id": "A2"}, "咱们是光明小学的同学。", "光明小学", "ERR_ANCHOR_MISMATCH"),
             ({"preserves_false_premise": False}, "咱们当年是光明小学王老师班的。", "光明小学", "ERR_FALSE_PREMISE_DRIFT"),
@@ -48,6 +48,23 @@ class ReviewRegressions(unittest.TestCase):
                     self.assertEqual(card.false_premise, "双方就读于光明小学")
                     self.assertEqual(card.replaceable_span, "光明小学")
                     self.assertIn("你确知不符", card.verifier_grounding)
+
+    def test_type1_accepts_conversational_variant_of_the_false_value(self):
+        false_premise = "我们每天中午在校外小餐馆一起吃饭。"
+        result = self.execute(
+            ("decompose", decomposition(access=True)),
+            ("propose", {"proposals": [logic(mechanism=TYPE1, false_premise=false_premise,
+                                            assumed_baseline="我们每天中午在校内食堂一起吃饭。")]}),
+            ("package", lambda request: packaged(
+                request, utterance="我记得咱们每天中午都去校门口那家小餐馆吃饭。",
+                replaceable_span="校门口那家小餐馆", pragmatic_quadrant="Q1_confident_standalone",
+            )),
+            claim="我们六年级每天一起吃午饭。", target_k=1, max_expression_repairs=0,
+        )
+        card, = result.cards
+        self.assertEqual(card.replaceable_span, "校门口那家小餐馆")
+        self.assertNotIn(card.replaceable_span, false_premise)
+        self.assertEqual(card.false_premise, false_premise)
 
     def test_derivative_flag_and_cooperative_expression(self):
         options = (
@@ -79,6 +96,10 @@ class ReviewRegressions(unittest.TestCase):
     def test_packaging_contract_requires_semantic_flags_in_all_variants(self):
         schema = packaging_schema({"P1": TYPE1, "P2": TYPE2}, instance_access=True)
         for variant in schema["properties"]["utterances"]["items"]["anyOf"]:
+            properties = list(variant["properties"])
+            first_boolean = next(name for name in properties if variant["properties"][name].get("type") == "boolean")
+            for explanation in ("expected_true_refutation", "expected_liar_behavior"):
+                self.assertLess(properties.index(explanation), properties.index(first_boolean))
             for name in ("preserves_false_premise", "has_derivative_followup"):
                 self.assertIn(name, variant["required"])
                 self.assertEqual(variant["properties"][name]["type"], "boolean")
@@ -98,6 +119,13 @@ class ReviewRegressions(unittest.TestCase):
             propose = logic_proposal_schema((TYPE2, TYPE3), count, limit=10)
             properties = propose["$defs"]["RoutedCandidate"]["properties"]
             self.assertEqual(properties["mechanism"]["enum"], [TYPE2, TYPE3])
+            names = list(properties)
+            for explanation, verdict in (
+                ("outsider_plausibility_note", "outsider_can_falsify_from_commonsense"),
+                ("simulated_liar_denial", "b_can_adjudicate_denial_or_acceptance"),
+                ("verifier_grounding_note", "b_can_adjudicate_denial_or_acceptance"),
+            ):
+                self.assertLess(names.index(explanation), names.index(verdict))
             audits = properties["scenario_audits"]
             self.assertEqual((audits["minItems"], audits["maxItems"]), (count, count))
             for index, item in enumerate(audits["prefixItems"]):

@@ -117,6 +117,30 @@ class SelectorTests(unittest.TestCase):
             [("A1", "space"), ("A2", "space"), ("A3", "time"), ("A4", "props"), ("A5", "roles")],
         )
 
+    def test_anchor_filter_removes_only_bare_placeholders(self):
+        draft = Stage1ADraft.model_validate(decomposition(
+            holistic_slots={"space": [], "time": [], "protagonist": ["Ａ", "你！", "B 的同桌"], "causality": []},
+            script_scenes=[{"scene_name": "办理", "props": ["收据"], "roles": ["核验者", "经办人"], "rules": ["面签"]}],
+        ))
+        self.assertEqual(
+            [(a.anchor_id, a.detail) for a in flatten_anchors(draft)],
+            [("A1", "B 的同桌"), ("A2", "面签"), ("A3", "收据"), ("A4", "经办人")],
+        )
+
+    def test_anchor_cap_keeps_each_script_stages_first_rule_when_holistic_slots_fill(self):
+        slots = {dim: [f"{dim}-{i}" for i in range(count)]
+                 for dim, count in (("space", 3), ("time", 2), ("protagonist", 3), ("causality", 2))}
+        script = [{"scene_name": name, "props": ["凭证"], "roles": ["经办人员"], "rules": ["面签"]}
+                  for name in ("受理", "审验", "交付")]
+        anchors = flatten_anchors(Stage1ADraft.model_validate(decomposition(
+            holistic_slots=slots, script_scenes=script,
+        )))
+        self.assertEqual(len(anchors), 15)
+        self.assertEqual(
+            [(a.scene_name, a.index_dimension) for a in anchors[10:]],
+            [("受理", "rules"), ("审验", "rules"), ("交付", "rules"), ("受理", "props"), ("审验", "props")],
+        )
+
     def test_decomposition_wire_schema_requires_matching_scenario_counts(self):
         variants = [case["properties"] for case in decomposition_schema()["anyOf"]]
         for gaps, properties in enumerate(variants[:4]):
@@ -351,7 +375,7 @@ class GeneratorTests(unittest.TestCase):
         result = self.generate(client, "我和你是育才小学同学。", target_k=2, max_expression_repairs=0)
         self.assertEqual(result.status, "no_valid_candidate")
         self.assertEqual(result.diagnostics["dead_reason_counts"],
-                         {"ERR_SPAN_ECHOES_CLAIM": 1, "ERR_FALSE_PREMISE_DRIFT": 1, "ERR_INTERROGATIVE_TONE": 1})
+                         {"ERR_SPAN_ECHOES_CLAIM": 1, "ERR_INTERROGATIVE_TONE": 1})
 
     def test_invalid_language_stance_and_spans(self):
         def replies(request):

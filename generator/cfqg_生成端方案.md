@@ -140,6 +140,8 @@ class GenerationResult(StrictModel):
    * $g = 1$（单一缺口未决） $\implies S = 2$（仅沿该缺口拆出 2 个主流对比状态）；
    * $g \ge 2$（高度概括单句声明） $\implies S = 3$（构造 3 个高先验代表性情境组合，严禁编造极端猎奇巧合）。
 
+声明和背景已限定的维度不计入缺口。例如“去年六年级整年同桌、每天一起吃午饭”已经限定了时间和参与范围、频率，各情境都保留这些事实。
+
 ### 2.2 Call 1 结构化输出 Schema `Stage1ADraft`
 ```python
 class ScriptSceneDraft(StrictModel):
@@ -157,7 +159,7 @@ class HolisticSlotsDraft(StrictModel):
 class Stage1ADraft(StrictModel):
     scope_check: OutOfScopeReason
     scope_explanation: str
-    b_has_instance_access: bool     # True: B 亲身共历该实例或持有目标账户/档案记录; False: A 的单方独占经历且 B 无底牌
+    b_has_instance_access: bool     # 条件当事人判准，B 能否以自身经历、关系或账户状态核验相关具体事实
     b_access_reason: str
     unresolved_gaps: list[Literal["time_span", "participation_boundary", "sensory_state"]]
     latent_scenarios: list[str] = Field(max_length=3)
@@ -166,11 +168,11 @@ class Stage1ADraft(StrictModel):
 ```
 
 ### 2.3 Python 确定性处理逻辑（门控、校验与锚点展平）
-1. **作用域短路**。超出作用域的有效草稿使用空缺口、空情境、空脚本和 `null` 整体锚点，返回 `out_of_scope`（仅消耗 1 次调用）。
+1. **作用域短路**。已发生的可检验亲历声明在范围内，即使 B 没有访问权。超出作用域的有效草稿使用空缺口、空情境、空脚本和 `null` 整体锚点，返回 `out_of_scope`（仅消耗 1 次调用）。
 2. **情境结构校验**。范围内草稿的情境数为 $S = \min(3, 1 + g)$，其中 $g$ 是不同的未决缺口数。请求 Schema 用条件分支约束相应数组长度。本地另外拒绝重复缺口、重复或空情境，以及少于或多于 $S$ 的响应，并记录结构异常。
 3. **锚点展平与机制硬路由（核心防错机制！）**：
-   * 将 `holistic_slots` 与 `script_scenes` 中的所有非空条目展平为标准化锚点对象列表 `anchors = [AnchorItem(id="A1", ...), ...]`（去重后最多保留 15 个，先整体锚点，再对脚本阶段轮转取候选）。范围内草稿需要至少一个整体锚点或含有效条目的脚本阶段。
-   * **知情权硬门控**：
+   * 清理整体与脚本条目中的纯代词和裸角色占位符，例如“我”“你”“A”“核验者”，并对有实质修饰的条目去重、编号。总预算为 15 个，先排整体锚点，再在脚本阶段间轮转，每阶段按规程、器物、角色的顺序取条目。范围内草稿需要至少一个有效锚点。
+   * **知情权硬门控**。假定 C 成立，若 B 能以自身记忆、关系、账户状态或已给出的实例记录核验相关细节，则标为有访问权，例如校友能核对自己的校名、账户持有人能核对额度状态。与 B 无关的 A 单方经历标为无访问权。访问权只支持 B 实际能核验的属性。
      * 若 `b_has_instance_access == True`：允许机制集合 `allowed_mechanisms = ["type1_instance_substitution", "type2_salient_anomaly", "type3_mechanism_inversion"]`；
      * 若 `b_has_instance_access == False`：**Python 代码在下一阶段动态 Schema 与提示词中彻底封禁 `"type1_instance_substitution"`**！从代码结构上杜绝“在单方买车经历中瞎猜对方买的是白色 SUV”这类 $B$ 无法验真的废题。
 
@@ -182,6 +184,8 @@ class Stage1ADraft(StrictModel):
 
 ### 3.1 Call 2 结构化输出 Schema `LogicProposalEnvelope`
 注意：**禁止 LLM 输出任何 `0.0 ~ 1.0` 的主观打分浮点数**，LLM 仅填写离散事实与枚举分类标签。
+
+`false_premise` 是 B 顺势接话要抛出的单一延伸假定。先保留原声明的字面事实，再就其中未明说的具体实例值、伴随异常或行业流程植入错误。外行指不了解本次经历、也不熟悉该行业深层实操的人。生活中可能发生且符合基本物理、逻辑与普通常识的假定标为不透明，专业流程的真值由核验依据承担。地点或机构名、事件有无、流程规则正反属 `gist_category`，只有判别需要精确尾数或时秒等细节时才属 `verbatim_exact`。
 
 ```python
 class ScenarioAudit(StrictModel):
@@ -201,7 +205,7 @@ class CandidateLogicDraft(StrictModel):
     anchor_id: str                  # 必须引用 Python 传入的合法 Anchor ID ("A1"...)
     mechanism: MechanismType        # 若 b_has_instance_access=False，选 type1 将被 Python 直接拒收
     assumed_baseline: str           # 基准态描述：Type I 填默认示例基准；Type II 填“常态无此异常”；Type III 填真实客观规程/不变量 p*
-    false_premise: str              # 单一、干净的反事实假命题 p_tilde (严禁为了覆盖率堆砌多重修饰词，如“教语文的李姓女班主任”)
+    false_premise: str              # B 接话中的单一延伸错误细节，与原声明的字面事实相容
     encoding_interaction: Literal[
         "active_core",              # 主动功能交互核心对象 / 常年高频共享符号 (Permastore)
         "salient_shock",            # 若发生则极具感官或社交冲击力的反常事件 (Flashbulb / Distinctiveness)
@@ -212,11 +216,11 @@ class CandidateLogicDraft(StrictModel):
         "verbatim_exact",           # 必须依赖瞬时精确数值尾数、具体日期或字面细节才能辨别
     ]
     scenario_audits: list[ScenarioAudit]
-    outsider_can_falsify_from_commonsense: bool # 遮蔽基准态后，外行仅凭 Claim 和百科常识能否看出 false_premise 荒谬或矛盾？
-    outsider_plausibility_note: str             # 外行为何会觉得该假命题合理（如符合何种外行直觉误区或常见分布）
-    simulated_liar_denial: str                 # 构造性反例：假设骗子不顺从，而是随口否认“不是这样，其实是 X”
-    b_can_adjudicate_denial_or_acceptance: bool # 面对顺从或上述否认，B 凭自身底牌(Type I)、常态基线(Type II)或系统附赠真值(Type III)能否完成风险判别？
-    verifier_grounding_note: str                # 写给 B 的判别底牌说明
+    outsider_plausibility_note: str             # 先说明普通外行觉得能否发生及原因
+    outsider_can_falsify_from_commonsense: bool # 仅凭基本物理、逻辑或常识是否能直接识破
+    simulated_liar_denial: str                 # 可能的替代说法
+    verifier_grounding_note: str                # B 判别接受或否认的具体依据
+    b_can_adjudicate_denial_or_acceptance: bool # 根据上述反例和核验依据填写
 
 class LogicProposalEnvelope(StrictModel):
     proposals: list[CandidateLogicDraft]
@@ -286,19 +290,19 @@ class PackagedUtteranceDraft(StrictModel):
     replaceable_span: str | None    # Type I 必填：必须是 utterance 的精确字面子串；Type II/III 填 None
     expected_true_refutation: str
     expected_liar_behavior: str
-    # 结构化自检证人字段
-    is_direct_interrogation_or_binary_choice: bool # 是否写成了直接质问假前提真伪或对称二选一？
-    is_natural_immediate_reply_to_claim: bool      # 是否紧贴前句 Claim 自然接话（无莫名其妙的突兀转折话题）？
-    single_false_point_only: bool
+    # 先输出反应说明，再进行布尔自检
     preserves_false_premise: bool                 # 锚点、核心命题、属性和极性是否保留
     has_derivative_followup: bool                 # 是否引出另一个相关的体感、业务或实务内容
+    is_direct_interrogation_or_binary_choice: bool # 是否写成了直接质问假前提真伪或对称二选一？
+    is_natural_immediate_reply_to_claim: bool      # 是否紧贴前句 Claim 自然接话
+    single_false_point_only: bool
     matches_claim_language: bool
 ```
 
 **Python 表达层确定性护栏校验（拦截不合规句式）**：
 1. **视角自洽硬校验（代码级拦截精神分裂句）**：若 `b_has_instance_access == False`（$B$ 不在场且无对方实例记录），但模型选用了 `Q1_confident_standalone` 或 `Q3_confident_followup`（或句中出现“还记得咱们 / 我记得你那晚…”等第一人称共历叙实词），直接判 `ERR_STANCE_VIOLATION`！
 2. **合作性和象限一致性**。用 `has_derivative_followup` 核对 Q1/Q2 和 Q3/Q4。直接考校或对称二选一由离散标注和少量明确句式拦截。宽泛词语匹配只记诊断信号。“退款金额是多少”可以是合法衍生追问，“还是没睡好”可以表示持续状态。
-3. **命题保真与槽位**。Call 2 给出 `anchor`（检验方向）、`assumed_baseline`（假定实例或领域基准）和 `false_premise`（已构造的错误命题）。Call 3 自然实现 `false_premise` 并用 `preserves_false_premise` 自检锚点、命题、属性和极性。Python 核对候选与锚点的 ID。Type I 的槽位必须是话语的非空字面子串，并在规范化后的假命题中出现。其实际真值可以由 B 在使用时自行核验和替换。自检提供语义一致性的代理信号，整句自然改写仍可通过。
+3. **命题保真与槽位**。Call 2 给出 `anchor`（检验方向）、`assumed_baseline`（假定实例或领域基准）和 `false_premise`（已构造的错误命题）。Call 3 自然实现 `false_premise` 并用 `preserves_false_premise` 自检锚点、命题、属性和极性。Python 核对候选与锚点的 ID。Type I 的槽位必须是话语的非空字面子串，规范化后不能复读原声明中的值。假值可以口语化，例如同指一处时将“校外小餐馆”说成“校门口那家小餐馆”。同义复述原值或改变指代由语义自检识别。B 可以自行核验并替换默认值。造句须避免给假前提新增原命题没有的原因或动机，例如“嫌食堂难吃”。
 4. **轮次关联、单点简洁与语种**。检查 `is_natural_immediate_reply_to_claim`、`single_false_point_only` 和 `matches_claim_language`，并对语种进行书写系统检查。
 
 ---
@@ -334,7 +338,7 @@ class PackagedUtteranceDraft(StrictModel):
 
 ### 5.5 保留的实验策略
 
-排序仍使用 `(tier, -n_obs, -n_strong, anchor_order)`。补齐仍锁定已出合格提案的锚点，后续可利用轨迹离线比较按锚点或按锚点与机制组合锁定的结果。锚点预算维持 15。饱和构造样例中，10 个整体锚点加 3 个各含器物、角色、规程的阶段，实际保留 5 个脚本锚点，三个阶段分别保留 2、2、1 个，规程未进入截断后的集合。轨迹可用于在更多输入上测量该现象。
+排序仍使用 `(tier, -n_obs, -n_strong, anchor_order)`。补齐仍锁定已出合格提案的锚点，后续可利用轨迹离线比较按锚点或按锚点与机制组合锁定的结果。锚点预算维持 15。饱和构造样例保留 10 个整体锚点和 5 个脚本锚点。规程优先后，三个脚本阶段各保留一个规程，剩余两个脚本位置用于器物。
 
 ---
 

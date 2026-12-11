@@ -34,6 +34,12 @@ def align_scenarios(draft: Stage1ADraft) -> list[str] | str:
     return draft.latent_scenarios
 
 
+PLACEHOLDER_ANCHORS = frozenset({
+    "a", "b", "我", "你", "他", "她", "它", "我们", "你们", "他们", "她们", "它们",
+    "本人", "对方", "声明者", "核验者", "声明人", "核验人",
+})
+
+
 def flatten_anchors(draft: Stage1ADraft) -> list[AnchorItem]:
     items = []
     if draft.holistic_slots is not None:
@@ -42,11 +48,11 @@ def flatten_anchors(draft: Stage1ADraft) -> list[AnchorItem]:
 
     scene_items = []
     for scene in draft.script_scenes:
-        by_dimension = zip_longest(scene.props, scene.roles, scene.rules)
+        by_dimension = zip_longest(scene.rules, scene.props, scene.roles)
         scene_items.append([
             ("L1_script_phase", scene.scene_name, dimension, detail)
             for row in by_dimension
-            for dimension, detail in zip(("props", "roles", "rules"), row)
+            for dimension, detail in zip(("rules", "props", "roles"), row)
             if detail
         ])
     for row in zip_longest(*scene_items):
@@ -54,8 +60,9 @@ def flatten_anchors(draft: Stage1ADraft) -> list[AnchorItem]:
 
     seen, anchors = set(), []
     for layer, scene, dimension, detail in items:
-        key = (layer, normalized(scene or ""), dimension, normalized(detail))
-        if key in seen or not key[-1]:
+        content = normalized(detail)
+        key = (layer, normalized(scene or ""), dimension, content)
+        if not content or content in PLACEHOLDER_ANCHORS or key in seen:
             continue
         seen.add(key)
         anchors.append(AnchorItem(
@@ -137,7 +144,7 @@ def select_portfolio(logics: list[RankedLogic], limit: int) -> list[RankedLogic]
 
 PRESCRIPTIONS = {
     "ERR_UNCLOSED_SOLO_GUESS": "避免猜测私人实例属性，改用客观规程或可判别的显著异常。",
-    "ERR_OUTSIDER_TRANSPARENT": "改用外行容易混淆的制度误区或同类别常见实例。",
+    "ERR_OUTSIDER_TRANSPARENT": "沿用原声明已给事实，加入生活中可能发生的延伸细节或外行容易混淆的行业流程，避免直接反转原话。",
     "ERR_FRAGILE_MEMORY_TIER3": "改用整体核心锚点或必须主动操作的器物，避免精确琐碎细节。",
     "ERR_SCENARIO_BLINDNESS": "改用在主流情境中均可察觉的核心锚点。",
     "ERR_AUDIT_INCONSISTENT": "为每个情境逐一填审计，blind 与 none 必须同时出现。",
@@ -209,11 +216,8 @@ def expression_errors(item: PackagedUtteranceDraft, logic: RankedLogic,
     if logic.logic.mechanism == TYPE1:
         if not span or not normalized(span) or span not in item.utterance:
             errors.append("ERR_INVALID_SPAN")
-        elif normalized(span) not in normalized(logic.logic.false_premise):
-            if normalized(span) in normalized(claim):
-                errors.append("ERR_SPAN_ECHOES_CLAIM")
-            if "ERR_FALSE_PREMISE_DRIFT" not in errors:
-                errors.append("ERR_FALSE_PREMISE_DRIFT")
+        elif normalized(span) in normalized(claim):
+            errors.append("ERR_SPAN_ECHOES_CLAIM")
     elif span is not None:
         errors.append("ERR_INVALID_SPAN")
     if not item.is_natural_immediate_reply_to_claim:
