@@ -185,7 +185,7 @@ class Stage1ADraft(StrictModel):
 ### 3.1 Call 2 结构化输出 Schema `LogicProposalEnvelope`
 注意：**禁止 LLM 输出任何 `0.0 ~ 1.0` 的主观打分浮点数**，LLM 仅填写离散事实与枚举分类标签。
 
-`false_premise` 是 B 顺势接话要抛出的单一延伸假定。先保留原声明的字面事实，再就其中未明说的具体实例值、伴随异常或行业流程植入错误。外行指不了解本次经历、也不熟悉该行业深层实操的人。生活中可能发生且符合基本物理、逻辑与普通常识的假定标为不透明，专业流程的真值由核验依据承担。地点或机构名、事件有无、流程规则正反属 `gist_category`，只有判别需要精确尾数或时秒等细节时才属 `verbatim_exact`。
+`false_premise` 是 B 顺势接话要抛出的单一延伸假定。先保留原声明的字面事实，再就其中未明说的具体实例值、伴随异常或行业流程植入错误。外行指不了解本次经历、也不熟悉该行业深层实操的人。生活中可能发生且符合基本物理、逻辑与普通常识的假定标为不透明，专业流程的真值由核验依据承担。地点或机构名、事件有无、流程规则正反属 `gist_category`，只有判别需要精确尾数或时秒等细节时才属 `verbatim_exact`。假前提使用客观陈述句，B 的接话写在造句阶段。
 
 ```python
 class ScenarioAudit(StrictModel):
@@ -314,12 +314,13 @@ class PackagedUtteranceDraft(StrictModel):
 ### 5.1 逻辑层缺口补齐（在 Call 2 之后、Call 3 之前检查）
 * **触发条件**：Step 2 Python 筛选后，存活合格逻辑数 $K' < \text{target\_k}$，且已执行的逻辑补齐轮数 `< max_logic_replenish_rounds`，且剩余调用预算允许。
 * **Python 自动构建 `DiagnosticFeedbackPacket` 追加至 Call 2 重试输入**：
-  1. `locked_anchor_ids`：已合格的 $K'$ 个锚点 ID（冻结保留，禁止重复生成）；
-  2. `uncovered_anchors_and_mechanisms`：尚未被覆盖的锚点列表与合法机制；
+  1. `locked_anchor_ids` 给出已经没有补齐空间的锚点 ID。锚点数不少于目标卡数时，整锚点锁定；锚点少于目标卡数时，同一锚点可尝试尚未使用的机制。
+  2. `uncovered_anchors_and_mechanisms` 给出仍可使用的锚点与机制，未覆盖的锚点在前。`accepted_false_premises` 给出已接纳的假前提文本。
   3. `failure_prescription`（根据上一轮 `Counter(dead_reasons)` 最高频死因由代码确定性注入对应纠偏处方）：
      * `ERR_UNCLOSED_SOLO_GUESS` 居多 $\to$ *“禁止猜测声明者私人的可变实例属性（如颜色、具体时间）；请仅针对阶段中的通用客观操作规程（Type III，给出客观真值并反转）或高显著公共异常（Type II）提案。”*
      * `ERR_OUTSIDER_TRANSPARENT` 居多 $\to$ *“上一批假命题过于离谱或违背公共常识；请改用外行极易混淆的制度误区或同类别高频常规实例。”*
      * `ERR_FRAGILE_MEMORY_TIER3` / `ERR_SCENARIO_BLINDNESS` 居多 $\to$ *“上一批锚点属于易忘的被动背景或视线外偶发盲区；请回退至 L0 整体核心身份/空间符号或各阶段必须亲手操作的核心凭证器物。”*
+* 单轮尽量提交 `min(proposal_limit, max(5, 可用锚点数))` 条互补提案，保留合格性门控。对新旧假前提检查规范化等价、字符二元组 Jaccard 相似度超过 0.55、较长短句的包含关系及少量典型事件或规程的同义表述。重复项记为 `ERR_DUPLICATE_PREMISE`。
 * 新产出的合格逻辑与已保留池合并，再次运行 3.2 节的多维贪心优选。
 
 ### 5.2 表达层局部修复（在 Call 3 之后检查）
@@ -338,7 +339,7 @@ class PackagedUtteranceDraft(StrictModel):
 
 ### 5.5 保留的实验策略
 
-排序仍使用 `(tier, -n_obs, -n_strong, anchor_order)`。补齐仍锁定已出合格提案的锚点，后续可利用轨迹离线比较按锚点或按锚点与机制组合锁定的结果。锚点预算维持 15。饱和构造样例保留 10 个整体锚点和 5 个脚本锚点。规程优先后，三个脚本阶段各保留一个规程，剩余两个脚本位置用于器物。
+排序仍使用 `(tier, -n_obs, -n_strong, anchor_order)`。补齐的锚点和机制锁定见第 5.1 节。锚点预算维持 15。饱和构造样例保留 10 个整体锚点和 5 个脚本锚点。规程优先后，三个脚本阶段各保留一个规程，剩余两个脚本位置用于器物。
 
 ---
 

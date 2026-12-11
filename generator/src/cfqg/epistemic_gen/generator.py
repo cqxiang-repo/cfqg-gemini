@@ -14,14 +14,15 @@ from .schema import (
     decomposition_schema, logic_proposal_schema, packaging_schema,
 )
 from .selector import (
-    PRESCRIPTIONS, RankedLogic, align_scenarios, allowed_mechanisms, expression_errors,
-    expression_signals, flatten_anchors, language_script, normalized, screen_logic, select_portfolio,
+    PREMISE_DIALOGUE, PRESCRIPTIONS, RankedLogic, align_scenarios, allowed_mechanisms,
+    contradicts_claim, duplicate_premise, expression_errors, expression_signals, flatten_anchors,
+    language_script, locked_claim_gaps, normalized, premise_signature, screen_logic, select_portfolio,
 )
 
 
 EXECUTION_ERRORS = frozenset({
     "ERR_LLM_CALL", "ERR_INVALID_RESPONSE", "ERR_INVALID_ENVELOPE", "ERR_INVALID_DRAFT",
-    "ERR_BATCH_LIMIT", "ERR_SCOPE_STRUCTURE", "ERR_DUPLICATE_GAP", "ERR_SCENARIO_COUNT",
+    "ERR_BATCH_LIMIT", "ERR_SCOPE_STRUCTURE", "ERR_DUPLICATE_GAP", "ERR_SCENARIO_COUNT", "ERR_LOCKED_GAP",
     "ERR_EMPTY_SCENARIO", "ERR_DUPLICATE_SCENARIO", "ERR_NO_ANCHORS",
     "ERR_AUDIT_INCONSISTENT", "ERR_UNKNOWN_CANDIDATE",
 })
@@ -153,17 +154,22 @@ class Run:
         )
         anchor_map = {anchor.anchor_id: anchor for anchor in anchors}
         valid: list[RankedLogic] = []
-        known_premises: set[str] = set()
+        known_premises: list[tuple[str, set[str], str | None]] = []
+        available = {key: list(mechanisms) for key in anchor_map}
+        allow_new_mechanisms = len(anchors) < self.config.target_k
         packet = None
 
         for round_index in range(self.config.max_logic_replenish_rounds + 1):
             stage = "propose" if packet is None else "replenish"
-            locked = set(packet.locked_anchor_ids) if packet else set()
             payload = {
                 "latent_scenarios": self.scenarios,
-                "anchors": [anchor.model_dump() for anchor in anchors if anchor.anchor_id not in locked],
+                "anchors": [
+                    {**anchor_map[key].model_dump(), "allowed_mechanisms": allowed}
+                    for key, allowed in available.items()
+                ],
                 "allowed_mechanisms": mechanisms,
                 "proposal_limit": self.config.proposal_pool_size,
+                "proposal_target": min(self.config.proposal_pool_size, max(5, len(available))),
             }
             if packet:
                 payload["feedback"] = packet.model_dump()
@@ -180,8 +186,15 @@ class Run:
                 item = self.validate(stage, CandidateLogicDraft, raw, candidate_id=candidate_id)
                 if item is None:
                     continue
-                if item.anchor_id in locked:
-                    self.reject(stage, "ERR_LOCKED_ANCHOR", raw, candidate_id=candidate_id)
+                if item.anchor_id in anchor_map and item.mechanism in mechanisms:
+                    if item.mechanism not in available.get(item.anchor_id, ()):
+                        self.reject(stage, "ERR_LOCKED_ANCHOR", raw, candidate_id=candidate_id)
+                        continue
+                if PREMISE_DIALOGUE.match(item.false_premise):
+                    self.reject(stage, "ERR_PREMISE_DIALOGUE", raw, candidate_id=candidate_id)
+                    continue
+                if contradicts_claim(self.source["claim"], item.false_premise):
+                    self.reject(stage, "ERR_CONTRADICTS_CLAIM", raw, candidate_id=candidate_id)
                     continue
                 screened = screen_logic(
                     item, anchor_map, instance_access, len(self.scenarios), candidate_id,
@@ -192,11 +205,11 @@ class Run:
                     passed.append(screened)
 
             for row in sorted(passed, key=lambda item: item.rank_key):
-                premise = normalized(row.logic.false_premise)
-                if not premise or premise in known_premises:
+                premise = premise_signature(row.logic.false_premise)
+                if not premise[0] or any(duplicate_premise(premise, known) for known in known_premises):
                     self.reject(stage, "ERR_DUPLICATE_PREMISE", row.logic.model_dump(), candidate_id=row.candidate_id)
                 else:
-                    known_premises.add(premise)
+                    known_premises.append(premise)
                     valid.append(row)
 
             if self.trace is not None:
@@ -209,18 +222,27 @@ class Run:
                     "rejected_proposals": self.rejections[rejected_start:], "feedback_packet": None,
                 })
 
-            covered = {row.anchor.anchor_id for row in valid}
             if (len(valid) >= self.config.target_k or self.remaining <= 1
-                    or len(covered) == len(anchors) or round_index == self.config.max_logic_replenish_rounds):
+                    or round_index == self.config.max_logic_replenish_rounds):
+                break
+            covered: dict[str, set[str]] = {}
+            for row in valid:
+                covered.setdefault(row.anchor.anchor_id, set()).add(row.logic.mechanism)
+            available = {key: list(mechanisms) for key in anchor_map if key not in covered}
+            if allow_new_mechanisms:
+                for key, used in covered.items():
+                    remaining_mechanisms = [mechanism for mechanism in mechanisms if mechanism not in used]
+                    if remaining_mechanisms:
+                        available[key] = remaining_mechanisms
+            if not available:
                 break
             dead = (self.counts - before).most_common(1)
             cause = dead[0][0] if dead else ""
             packet = DiagnosticFeedbackPacket(
-                locked_anchor_ids=[key for key in anchor_map if key in covered],
-                uncovered_anchors_and_mechanisms={
-                    key: list(mechanisms) for key in anchor_map if key not in covered
-                },
-                failure_prescription=PRESCRIPTIONS.get(cause, "仅针对未覆盖锚点补齐并完整填写审计。"),
+                locked_anchor_ids=[key for key in anchor_map if key not in available],
+                uncovered_anchors_and_mechanisms=available,
+                accepted_false_premises=[row.logic.false_premise for row in valid],
+                failure_prescription=PRESCRIPTIONS.get(cause, "优先覆盖新锚点，再尝试尚未使用的机制，并完整填写审计。"),
             )
             self.feedback.append(packet.model_dump())
             if self.trace is not None:
@@ -412,9 +434,10 @@ class EpistemicGenerator:
         if not isinstance(context, str):
             raise ValueError("context must be a string")
         run = Run(self.client, self.config, claim, context)
+        locked_gaps = locked_claim_gaps(claim)
         data = run.call(
-            "decompose", prompts.DECOMPOSE, {}, decomposition_schema(),
-            self.config.temperature_decompose,
+            "decompose", prompts.DECOMPOSE, {"locked_unresolved_gaps": sorted(locked_gaps)},
+            decomposition_schema(locked_gaps), self.config.temperature_decompose,
         )
         if data is None:
             return run.result()
@@ -426,6 +449,9 @@ class EpistemicGenerator:
         if run.trace is not None:
             run.trace["unresolved_gaps"] = run.draft.unresolved_gaps
             run.trace["latent_scenarios"] = run.draft.latent_scenarios
+        if locked_gaps.intersection(run.draft.unresolved_gaps):
+            run.reject("decompose", "ERR_LOCKED_GAP", unresolved_gaps=run.draft.unresolved_gaps)
+            return run.result()
         scenarios = align_scenarios(run.draft)
         if isinstance(scenarios, str):
             run.reject("decompose", scenarios, run.draft.latent_scenarios,
@@ -434,7 +460,7 @@ class EpistemicGenerator:
         if run.draft.scope_check != "in_scope":
             return run.result()
         run.scenarios = scenarios
-        anchors = flatten_anchors(run.draft)
+        anchors = flatten_anchors(run.draft, claim)
         if not anchors:
             run.reject("decompose", "ERR_NO_ANCHORS")
             return run.result()

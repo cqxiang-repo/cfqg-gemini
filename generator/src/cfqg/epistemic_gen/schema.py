@@ -75,7 +75,7 @@ def require_nonempty_slot(definition: dict) -> dict:
     ]}
 
 
-def decomposition_schema() -> dict:
+def decomposition_schema(locked_gaps: frozenset[str] = frozenset()) -> dict:
     schema = Stage1ADraft.model_json_schema()
     properties = schema["properties"]
     definitions = schema["$defs"]
@@ -88,6 +88,8 @@ def decomposition_schema() -> dict:
         (holistic, {**script, "minItems": 1, "items": {"$ref": "#/$defs/NonemptyScriptScene"}}),
     ]
     scope = properties["scope_check"]
+    gap_schema = properties["unresolved_gaps"]
+    gap_choices = [gap for gap in gap_schema["items"]["enum"] if gap not in locked_gaps]
 
     def variant(reasons: list[str], gaps: int, scenarios: int, slots: dict, scenes: dict) -> dict:
         return {
@@ -95,14 +97,17 @@ def decomposition_schema() -> dict:
             "properties": {
                 **properties, "scope_check": {**scope, "enum": reasons},
                 "holistic_slots": slots, "script_scenes": scenes,
-                "unresolved_gaps": {**properties["unresolved_gaps"], "minItems": gaps, "maxItems": gaps},
+                "unresolved_gaps": {
+                    **gap_schema, "minItems": gaps, "maxItems": gaps,
+                    **({"items": {**gap_schema["items"], "enum": gap_choices}} if gap_choices else {}),
+                },
                 "latent_scenarios": {**properties["latent_scenarios"], "minItems": scenarios, "maxItems": scenarios},
             },
         }
 
     variants = [
         variant(["in_scope"], gaps, min(3, gaps + 1), slots, scenes)
-        for slots, scenes in anchor_cases for gaps in range(4)
+        for slots, scenes in anchor_cases for gaps in range(len(gap_choices) + 1)
     ]
     variants.append(variant(scope["enum"][1:], 0, 0, {"type": "null"}, {**script, "maxItems": 0}))
     return {"title": schema["title"], "$defs": definitions, "anyOf": variants}
@@ -144,6 +149,7 @@ class CandidateLogicDraft(StrictModel):
 class DiagnosticFeedbackPacket(StrictModel):
     locked_anchor_ids: list[str]
     uncovered_anchors_and_mechanisms: dict[str, list[MechanismType]]
+    accepted_false_premises: list[str]
     failure_prescription: str
 
 

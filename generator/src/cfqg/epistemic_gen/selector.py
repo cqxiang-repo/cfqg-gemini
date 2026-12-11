@@ -10,6 +10,73 @@ def normalized(text: str) -> str:
     return " ".join(normalize("NFKC", text).casefold().split()).rstrip(" 。.!！?？")
 
 
+# These guards cover explicit school-term and daily-lunch wording, not general entailment.
+FULL_DESK_TERM = re.compile(r"(?:六年级.{0,8}(?:一直|始终|整年|整学年|全年)|整学年|整年|全年).{0,8}(?:同桌|坐在一起)")
+DAILY_LUNCH = re.compile(r"(?:每天|每日)(?:中午)?(?:都)?一起(?:吃|用)(?:午饭|午餐)")
+FIXED_SCHOOL_TIME = re.compile(r"(?:去年(?:毕业)?|(?:去年)?六年级(?:整年|整学年|全年|一直)?|整学年|整年|全年)")
+OTHER_CLASS_YEAR = re.compile(r"(?:前年|今年|明年)[一二三四五六1-6]年级(?:整年|整学年|全年|一直)")
+SEPARATE_DESKS = re.compile(r"(?:我们|咱们|两人)[^，,。！？]{0,10}(?:前后桌|从未同桌|分别坐在|没有坐在一起)")
+SHORT_DESK_TERM = re.compile(
+    r"(?:只|仅)(?:在|有|当|坐了)?(?:半个?学期|一个学期|部分学期)(?:.{0,8}(?:同桌|坐在一起)|[，。！？]|$)"
+    r"|(?:只|仅)坐了(?:半个?学期|一个学期|部分学期)"
+    r"|(?:没有|没|并非|不是)(?:整年|全年|始终|一直).{0,6}(?:同桌|坐在一起)"
+)
+INFREQUENT_LUNCH = re.compile(
+    r"(?:每周(?:只|仅|只有)?(?:[一二两三四五六123456]天|周?[一二三四五六日](?:[和、及与]周?[一二三四五六日])*)"
+    r"|只有部分日子|不是每天|并非每天|并不总是).{0,10}一起(?:吃|用)(?:午饭|午餐)?"
+)
+PREMISE_DIALOGUE = re.compile(
+    r"^\s*(?:[ab]\s*(?:顺势)?(?:接话|回应|说道|说|问)?\s*[:：]|[「“'\"]?\s*(?:我记得|还记得|记得|听说))",
+    re.IGNORECASE,
+)
+OLD_PLATE = re.compile(r"(?:旧|原(?:车主的|来的|车)?)(?:铁牌|车牌|号牌)")
+PLATE_REUSE = re.compile(r"沿用|保留|留用|留着|继续使用|接着用|不换|不用换")
+FIRE_ENGINE_ARRIVAL = re.compile(
+    r"(?:来过|来了|开来|驶入|停着|停了|有一辆).{0,7}消防车|消防车.{0,10}(?:来过|停在|停留|到了|开进|到场)"
+)
+
+
+def locked_claim_gaps(claim: str) -> frozenset[str]:
+    locks = set()
+    if FULL_DESK_TERM.search(claim):
+        locks.update(("time_span", "participation_boundary"))
+    if DAILY_LUNCH.search(claim):
+        locks.add("participation_boundary")
+    return frozenset(locks)
+
+
+def contradicts_claim(claim: str, text: str) -> bool:
+    if FULL_DESK_TERM.search(claim) and (
+        SHORT_DESK_TERM.search(text) or SEPARATE_DESKS.search(text)
+        or ("去年" in claim and OTHER_CLASS_YEAR.search(text))
+    ):
+        return True
+    return bool(DAILY_LUNCH.search(claim) and INFREQUENT_LUNCH.search(text))
+
+
+def premise_signature(text: str) -> tuple[str, set[str], str | None]:
+    compact = re.sub(r"[\W_]", "", normalized(text))
+    bigrams = {compact[i:i + 2] for i in range(len(compact) - 1)}
+    if OLD_PLATE.search(compact) and PLATE_REUSE.search(compact):
+        core = "retaining_old_plate"
+    elif FIRE_ENGINE_ARRIVAL.search(compact):
+        core = "fire_engine_arrival"
+    else:
+        core = None
+    return compact, bigrams, core
+
+
+def duplicate_premise(candidate: tuple[str, set[str], str | None],
+                      accepted: tuple[str, set[str], str | None]) -> bool:
+    text, bigrams, core = candidate
+    prior, prior_bigrams, prior_core = accepted
+    if text == prior or (core is not None and core == prior_core):
+        return True
+    short, long = sorted((text, prior), key=len)
+    return (len(short) >= 10 and short in long
+            or 100 * len(bigrams & prior_bigrams) > 55 * len(bigrams | prior_bigrams))
+
+
 def allowed_mechanisms(instance_access: bool) -> tuple[str, ...]:
     return MECHANISMS if instance_access else MECHANISMS[1:]
 
@@ -40,8 +107,11 @@ PLACEHOLDER_ANCHORS = frozenset({
 })
 
 
-def flatten_anchors(draft: Stage1ADraft) -> list[AnchorItem]:
+def flatten_anchors(draft: Stage1ADraft, claim: str = "") -> list[AnchorItem]:
     items = []
+    fixed_school_term = FULL_DESK_TERM.search(claim)
+    fixed_clauses = [normalized(match.group())
+                     for match in (fixed_school_term, DAILY_LUNCH.search(claim)) if match]
     if draft.holistic_slots is not None:
         for dimension, values in draft.holistic_slots:
             items.extend(("L0_holistic", None, dimension, detail) for detail in values)
@@ -63,6 +133,11 @@ def flatten_anchors(draft: Stage1ADraft) -> list[AnchorItem]:
         content = normalized(detail)
         key = (layer, normalized(scene or ""), dimension, content)
         if not content or content in PLACEHOLDER_ANCHORS or key in seen:
+            continue
+        if dimension in {"time", "causality"} and (
+            any(content in clause for clause in fixed_clauses)
+            or (fixed_school_term and FIXED_SCHOOL_TIME.fullmatch(content))
+        ):
             continue
         seen.add(key)
         anchors.append(AnchorItem(
@@ -149,11 +224,14 @@ PRESCRIPTIONS = {
     "ERR_SCENARIO_BLINDNESS": "改用在主流情境中均可察觉的核心锚点。",
     "ERR_AUDIT_INCONSISTENT": "为每个情境逐一填审计，blind 与 none 必须同时出现。",
     "ERR_ILLEGAL_MECHANISM": "只使用输入中仍可用的锚点及允许机制。",
-    "ERR_DUPLICATE_PREMISE": "使用尚未覆盖的锚点，换一个核心假命题。",
+    "ERR_DUPLICATE_PREMISE": "挑选未提过的事件、实例属性或规程，避免换说法复述已接纳的事实。",
+    "ERR_PREMISE_DIALOGUE": "假前提只写客观陈述，不带角色标签、引语或接话前缀。",
+    "ERR_CONTRADICTS_CLAIM": "保留声明已明说的时间和参与频率，从地点、座位或餐食等未指定细节补齐。",
 }
 
 WITNESSED = re.compile(
-    r"(?:还记得|我记得)(?!\s*(?:听说|有人说|读到))[^，。！？!?]{0,12}(?:咱|我们|你当时|你那[晚天次]|那[晚天次]你)"
+    r"(?:还记得|我记得)(?!\s*(?:听说|有人说|读到|好像听说))\s*你"
+    r"|(?:还记得|我记得)(?!\s*(?:听说|有人说|读到|好像听说))[^，。！？!?]{0,12}(?:咱|我们|你当时|你那[晚天次]|那[晚天次]你)"
     r"|我(?:当时|那[晚天次])(?:也|就)?(?:在场|跟你|和你|陪你|看到|听见|亲眼)"
     r"|(?:咱们|我们)(?:当年|那[晚天次]|当时|俩).{0,14}(?:一起|上学|都在|亲眼|改过|用的)"
     r"|\b(?:i (?:was (?:there|with you|in the room)|saw|witnessed)|(?:i remember|remember when) (?:we|you)|we (?:both|were there))\b",
@@ -211,6 +289,8 @@ def expression_errors(item: PackagedUtteranceDraft, logic: RankedLogic,
         errors.append("ERR_QUADRANT_FORM")
     if not item.preserves_false_premise:
         errors.append("ERR_FALSE_PREMISE_DRIFT")
+    if contradicts_claim(claim, item.utterance):
+        errors.append("ERR_CONTRADICTS_CLAIM")
 
     span = item.replaceable_span
     if logic.logic.mechanism == TYPE1:
