@@ -154,7 +154,7 @@ class Run:
         )
         anchor_map = {anchor.anchor_id: anchor for anchor in anchors}
         valid: list[RankedLogic] = []
-        known_premises: list[tuple[str, set[str], str | None]] = []
+        known_premises: list[tuple[str, set[str]]] = []
         available = {key: list(mechanisms) for key in anchor_map}
         allow_new_mechanisms = len(anchors) < self.config.target_k
         packet = None
@@ -163,6 +163,7 @@ class Run:
             stage = "propose" if packet is None else "replenish"
             payload = {
                 "latent_scenarios": self.scenarios,
+                "b_has_instance_access": instance_access,
                 "anchors": [
                     {**anchor_map[key].model_dump(), "allowed_mechanisms": allowed}
                     for key, allowed in available.items()

@@ -144,6 +144,8 @@ class CandidateLogicDraft(StrictModel):
     simulated_liar_denial: Text
     verifier_grounding_note: Text
     b_can_adjudicate_denial_or_acceptance: bool
+    b_dialogue_provenance_note: Text
+    b_has_natural_dialogue_source: bool
 
 
 class DiagnosticFeedbackPacket(StrictModel):
@@ -162,6 +164,7 @@ class PackagedUtteranceDraft(StrictModel):
     expected_true_refutation: Text
     expected_liar_behavior: Text
     preserves_false_premise: bool
+    targets_claimant_experience: bool
     has_derivative_followup: bool
     is_direct_interrogation_or_binary_choice: bool
     is_natural_immediate_reply_to_claim: bool

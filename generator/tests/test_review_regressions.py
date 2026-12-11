@@ -7,7 +7,7 @@ from unittest.mock import patch
 from cfqg.epistemic_gen import EpistemicGenerator, GeneratorConfig, LLMError, LLMResponse, UsageDetails
 from cfqg.epistemic_gen.cli import main
 from cfqg.epistemic_gen.schema import TYPE1, TYPE2, TYPE3, decomposition_schema, logic_proposal_schema, packaging_schema
-from cfqg.epistemic_gen.selector import normalized
+from cfqg.epistemic_gen.selector import PRESCRIPTIONS, contradicts_claim, locked_claim_gaps, normalized
 
 from test_epistemic_gen import ScriptedClient, decomposition, expression, logic, packaged
 
@@ -93,6 +93,86 @@ class ReviewRegressions(unittest.TestCase):
                     if "是多少" in utterance or "还是" in utterance:
                         self.assertTrue(result.diagnostics["expression_signal_counts"])
 
+    def test_explicit_time_and_frequency_guards_are_domain_independent(self):
+        claim = "去年我们每天一起排练。"
+        self.assertEqual(locked_claim_gaps(claim), {"time_span", "participation_boundary"})
+        self.assertTrue(contradicts_claim(claim, "我们每周二和周四一起排练。"))
+        self.assertFalse(contradicts_claim(claim, "我们每周两天一起做准备。"))
+        self.assertTrue(contradicts_claim("我一直用同一个方法。", "我并非一直用同一个方法。"))
+
+    def test_provenance_rejection_drives_replenishment(self):
+        def replenish(request):
+            self.assertIs(request["payload"]["b_has_instance_access"], False)
+            feedback = request["payload"]["feedback"]
+            self.assertEqual(feedback["failure_prescription"], PRESCRIPTIONS["ERR_IMPLAUSIBLE_PROVENANCE"])
+            self.assertEqual(feedback["accepted_false_premises"], [])
+            return {"proposals": [logic()]}
+
+        result = self.execute(
+            ("decompose", decomposition()),
+            ("propose", {"proposals": [logic(
+                b_dialogue_provenance_note="B 需要事后调查才知道。",
+                b_has_natural_dialogue_source=False,
+            )]}),
+            ("replenish", replenish),
+            ("package", packaged),
+            target_k=1,
+        )
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(result.diagnostics["execution_errors"], [])
+        self.assertEqual(result.diagnostics["dead_reason_counts"], {"ERR_IMPLAUSIBLE_PROVENANCE": 1})
+        first_round = result.trace["proposal_rounds"][0]
+        self.assertEqual(first_round["accepted_proposals"], [])
+        self.assertEqual(first_round["rejected_proposals"][0]["code"], "ERR_IMPLAUSIBLE_PROVENANCE")
+
+    def test_detached_target_triggers_expression_repair(self):
+        detached = "听说有些人以前遇到过类似情况。"
+        repaired = "我朋友也遇到过这种变化，你当时是不是因此多等了一会儿？"
+
+        def repair(request):
+            pending, = request["payload"]["candidates"]
+            self.assertEqual(pending["errors"], ["ERR_DETACHED_TARGET"])
+            self.assertEqual(pending["previous_utterance"], detached)
+            self.assertIn("ERR_DETACHED_TARGET", request["system"])
+            return packaged(request, utterance=repaired, pragmatic_quadrant="Q4_hedged_followup")
+
+        result = self.execute(
+            ("decompose", decomposition()),
+            ("propose", {"proposals": [logic(false_premise="办理时等待时间延长")]}),
+            ("package", lambda request: packaged(request, utterance=detached, targets_claimant_experience=False)),
+            ("repair", repair),
+            target_k=1,
+        )
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(result.cards[0].utterance, repaired)
+        self.assertEqual(result.diagnostics["dead_reason_counts"], {"ERR_DETACHED_TARGET": 1})
+
+    def test_memory_stance_distinguishes_direct_recall_from_other_sources(self):
+        options = (
+            ("我记得那晚整个区域都停了。", True),
+            ("我记得你当时办手续时遇到过这个问题。", True),
+            ("我印象里那晚整个区域都停了。", True),
+            ("我记得我朋友之前办这项手续时遇到过类似问题。", False),
+            ("我记得那次，我朋友也遇到过类似问题。", False),
+            ("我记得以前我自己也遇到过类似问题。", False),
+            ("我记得看新闻说那晚有过这种变化。", False),
+            ("听说那晚有过这种变化。", False),
+        )
+        for utterance, blocked in options:
+            with self.subTest(utterance=utterance):
+                result = self.execute(
+                    ("decompose", decomposition(access=False)),
+                    ("propose", {"proposals": [logic()]}),
+                    ("package", lambda request: packaged(request, utterance=utterance)),
+                    target_k=1, max_expression_repairs=0,
+                )
+                if blocked:
+                    self.assertEqual(result.status, "no_valid_candidate")
+                    self.assertEqual(result.diagnostics["dead_reason_counts"], {"ERR_STANCE_VIOLATION": 1})
+                else:
+                    self.assertEqual(result.status, "ok")
+                    self.assertEqual(result.cards[0].utterance, utterance)
+
     def test_packaging_contract_requires_semantic_flags_in_all_variants(self):
         schema = packaging_schema({"P1": TYPE1, "P2": TYPE2}, instance_access=True)
         for variant in schema["properties"]["utterances"]["items"]["anyOf"]:
@@ -100,7 +180,7 @@ class ReviewRegressions(unittest.TestCase):
             first_boolean = next(name for name in properties if variant["properties"][name].get("type") == "boolean")
             for explanation in ("expected_true_refutation", "expected_liar_behavior"):
                 self.assertLess(properties.index(explanation), properties.index(first_boolean))
-            for name in ("preserves_false_premise", "has_derivative_followup"):
+            for name in ("preserves_false_premise", "has_derivative_followup", "targets_claimant_experience"):
                 self.assertIn(name, variant["required"])
                 self.assertEqual(variant["properties"][name]["type"], "boolean")
 
@@ -117,13 +197,21 @@ class ReviewRegressions(unittest.TestCase):
                 self.assertTrue(properties["script_scenes"]["items"]["$ref"].endswith("/NonemptyScriptScene"))
         for count in (1, 2, 3):
             propose = logic_proposal_schema((TYPE2, TYPE3), count, limit=10)
-            properties = propose["$defs"]["RoutedCandidate"]["properties"]
+            routed = propose["$defs"]["RoutedCandidate"]
+            properties = routed["properties"]
             self.assertEqual(properties["mechanism"]["enum"], [TYPE2, TYPE3])
+            for name, value_type in (
+                ("b_dialogue_provenance_note", "string"),
+                ("b_has_natural_dialogue_source", "boolean"),
+            ):
+                self.assertIn(name, routed["required"])
+                self.assertEqual(properties[name]["type"], value_type)
             names = list(properties)
             for explanation, verdict in (
                 ("outsider_plausibility_note", "outsider_can_falsify_from_commonsense"),
                 ("simulated_liar_denial", "b_can_adjudicate_denial_or_acceptance"),
                 ("verifier_grounding_note", "b_can_adjudicate_denial_or_acceptance"),
+                ("b_dialogue_provenance_note", "b_has_natural_dialogue_source"),
             ):
                 self.assertLess(names.index(explanation), names.index(verdict))
             audits = properties["scenario_audits"]

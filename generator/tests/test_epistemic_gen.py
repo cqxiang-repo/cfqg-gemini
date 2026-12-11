@@ -38,6 +38,8 @@ def logic(anchor="A1", mechanism=TYPE2, statuses=("strong",), **overrides):
         "outsider_can_falsify_from_commonsense": False, "outsider_plausibility_note": "听上去像常见误读",
         "simulated_liar_denial": "不是这样，是另一种情况",
         "b_can_adjudicate_denial_or_acceptance": True, "verifier_grounding_note": "对照可核验的基准",
+        "b_dialogue_provenance_note": "B 可以在当场结合已有信息核验这个细节。",
+        "b_has_natural_dialogue_source": True,
         **overrides,
     }
 
@@ -52,6 +54,7 @@ def expression(row, utterance=None, **overrides):
         "expected_liar_behavior": "可能顺势附和或回避",
         "is_direct_interrogation_or_binary_choice": False, "is_natural_immediate_reply_to_claim": True,
         "single_false_point_only": True, "preserves_false_premise": True, "matches_claim_language": True,
+        "targets_claimant_experience": True,
         "has_derivative_followup": overrides.get("pragmatic_quadrant", "").endswith("_followup"),
         **overrides,
     }

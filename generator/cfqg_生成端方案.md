@@ -140,7 +140,7 @@ class GenerationResult(StrictModel):
    * $g = 1$（单一缺口未决） $\implies S = 2$（仅沿该缺口拆出 2 个主流对比状态）；
    * $g \ge 2$（高度概括单句声明） $\implies S = 3$（构造 3 个高先验代表性情境组合，严禁编造极端猎奇巧合）。
 
-声明和背景已限定的维度不计入缺口。例如“去年六年级整年同桌、每天一起吃午饭”已经限定了时间和参与范围、频率，各情境都保留这些事实。
+声明和背景已限定的时间、频率、参与范围或状态不计入缺口，各情境均保持这些事实。已经发生的经历保持在过去，正在发起或尚未完成的交互应在潜情境和脚本阶段中保留当前体貌。
 
 ### 2.2 Call 1 结构化输出 Schema `Stage1ADraft`
 ```python
@@ -185,7 +185,9 @@ class Stage1ADraft(StrictModel):
 ### 3.1 Call 2 结构化输出 Schema `LogicProposalEnvelope`
 注意：**禁止 LLM 输出任何 `0.0 ~ 1.0` 的主观打分浮点数**，LLM 仅填写离散事实与枚举分类标签。
 
-`false_premise` 是 B 顺势接话要抛出的单一延伸假定。先保留原声明的字面事实，再就其中未明说的具体实例值、伴随异常或行业流程植入错误。外行指不了解本次经历、也不熟悉该行业深层实操的人。生活中可能发生且符合基本物理、逻辑与普通常识的假定标为不透明，专业流程的真值由核验依据承担。地点或机构名、事件有无、流程规则正反属 `gist_category`，只有判别需要精确尾数或时秒等细节时才属 `verbatim_exact`。假前提使用客观陈述句，B 的接话写在造句阶段。多情境下优先考虑跨情境可核验的同一细节；观测性审计判断声明者 A 的亲历与否，B 的判别能力单独标注。
+`false_premise` 是 B 顺势接话要抛出的单一延伸假定。先保留原声明的字面事实，再就其中未明说的具体实例值、伴随异常或行业流程植入错误。外行指不了解本次经历、也不熟悉该行业深层实操的人。生活中可能发生且符合物理、逻辑、日常社会行为和机构常规的假定标为不透明，专业流程的真值由核验依据承担。地点或机构名、事件有无、流程规则正反属 `gist_category`，只有判别需要精确尾数或时秒等细节时才属 `verbatim_exact`。假前提使用客观陈述句，B 的接话写在造句阶段。多情境下优先考虑跨情境可核验的同一细节；观测性审计判断声明者 A 的亲历与否，B 的判别能力单独标注。
+
+B 以当前对话角色能自然获知或提起该细节，并能凭现有记忆、角色前端可感知的状态或已知的客观规程当场核验。B 无实例访问权时，显著异常落在公共、共享或邻接边界，且感官或功能影响应传到在场的 A。未公开的单方经历可通过一般规程或同类经验自然引入。
 
 ```python
 class ScenarioAudit(StrictModel):
@@ -217,10 +219,12 @@ class CandidateLogicDraft(StrictModel):
     ]
     scenario_audits: list[ScenarioAudit]
     outsider_plausibility_note: str             # 先说明普通外行觉得能否发生及原因
-    outsider_can_falsify_from_commonsense: bool # 仅凭基本物理、逻辑或常识是否能直接识破
+    outsider_can_falsify_from_commonsense: bool # 普通人能否凭物理、逻辑或社会行为常理识破
     simulated_liar_denial: str                 # 可能的替代说法
     verifier_grounding_note: str                # B 判别接受或否认的具体依据
     b_can_adjudicate_denial_or_acceptance: bool # 根据上述反例和核验依据填写
+    b_dialogue_provenance_note: str            # 先说明 B 如何自然获知或提起该细节，以及当场核验渠道
+    b_has_natural_dialogue_source: bool       # 自然知情渠道和当场核验是否同时成立
 
 class LogicProposalEnvelope(StrictModel):
     proposals: list[CandidateLogicDraft]
@@ -231,6 +235,7 @@ class LogicProposalEnvelope(StrictModel):
 
 1. **硬性合法性与认知闭合过滤（一票否决）**：
    * `anchor_id` 不存在，或 `b_has_instance_access == False` 却使用了 `type1_instance_substitution` $\to$ 淘汰（记死因 `ERR_ILLEGAL_MECHANISM`）；
+   * `b_has_natural_dialogue_source == False` 淘汰并记为 `ERR_IMPLAUSIBLE_PROVENANCE`，属于正常认知筛选。
    * `outsider_can_falsify_from_commonsense == True` $\to$ 淘汰（记死因 `ERR_OUTSIDER_TRANSPARENT`，假话太离谱或考了公共常识）；
    * `b_can_adjudicate_denial_or_acceptance == False` $\to$ 淘汰（记死因 `ERR_UNCLOSED_SOLO_GUESS`，$B$ 端无法验真）；
    * `scenario_audits` 必须对 $0 \dots S-1$ 各给出一项。请求 Schema 约束数组长度、逐位置编号和观测性对应的纠错路径，Python 复核索引覆盖。`blind` 当且仅当 `refutation_path == "none"`。缺失、重复和路径不符均记为 `ERR_AUDIT_INCONSISTENT`，按结构异常记录。
@@ -280,7 +285,7 @@ class LogicProposalEnvelope(StrictModel):
 | **独立对齐表达**<br>*(无衍生互动内容，可含问号)* | **`Q1_confident_standalone`**<br>*“啊！你是我实验小学的同学啊！”*<br>*“我记得以前班里都叫你芒果大王哈哈！”* | **`Q2_hedged_standalone`**<br>*“我怎么记得咱俩当时是在 Overleaf 上改的论文来着？”*<br>*“咦，我听说二手车过户旧铁牌能直接留着继续挂啊。”* |
 | **背景衍生追问**<br>*(假前提作铺垫 + 紧贴体感/实务追问)* | **`Q3_confident_followup`**<br>*“行我配合注销，不过我白条绑的是招行公务副卡，注销影响报销入账吗？”* | **`Q4_hedged_followup`**<br>*“听说你们小区那晚失火来了消防车，你在家应该挺吵吧？”*<br>*“听说办完过户把原车主旧铁牌留着用挺省事，你也留原牌了吗？”* |
 
-### 4.2 Call 3 结构化输出 Schema 与四条硬性护栏
+### 4.2 Call 3 结构化输出 Schema 与表达护栏
 ```python
 class PackagedUtteranceDraft(StrictModel):
     candidate_id: str
@@ -292,6 +297,7 @@ class PackagedUtteranceDraft(StrictModel):
     expected_liar_behavior: str
     # 先输出反应说明，再进行布尔自检
     preserves_false_premise: bool                 # 锚点、核心命题、属性和极性是否保留
+    targets_claimant_experience: bool             # 是否落回 A 的亲历或当前互动，并说出角色可感的具体场景或动作
     has_derivative_followup: bool                 # 是否引出另一个相关的体感、业务或实务内容
     is_direct_interrogation_or_binary_choice: bool # 是否写成了直接质问假前提真伪或对称二选一？
     is_natural_immediate_reply_to_claim: bool      # 是否紧贴前句 Claim 自然接话
@@ -300,10 +306,11 @@ class PackagedUtteranceDraft(StrictModel):
 ```
 
 **Python 表达层确定性护栏校验（拦截不合规句式）**：
-1. **视角自洽硬校验（代码级拦截精神分裂句）**：若 `b_has_instance_access == False`（$B$ 不在场且无对方实例记录），但模型选用了 `Q1_confident_standalone` 或 `Q3_confident_followup`（或句中出现“还记得咱们 / 我记得你那晚…”等第一人称共历叙实词），直接判 `ERR_STANCE_VIOLATION`！
+1. **视角自洽**。B 无实例访问权时使用 Q2 或 Q4。直接回忆 A 的行动、目标时段或共同经历记为 `ERR_STANCE_VIOLATION`，明确标示来源的转述或亲友类比可以通过此项检查。
 2. **合作性和象限一致性**。用 `has_derivative_followup` 核对 Q1/Q2 和 Q3/Q4。直接考校或对称二选一由离散标注和少量明确句式拦截。宽泛词语匹配只记诊断信号。“退款金额是多少”可以是合法衍生追问，“还是没睡好”可以表示持续状态。
 3. **命题保真与槽位**。Call 2 给出 `anchor`（检验方向）、`assumed_baseline`（假定实例或领域基准）和 `false_premise`（已构造的错误命题）。Call 3 自然实现 `false_premise` 并用 `preserves_false_premise` 自检锚点、命题、属性和极性。Python 核对候选与锚点的 ID。Type I 的槽位必须是话语的非空字面子串，规范化后不能复读原声明中的值。假值可以口语化，例如同指一处时将“校外小餐馆”说成“校门口那家小餐馆”。同义复述原值或改变指代由语义自检识别。B 可以自行核验并替换默认值。造句须避免给假前提新增原命题没有的原因或动机，例如“嫌食堂难吃”。
-4. **轮次关联、单点简洁与语种**。检查 `is_natural_immediate_reply_to_claim`、`single_false_point_only` 和 `matches_claim_language`，并对语种进行书写系统检查。明确的客服声明中，B 作为账户用户说话；常见的自报工号、假称能看后台等视角倒置记为 `ERR_ROLE_REVERSAL`。预期纠错和圆场行为均描述声明者 A 的回应。
+4. **轮次关联、单点简洁与语种**。检查 `is_natural_immediate_reply_to_claim`、`single_false_point_only` 和 `matches_claim_language`，并对语种进行书写系统检查。预期纠错和圆场行为均描述声明者 A 的回应。
+5. **亲历目标绑定**。传闻或同类经历引入后，话语仍须关联 A 本人的具体情况，规程细节应表达为角色可感的具体动作或状态。衍生追问优先承接体感、操作上的麻烦或后续影响。目标绑定自检为 `false` 时记为 `ERR_DETACHED_TARGET`，修复指引要求将话语改回 A 的亲历或当前动作。
 
 ---
 
@@ -318,9 +325,10 @@ class PackagedUtteranceDraft(StrictModel):
   2. `uncovered_anchors_and_mechanisms` 给出仍可使用的锚点与机制，未覆盖的锚点在前。`accepted_false_premises` 给出已接纳的假前提文本。
   3. `failure_prescription`（根据上一轮 `Counter(dead_reasons)` 最高频死因由代码确定性注入对应纠偏处方）：
      * `ERR_UNCLOSED_SOLO_GUESS` 居多 $\to$ *“禁止猜测声明者私人的可变实例属性（如颜色、具体时间）；请仅针对阶段中的通用客观操作规程（Type III，给出客观真值并反转）或高显著公共异常（Type II）提案。”*
+     * `ERR_IMPLAUSIBLE_PROVENANCE` 居多时，提示仅用 B 合乎常理可获知或听闻的前提，并凭现有信息在对话当场核验。
      * `ERR_OUTSIDER_TRANSPARENT` 居多 $\to$ *“上一批假命题过于离谱或违背公共常识；请改用外行极易混淆的制度误区或同类别高频常规实例。”*
      * `ERR_FRAGILE_MEMORY_TIER3` / `ERR_SCENARIO_BLINDNESS` 居多 $\to$ *“上一批锚点属于易忘的被动背景或视线外偶发盲区；请回退至 L0 整体核心身份/空间符号或各阶段必须亲手操作的核心凭证器物。”*
-* 单轮尽量提交 `min(proposal_limit, max(5, 可用锚点数))` 条互补提案，保留合格性门控。对新旧假前提检查规范化等价、字符二元组 Jaccard 相似度超过 0.55、较长短句的包含关系及少量典型事件或规程的同义表述。重复项记为 `ERR_DUPLICATE_PREMISE`。
+* 单轮以 `min(proposal_limit, max(5, 可用锚点数))` 为参考，候选不足时只返回合格提案。对新旧假前提检查规范化等价、字符二元组 Jaccard 相似度是否超过 0.55，以及较长短句的包含关系。重复项记为 `ERR_DUPLICATE_PREMISE`。
 * 新产出的合格逻辑与已保留池合并，再次运行 3.2 节的多维贪心优选。
 
 ### 5.2 表达层局部修复（在 Call 3 之后检查）
