@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from . import prompts
 from .llm import LLMClient, LLMError, LLMResponse, token_count
 from .schema import (
-    TYPE1, CandidateLogicDraft, ChallengeCard, DiagnosticFeedbackPacket, Draft,
+    TYPE1, AnchorItem, CandidateLogicDraft, ChallengeCard, DiagnosticFeedbackPacket, Draft,
     GenerationResult, GeneratorConfig, PackagedUtteranceDraft, Stage1ADraft,
     decomposition_schema, logic_proposal_schema, packaging_schema,
 )
@@ -55,6 +55,7 @@ class Run:
         self.trace = {
             "run_config": config.model_dump(),
             "prompt_version": prompts.VERSION,
+            "decomposition_attempts": [],
             "stage1_draft": None,
             "unresolved_gaps": [],
             "latent_scenarios": [],
@@ -145,6 +146,58 @@ class Run:
         if len(items) > limit:
             self.reject(stage, "ERR_BATCH_LIMIT", limit=limit, returned=len(items))
         return items
+
+    def decompose(self) -> list[AnchorItem] | None:
+        locked_gaps = locked_claim_gaps(self.source["claim"])
+        schema = decomposition_schema(locked_gaps)
+        error_start = len(self.execution_errors)
+        for temperature in (self.config.temperature_decompose, 0.0):
+            rejected_start = len(self.rejections)
+            anchors = self.decompose_once(locked_gaps, schema, temperature)
+            if self.trace is not None:
+                self.trace["decomposition_attempts"].append({
+                    "call_index": len(self.calls), "temperature": temperature, "accepted": anchors is not None,
+                    "raw_draft": self.trace["stage1_draft"], "rejections": self.rejections[rejected_start:],
+                })
+            if anchors is not None:
+                for error in self.execution_errors[error_start:]:
+                    error["recovered"] = True
+                return anchors
+            if self.remaining < 3:
+                break
+        return None
+
+    def decompose_once(self, locked_gaps: frozenset[str], schema: dict, temperature: float) -> list[AnchorItem] | None:
+        data = self.call(
+            "decompose", prompts.DECOMPOSE, {"locked_unresolved_gaps": sorted(locked_gaps)}, schema, temperature,
+        )
+        if self.trace is not None:
+            self.trace.update(stage1_draft=data, unresolved_gaps=[], latent_scenarios=[])
+        self.draft = self.validate("decompose", Stage1ADraft, data) if data is not None else None
+        if self.draft is None:
+            return None
+        if self.trace is not None:
+            self.trace["unresolved_gaps"] = self.draft.unresolved_gaps
+            self.trace["latent_scenarios"] = self.draft.latent_scenarios
+        if locked_gaps.intersection(self.draft.unresolved_gaps):
+            self.reject("decompose", "ERR_LOCKED_GAP", unresolved_gaps=self.draft.unresolved_gaps)
+            return None
+        scenarios = align_scenarios(self.draft)
+        if isinstance(scenarios, str):
+            self.reject("decompose", scenarios, self.draft.latent_scenarios,
+                        unresolved_gaps=self.draft.unresolved_gaps, scenario_count=len(self.draft.latent_scenarios))
+            return None
+        if self.draft.scope_check != "in_scope":
+            return []
+
+        anchors = flatten_anchors(self.draft, self.source["claim"])
+        if not anchors:
+            self.reject("decompose", "ERR_NO_ANCHORS")
+            return None
+        self.scenarios = scenarios
+        if self.trace is not None:
+            self.trace["flattened_anchors"] = [anchor.model_dump() for anchor in anchors]
+        return anchors
 
     def propose(self, anchors, instance_access: bool) -> list[RankedLogic]:
         mechanisms = allowed_mechanisms(instance_access)
@@ -304,7 +357,7 @@ class Run:
             rejected_start = len(self.rejections)
             items = self.batch(
                 stage, prompts.PACKAGE if attempt == 0 else prompts.REPAIR,
-                {"b_has_instance_access": instance_access, "latent_scenarios": self.scenarios, "candidates": candidates},
+                {"b_has_instance_access": instance_access, "candidates": candidates},
                 "utterances", packaging_schema(
                     {key: row.logic.mechanism for key, row in pending.items()}, instance_access,
                 ), len(pending), self.config.temperature_package,
@@ -378,7 +431,11 @@ class Run:
 
     def result(self, cards: list[ChallengeCard] | None = None) -> GenerationResult:
         scope = self.draft.scope_check if self.draft else "in_scope"
-        failed_stage = self.execution_errors[-1]["stage"] if self.execution_errors and not cards else None
+        failed_stage = None
+        if not cards:
+            failed_stage = next((
+                error["stage"] for error in reversed(self.execution_errors) if not error.get("recovered")
+            ), None)
         if cards:
             status = "ok"
         elif failed_stage:
@@ -448,38 +505,9 @@ class EpistemicGenerator:
         if not isinstance(context, str):
             raise ValueError("context must be a string")
         run = Run(self.client, self.config, claim, context)
-        locked_gaps = locked_claim_gaps(claim)
-        data = run.call(
-            "decompose", prompts.DECOMPOSE, {"locked_unresolved_gaps": sorted(locked_gaps)},
-            decomposition_schema(locked_gaps), self.config.temperature_decompose,
-        )
-        if data is None:
-            return run.result()
-        if run.trace is not None:
-            run.trace["stage1_draft"] = data
-        run.draft = run.validate("decompose", Stage1ADraft, data)
-        if run.draft is None:
-            return run.result()
-        if run.trace is not None:
-            run.trace["unresolved_gaps"] = run.draft.unresolved_gaps
-            run.trace["latent_scenarios"] = run.draft.latent_scenarios
-        if locked_gaps.intersection(run.draft.unresolved_gaps):
-            run.reject("decompose", "ERR_LOCKED_GAP", unresolved_gaps=run.draft.unresolved_gaps)
-            return run.result()
-        scenarios = align_scenarios(run.draft)
-        if isinstance(scenarios, str):
-            run.reject("decompose", scenarios, run.draft.latent_scenarios,
-                       unresolved_gaps=run.draft.unresolved_gaps, scenario_count=len(run.draft.latent_scenarios))
-            return run.result()
-        if run.draft.scope_check != "in_scope":
-            return run.result()
-        run.scenarios = scenarios
-        anchors = flatten_anchors(run.draft, claim)
+        anchors = run.decompose()
         if not anchors:
-            run.reject("decompose", "ERR_NO_ANCHORS")
             return run.result()
-        if run.trace is not None:
-            run.trace["flattened_anchors"] = [anchor.model_dump() for anchor in anchors]
 
         instance_access = run.draft.b_has_instance_access
         valid = run.propose(anchors, instance_access)

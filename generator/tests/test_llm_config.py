@@ -68,7 +68,8 @@ class ChatCompletionsTests(unittest.TestCase):
         client = Mock()
         client.complete.return_value = LLMResponse(json.dumps({
             "scope_check": "pure_negated_claim", "scope_explanation": "纯否定",
-            "b_has_instance_access": False, "b_access_reason": "不适用", "unresolved_gaps": [],
+            "b_has_instance_access": False, "b_access_reason": "不适用",
+            "claim_aspect": "completed_past", "unresolved_gaps": [],
             "latent_scenarios": [], "holistic_slots": None, "script_scenes": [],
         }), total_tokens=16)
         output = io.StringIO()

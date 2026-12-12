@@ -12,6 +12,7 @@ OutOfScopeReason = Literal[
     "in_scope", "pure_subjective_opinion", "pure_future_commitment",
     "pure_public_commonsense", "pure_negated_claim",
 ]
+ClaimAspect = Literal["completed_past", "ongoing_present"]
 PragmaticQuadrant = Literal[
     "Q1_confident_standalone", "Q2_hedged_standalone",
     "Q3_confident_followup", "Q4_hedged_followup",
@@ -62,6 +63,7 @@ class Stage1ADraft(StrictModel):
     scope_explanation: Text
     b_has_instance_access: bool
     b_access_reason: Text
+    claim_aspect: ClaimAspect
     unresolved_gaps: list[Literal["time_span", "participation_boundary", "sensory_state"]] = Field(max_length=3)
     latent_scenarios: list[ScenarioText] = Field(max_length=3)
     holistic_slots: HolisticSlotsDraft | None
@@ -89,28 +91,39 @@ def decomposition_schema(locked_gaps: frozenset[str] = frozenset()) -> dict:
         (holistic, {**script, "minItems": 1, "items": {"$ref": "#/$defs/NonemptyScriptScene"}}),
     ]
     scope = properties["scope_check"]
+    aspect = properties["claim_aspect"]
     gap_schema = properties["unresolved_gaps"]
-    gap_choices = [gap for gap in gap_schema["items"]["enum"] if gap not in locked_gaps]
+    gap_items = gap_schema["items"]
+    available_gaps = [gap for gap in gap_items["enum"] if gap not in locked_gaps]
 
-    def variant(reasons: list[str], gaps: int, scenarios: int, slots: dict, scenes: dict) -> dict:
+    def variant(reasons: list[str], aspects: list[str], gap_choices: list[str], gaps: int,
+                scenarios: int, slots: dict, scenes: dict) -> dict:
         return {
             "type": "object", "required": schema["required"], "additionalProperties": False,
             "properties": {
                 **properties, "scope_check": {**scope, "enum": reasons},
+                "claim_aspect": {**aspect, "enum": aspects},
                 "holistic_slots": slots, "script_scenes": scenes,
                 "unresolved_gaps": {
                     **gap_schema, "minItems": gaps, "maxItems": gaps,
-                    **({"items": {**gap_schema["items"], "enum": gap_choices}} if gap_choices else {}),
+                    "items": {**gap_items, "enum": gap_choices} if gap_choices else {"type": "string"},
                 },
                 "latent_scenarios": {**properties["latent_scenarios"], "minItems": scenarios, "maxItems": scenarios},
             },
         }
 
+    aspect_gap_choices = {
+        "completed_past": available_gaps,
+        "ongoing_present": [gap for gap in available_gaps if gap != "time_span"],
+    }
     variants = [
-        variant(["in_scope"], gaps, min(3, gaps + 1), slots, scenes)
+        variant(["in_scope"], [value], gap_choices, gaps, min(3, gaps + 1), slots, scenes)
+        for value, gap_choices in aspect_gap_choices.items()
         for slots, scenes in anchor_cases for gaps in range(len(gap_choices) + 1)
     ]
-    variants.append(variant(scope["enum"][1:], 0, 0, {"type": "null"}, {**script, "maxItems": 0}))
+    variants.append(variant(
+        scope["enum"][1:], aspect["enum"], available_gaps, 0, 0, {"type": "null"}, {**script, "maxItems": 0},
+    ))
     return {"title": schema["title"], "$defs": definitions, "anyOf": variants}
 
 
@@ -167,6 +180,8 @@ class PackagedUtteranceDraft(StrictModel):
     replaceable_span: str | None
     expected_true_refutation: Text
     expected_liar_behavior: Text
+    b_premise_attitude: Literal["presupposes_as_fact", "negates_or_questions_premise"]
+    true_claimant_stance: Literal["corrects_or_denies_b", "agrees_with_b"]
     preserves_false_premise: bool
     has_derivative_followup: bool
     is_direct_interrogation_or_binary_choice: bool

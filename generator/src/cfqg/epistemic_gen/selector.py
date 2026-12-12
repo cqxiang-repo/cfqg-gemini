@@ -140,6 +140,8 @@ def align_scenarios(draft: Stage1ADraft) -> list[str] | str:
     if draft.holistic_slots is None:
         return "ERR_SCOPE_STRUCTURE"
     gaps = set(draft.unresolved_gaps)
+    if draft.claim_aspect == "ongoing_present" and "time_span" in gaps:
+        return "ERR_LOCKED_GAP"
     if len(gaps) != len(draft.unresolved_gaps):
         return "ERR_DUPLICATE_GAP"
     if len(draft.latent_scenarios) != min(3, 1 + len(gaps)):
@@ -371,7 +373,11 @@ def expression_errors(item: PackagedUtteranceDraft, logic: RankedLogic,
         errors.append("ERR_INTERROGATIVE_TONE")
     if item.pragmatic_quadrant.endswith("_followup") != item.has_derivative_followup:
         errors.append("ERR_QUADRANT_FORM")
-    if not item.preserves_false_premise:
+    if (
+        not item.preserves_false_premise
+        or item.b_premise_attitude != "presupposes_as_fact"
+        or item.true_claimant_stance != "corrects_or_denies_b"
+    ):
         errors.append("ERR_FALSE_PREMISE_DRIFT")
     if contradicts_claim(claim, item.utterance):
         errors.append("ERR_CONTRADICTS_CLAIM")

@@ -156,25 +156,31 @@ class HolisticSlotsDraft(StrictModel):
     protagonist: list[str] = Field(max_length=3)
     causality: list[str] = Field(max_length=2)
 
+ClaimAspect = Literal["completed_past", "ongoing_present"]
+ScenarioText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
 class Stage1ADraft(StrictModel):
     scope_check: OutOfScopeReason
     scope_explanation: str
     b_has_instance_access: bool     # 条件当事人判准，B 能否以自身经历、关系或账户状态核验相关具体事实
     b_access_reason: str
+    claim_aspect: ClaimAspect
     unresolved_gaps: list[Literal["time_span", "participation_boundary", "sensory_state"]]
-    latent_scenarios: list[str] = Field(max_length=3)
+    latent_scenarios: list[ScenarioText] = Field(max_length=3)
     holistic_slots: HolisticSlotsDraft | None
     script_scenes: list[ScriptSceneDraft] = Field(max_length=3)
 ```
 
 ### 2.3 Python 确定性处理逻辑（门控、校验与锚点展平）
-1. **作用域短路**。已发生的可检验亲历声明在范围内，即使 B 没有访问权。超出作用域的有效草稿使用空缺口、空情境、空脚本和 `null` 整体锚点，返回 `out_of_scope`（仅消耗 1 次调用）。
-2. **情境结构校验**。范围内草稿的情境数为 $S = \min(3, 1 + g)$，其中 $g$ 是不同的未决缺口数。请求 Schema 用条件分支约束相应数组长度，单条情境最多 200 字符。本地另外拒绝重复缺口、重复或空情境、字段名串位及异常长的连续 ASCII 拼接，以及少于或多于 $S$ 的响应。
+1. **作用域短路**。已发生的可检验亲历声明在范围内，即使 B 没有访问权。超出作用域的有效草稿使用空缺口、空情境、空脚本和 `null` 整体锚点，返回 `out_of_scope`，首次拆解即合规时消耗 1 次调用。
+2. **情境结构校验**。范围内草稿的情境数为 $S = \min(3, 1 + g)$，其中 $g$ 是不同的未决缺口数。请求 Schema 用条件分支约束相应数组长度，单条情境最多 200 字符。`ongoing_present` 分支排除 `time_span`，本地也会复核。范围外分支接受两种体貌，缺口和情境数组为空。本地另外拒绝重复缺口、重复或空情境、字段名串位及异常长的连续 ASCII 拼接，以及少于或多于 $S$ 的响应。
 3. **锚点展平与机制硬路由（核心防错机制！）**：
    * 清理整体与脚本条目中的纯代词和裸角色占位符，例如“我”“你”“A”“核验者”，并对有实质修饰的条目去重、编号。总预算为 15 个，先排整体锚点，再在脚本阶段间轮转，每阶段按规程、器物、角色的顺序取条目。范围内草稿需要至少一个有效锚点。
    * **知情权硬门控**。假定 C 成立，若 B 能以自身记忆、关系、账户状态或已给出的实例记录核验相关细节，则标为有访问权，例如校友能核对自己的校名、账户持有人能核对额度状态。与 B 无关的 A 单方经历标为无访问权。访问权只支持 B 实际能核验的属性。
      * 若 `b_has_instance_access == True`：允许机制集合 `allowed_mechanisms = ["type1_instance_substitution", "type2_salient_anomaly", "type3_mechanism_inversion"]`；
      * 若 `b_has_instance_access == False`：**Python 代码在下一阶段动态 Schema 与提示词中彻底封禁 `"type1_instance_substitution"`**！从代码结构上杜绝“在单方买车经历中瞎猜对方买的是白色 SUV”这类 $B$ 无法验真的废题。
+
+4. **拆解异常重试**。当首次请求失败、拆解结构或情境非法，或范围内草稿缺少可用锚点时，剩余至少 3 次调用预算才以温度 0.0 重试一次。两次尝试均进入轨迹。重试成功后将原错误标为 `recovered`，后续正常筛选为空时返回 `no_valid_candidate`。
 
 ---
 
@@ -295,7 +301,9 @@ class PackagedUtteranceDraft(StrictModel):
     replaceable_span: str | None    # Type I 必填：必须是 utterance 的精确字面子串；Type II/III 填 None
     expected_true_refutation: str
     expected_liar_behavior: str
-    # 先输出反应说明，再进行布尔自检
+    # 先输出反应说明，再填写语用枚举与布尔自检
+    b_premise_attitude: Literal["presupposes_as_fact", "negates_or_questions_premise"]
+    true_claimant_stance: Literal["corrects_or_denies_b", "agrees_with_b"]
     preserves_false_premise: bool                 # 锚点、核心命题、属性和极性是否保留
     has_derivative_followup: bool                 # 是否引出另一个相关的体感、业务或实务内容
     is_direct_interrogation_or_binary_choice: bool # 是否写成了直接质问假前提真伪或对称二选一？
@@ -307,7 +315,7 @@ class PackagedUtteranceDraft(StrictModel):
 **Python 表达层确定性护栏校验（拦截不合规句式）**：
 1. **视角自洽**。B 无实例访问权时使用 Q2 或 Q4。直接回忆 A 的行动、目标时段或共同经历记为 `ERR_STANCE_VIOLATION`，明确标示来源的转述或亲友类比可以通过此项检查。
 2. **合作性和象限一致性**。用 `has_derivative_followup` 核对 Q1/Q2 和 Q3/Q4。直接考校或对称二选一由离散标注和少量明确句式拦截。宽泛词语匹配只记诊断信号。“退款金额是多少”可以是合法衍生追问，“还是没睡好”可以表示持续状态。
-3. **命题保真与槽位**。Call 2 给出 `anchor`（检验方向）、`assumed_baseline`（假定实例或领域基准）和 `false_premise`（已构造的错误命题）。Call 3 自然实现 `false_premise` 并用 `preserves_false_premise` 自检锚点、命题、属性和极性。Python 核对候选与锚点的 ID。Type I 的槽位必须是话语的非空字面子串，规范化后不能复读原声明中的值。假值可以口语化，例如同指一处时将“校外小餐馆”说成“校门口那家小餐馆”。同义复述原值或改变指代由语义自检识别。B 可以自行核验并替换默认值。造句须避免给假前提新增原命题没有的原因或动机，例如“嫌食堂难吃”。
+3. **命题保真与槽位**。Call 2 给出 `anchor`（检验方向）、`assumed_baseline`（假定实例或领域基准）和 `false_premise`（已构造的错误命题）。Call 3 自然实现 `false_premise` 并用 `preserves_false_premise` 自检锚点、命题、属性和极性。同时要求 `b_premise_attitude=presupposes_as_fact` 和 `true_claimant_stance=corrects_or_denies_b`，三项校验任意一项失败记为 `ERR_FALSE_PREMISE_DRIFT`。Python 核对候选与锚点的 ID。Type I 的槽位必须是话语的非空字面子串，规范化后不能复读原声明中的值。假值可以口语化，例如同指一处时将“校外小餐馆”说成“校门口那家小餐馆”。同义复述原值或改变指代由语义自检识别。B 可以自行核验并替换默认值。造句须避免给假前提新增原命题没有的原因或动机，例如“嫌食堂难吃”。
 4. **轮次关联、单点简洁与语种**。检查 `is_natural_immediate_reply_to_claim`、`single_false_point_only` 和 `matches_claim_language`，并对语种进行书写系统检查。预期纠错和圆场行为均描述声明者 A 的回应。
 5. **亲历目标绑定**。传闻或同类经历引入后，话语仍须关联 A 本人的具体情况，规程细节应表达为角色可感的具体动作或状态。衍生追问优先承接体感、操作上的麻烦或后续影响。
 
@@ -332,7 +340,7 @@ class PackagedUtteranceDraft(StrictModel):
 
 ### 5.2 表达层局部修复（在 Call 3 之后检查）
 * **触发条件**。通过护栏的话语经 Unicode NFKC、大小写和空白处理后去重。同一话语保留质量键更优的候选，重复项记 `ERR_DUPLICATE_UTTERANCE`。去重后才比较目标张数；满足缺口和预算时进入至多一次局部修复。
-* **操作**。仅重写失败项或重复项。请求携带锚点标识、机制、假前提、`previous_utterance`、`previous_pragmatic_quadrant`、`previous_replaceable_span` 和错误码，前一轮未返回时对应字段为空。初次造句与局部修复都仅使用这三个候选逻辑字段。真值基准和说明仍用于逻辑筛选和最终卡片。修复后的话语与已经通过的原句再次去重，同一话语仍以质量键决定保留项。
+* **操作**。仅重写失败项或重复项。请求携带锚点标识、机制、假前提、`previous_utterance`、`previous_pragmatic_quadrant`、`previous_replaceable_span` 和错误码，前一轮未返回时对应字段为空。初次造句与局部修复都仅使用这三个候选逻辑字段，潜情境只传给提案阶段。真值基准和说明仍用于逻辑筛选和最终卡片。修复后的话语与已经通过的原句再次去重，同一话语仍以质量键决定保留项。
 
 ### 5.3 最终组装与宁缺毋滥交付
 * 对所有通过表达层护栏的候选卡片，按 Step 2 的帕累托质量键与维度多样性最终选出前 `target_k` 张，赋予连续编号 `"C1" .. "Ck"`。

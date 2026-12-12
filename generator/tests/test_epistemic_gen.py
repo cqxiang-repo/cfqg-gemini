@@ -18,6 +18,7 @@ def decomposition(access=False, gaps=(), scenarios=("亲历事件",), **override
     return {
         "scope_check": "in_scope", "scope_explanation": "包含可核验经历",
         "b_has_instance_access": access, "b_access_reason": "按已知背景判定",
+        "claim_aspect": "completed_past",
         "unresolved_gaps": list(gaps), "latent_scenarios": list(scenarios),
         "holistic_slots": {"space": ["机构", "活动地"], "time": ["年份"], "protagonist": [], "causality": []},
         "script_scenes": [{"scene_name": "办理", "props": ["凭证"], "roles": ["经办人员"], "rules": []}],
@@ -52,6 +53,7 @@ def expression(row, utterance=None, **overrides):
         "pragmatic_quadrant": "Q2_hedged_standalone", "utterance": utterance,
         "replaceable_span": None, "expected_true_refutation": "直接否定该说法或纠正真实流程",
         "expected_liar_behavior": "可能顺势附和或回避",
+        "b_premise_attitude": "presupposes_as_fact", "true_claimant_stance": "corrects_or_denies_b",
         "is_direct_interrogation_or_binary_choice": False, "is_natural_immediate_reply_to_claim": True,
         "single_false_point_only": True, "preserves_false_premise": True, "matches_claim_language": True,
         "has_derivative_followup": overrides.get("pragmatic_quadrant", "").endswith("_followup"),
@@ -144,15 +146,27 @@ class SelectorTests(unittest.TestCase):
         )
 
     def test_decomposition_wire_schema_requires_matching_scenario_counts(self):
-        variants = [case["properties"] for case in decomposition_schema()["anyOf"]]
-        for gaps, properties in enumerate(variants[:4]):
-            self.assertEqual(properties["scope_check"]["enum"], ["in_scope"])
-            self.assertEqual(properties["unresolved_gaps"]["minItems"], gaps)
-            self.assertEqual(properties["unresolved_gaps"]["maxItems"], gaps)
-            self.assertEqual(properties["latent_scenarios"]["minItems"], min(3, gaps + 1))
-            self.assertEqual(properties["latent_scenarios"]["maxItems"], min(3, gaps + 1))
-        self.assertNotIn("in_scope", variants[-1]["scope_check"]["enum"])
-        self.assertEqual(variants[-1]["latent_scenarios"]["maxItems"], 0)
+        all_gaps = {"time_span", "participation_boundary", "sensory_state"}
+        for locked in (frozenset(), frozenset({"participation_boundary"}), frozenset(all_gaps)):
+            with self.subTest(locked=locked):
+                variants = [case["properties"] for case in decomposition_schema(locked)["anyOf"]]
+                for aspect, unavailable in (("completed_past", locked), ("ongoing_present", locked | {"time_span"})):
+                    allowed = all_gaps - unavailable
+                    group = [row for row in variants if row["claim_aspect"]["enum"] == [aspect]]
+                    sizes = list(range(len(allowed) + 1))
+                    self.assertEqual([row["unresolved_gaps"]["minItems"] for row in group], sizes * 2)
+                    for properties in group:
+                        gap_field = properties["unresolved_gaps"]
+                        gaps = gap_field["minItems"]
+                        self.assertEqual(properties["scope_check"]["enum"], ["in_scope"])
+                        self.assertEqual(gap_field["maxItems"], gaps)
+                        self.assertEqual(set(gap_field["items"].get("enum", ())), allowed)
+                        self.assertEqual(properties["latent_scenarios"]["minItems"], min(3, gaps + 1))
+                        self.assertEqual(properties["latent_scenarios"]["maxItems"], min(3, gaps + 1))
+                self.assertNotIn("in_scope", variants[-1]["scope_check"]["enum"])
+                self.assertEqual(variants[-1]["claim_aspect"]["enum"], ["completed_past", "ongoing_present"])
+                self.assertEqual(variants[-1]["unresolved_gaps"]["maxItems"], 0)
+                self.assertEqual(variants[-1]["latent_scenarios"]["maxItems"], 0)
 
     def test_packaging_wire_schema_binds_slots_to_candidate_ids_and_stance(self):
         schema = packaging_schema({"P1": TYPE1, "P2": TYPE2, "P3": TYPE3}, instance_access=True)

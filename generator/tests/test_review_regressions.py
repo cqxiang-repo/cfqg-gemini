@@ -163,6 +163,7 @@ class ReviewRegressions(unittest.TestCase):
                          verifier_grounding_note="拿自己看到的页面对照")
 
         def assert_minimal_logic(request):
+            self.assertNotIn("latent_scenarios", request["payload"])
             candidate, = request["payload"]["candidates"]
             self.assertEqual(candidate["logic"], {"anchor_id": "A1", "mechanism": TYPE2, "false_premise": premise})
             return candidate
@@ -183,6 +184,35 @@ class ReviewRegressions(unittest.TestCase):
         )
         self.assertIn(proposal["assumed_baseline"], result.cards[0].verifier_grounding)
         self.assertIn(proposal["verifier_grounding_note"], result.cards[0].verifier_grounding)
+
+    def test_premise_and_claimant_attitudes_each_trigger_drift_repair(self):
+        premise = "咱们一起参加活动的场地是西厅。"
+        for utterance, marks in (
+            ("我记得咱们是在东厅，不是在西厅。", {"b_premise_attitude": "negates_or_questions_premise"}),
+            ("我记得咱们是在西厅。", {"true_claimant_stance": "agrees_with_b", "expected_true_refutation": "对，在西厅。"}),
+        ):
+            with self.subTest(marks=marks):
+                def package(request):
+                    return packaged(
+                        request, utterance=utterance, replaceable_span="西厅", preserves_false_premise=True, **marks,
+                    )
+
+                def repair(request):
+                    candidate, = request["payload"]["candidates"]
+                    self.assertEqual(candidate["errors"], ["ERR_FALSE_PREMISE_DRIFT"])
+                    self.assertEqual(candidate["previous_utterance"], utterance)
+                    return packaged(
+                        request, utterance="我印象里咱们是在西厅办的。", replaceable_span="西厅",
+                    )
+
+                result = self.execute(
+                    ("decompose", decomposition(access=True)),
+                    ("propose", {"proposals": [logic(mechanism=TYPE1, false_premise=premise)]}),
+                    ("package", package), ("repair", repair),
+                    claim="我和你一起参加过那项活动。", target_k=1,
+                )
+                self.assertEqual(result.diagnostics["dead_reason_counts"], {"ERR_FALSE_PREMISE_DRIFT": 1})
+                self.assertEqual(result.cards[0].utterance, "我印象里咱们是在西厅办的。")
 
     def test_role_reversal_or_invented_previous_report_triggers_repair(self):
         for utterance in (
@@ -286,6 +316,14 @@ class ReviewRegressions(unittest.TestCase):
         for variant in schema["properties"]["utterances"]["items"]["anyOf"]:
             properties = list(variant["properties"])
             first_boolean = next(name for name in properties if variant["properties"][name].get("type") == "boolean")
+            for name, choices in (
+                ("b_premise_attitude", ["presupposes_as_fact", "negates_or_questions_premise"]),
+                ("true_claimant_stance", ["corrects_or_denies_b", "agrees_with_b"]),
+            ):
+                self.assertIn(name, variant["required"])
+                self.assertEqual(variant["properties"][name]["enum"], choices)
+                self.assertLess(properties.index("expected_liar_behavior"), properties.index(name))
+                self.assertLess(properties.index(name), properties.index(first_boolean))
             for explanation in ("expected_true_refutation", "expected_liar_behavior"):
                 self.assertLess(properties.index(explanation), properties.index(first_boolean))
             for name in ("preserves_false_premise", "has_derivative_followup"):
@@ -295,12 +333,16 @@ class ReviewRegressions(unittest.TestCase):
     def test_wire_schema_protects_anchor_presence_and_audit_coverage(self):
         decompose = decomposition_schema()
         variants = decompose["anyOf"][:-1]
-        self.assertEqual(len(variants), 8)
-        for index, variant in enumerate(variants):
+        self.assertEqual(len(variants), 14)
+        for variant in variants:
             properties = variant["properties"]
+            fields = list(properties)
+            self.assertIn("claim_aspect", variant["required"])
+            self.assertEqual(fields.index("claim_aspect"), fields.index("b_access_reason") + 1)
+            self.assertEqual(fields.index("unresolved_gaps"), fields.index("claim_aspect") + 1)
             self.assertEqual(properties["latent_scenarios"]["items"]["maxLength"], 200)
-            if index < 4:
-                self.assertTrue(properties["holistic_slots"]["$ref"].endswith("/NonemptyHolisticSlots"))
+            if properties["holistic_slots"]["$ref"].endswith("/NonemptyHolisticSlots"):
+                self.assertNotIn("minItems", properties["script_scenes"])
             else:
                 self.assertEqual(properties["script_scenes"]["minItems"], 1)
                 self.assertTrue(properties["script_scenes"]["items"]["$ref"].endswith("/NonemptyScriptScene"))
@@ -391,8 +433,9 @@ class ReviewRegressions(unittest.TestCase):
             ({"scope_check": "in_scope"}, "ERR_INVALID_DRAFT"),
         ):
             with self.subTest(expected=expected):
-                result = self.execute(("decompose", response))
+                result = self.execute(("decompose", response), max_total_llm_calls=3)
                 self.assertEqual(result.status, "generation_error")
+                self.assertEqual(result.llm_calls_used, 1)
                 self.assertEqual(result.failed_stage, "decompose")
                 self.assertEqual(result.diagnostics["execution_errors"][0]["code"], expected)
                 self.assertNotIn("hidden-credential", result.model_dump_json())
@@ -403,9 +446,60 @@ class ReviewRegressions(unittest.TestCase):
         self.assertIsNone(empty.failed_stage)
         self.assertEqual(empty.diagnostics["execution_errors"], [])
 
+    def test_decompose_retries_once_and_recovered_error_does_not_set_status(self):
+        broken = decomposition(claim_aspect="ongoing_present", scenarios=("script_scenes",))
+        corrected = decomposition(claim_aspect="ongoing_present", scenarios=("双方正在确认下一步操作。",))
+
+        def retry(request):
+            self.assertEqual(request["temperature"], 0.0)
+            branches = [
+                row["properties"] for row in request["schema"]["anyOf"]
+                if row["properties"]["claim_aspect"]["enum"] == ["ongoing_present"]
+            ]
+            self.assertTrue(branches)
+            for branch in branches:
+                self.assertNotIn("time_span", branch["unresolved_gaps"]["items"]["enum"])
+            return corrected
+
+        for proposals, expected in (([logic()], "ok"), ([], "no_valid_candidate")):
+            with self.subTest(expected=expected):
+                steps = [
+                    ("decompose", broken), ("decompose", retry), ("propose", {"proposals": proposals}),
+                ]
+                if proposals:
+                    steps.append(("package", packaged))
+                result = self.execute(
+                    *steps, claim="我来帮你更新设置。", target_k=1, max_total_llm_calls=4, max_logic_replenish_rounds=0,
+                )
+                self.assertEqual(result.status, expected)
+                self.assertIsNone(result.failed_stage)
+                first, second = result.trace["decomposition_attempts"]
+                self.assertFalse(first["accepted"])
+                self.assertTrue(second["accepted"])
+                self.assertEqual(first["temperature"], 0.2)
+                self.assertEqual(second["temperature"], 0.0)
+                self.assertEqual(first["raw_draft"], broken)
+                self.assertEqual(first["rejections"][0]["code"], "ERR_MALFORMED_SCENARIO")
+                self.assertEqual(result.trace["stage1_draft"], corrected)
+                self.assertEqual(result.latent_scenarios, corrected["latent_scenarios"])
+                self.assertEqual(result.diagnostics["execution_errors"], [
+                    {"stage": "decompose", "code": "ERR_MALFORMED_SCENARIO", "unresolved_gaps": [],
+                     "scenario_count": 1, "recovered": True},
+                ])
+
+    def test_decompose_gives_up_after_one_retry(self):
+        broken = decomposition(scenarios=("script_scenes",))
+        result = self.execute(("decompose", broken), ("decompose", broken))
+        self.assertEqual(result.status, "generation_error")
+        self.assertEqual(result.failed_stage, "decompose")
+        self.assertEqual([call["temperature"] for call in result.diagnostics["calls"]], [0.2, 0.0])
+        self.assertEqual(result.diagnostics["dead_reason_counts"], {"ERR_MALFORMED_SCENARIO": 2})
+        self.assertFalse(any(error.get("recovered") for error in result.diagnostics["execution_errors"]))
+
     def test_malformed_scenarios_and_audits_are_execution_errors(self):
         for payload, code in (
             (decomposition(gaps=("time_span", "time_span"), scenarios=("甲", "乙", "丙")), "ERR_DUPLICATE_GAP"),
+            (decomposition(claim_aspect="ongoing_present", gaps=("time_span",), scenarios=("甲", "乙")), "ERR_LOCKED_GAP"),
             (decomposition(gaps=("time_span",)), "ERR_SCENARIO_COUNT"),
             (decomposition(scenarios=("甲", "乙")), "ERR_SCENARIO_COUNT"),
             (decomposition(gaps=("time_span",), scenarios=("白天。", "白天!")), "ERR_DUPLICATE_SCENARIO"),
@@ -417,7 +511,7 @@ class ReviewRegressions(unittest.TestCase):
             (decomposition(scenarios=("活动" * 101,)), "ERR_INVALID_DRAFT"),
         ):
             with self.subTest(code=code):
-                result = self.execute(("decompose", payload))
+                result = self.execute(("decompose", payload), max_total_llm_calls=3)
                 self.assertEqual(result.status, "generation_error")
                 self.assertIn(code, result.diagnostics["dead_reason_counts"])
         audits = logic(statuses=("strong", "blind"))["scenario_audits"]
@@ -492,7 +586,7 @@ class ReviewRegressions(unittest.TestCase):
 
     def test_cli_generation_error_is_nonzero_with_json(self):
         output = io.StringIO()
-        client = ScriptedClient(("decompose", "{broken"))
+        client = ScriptedClient(("decompose", "{broken"), ("decompose", "{still broken"))
         with patch("cfqg.epistemic_gen.cli.ChatCompletionsClient", return_value=client), redirect_stdout(output):
             code = main(["我办过这项手续。"])
         self.assertEqual(code, 1)
