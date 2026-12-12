@@ -13,6 +13,7 @@ OutOfScopeReason = Literal[
     "pure_public_commonsense", "pure_negated_claim",
 ]
 ClaimAspect = Literal["completed_past", "ongoing_present"]
+SourceFraming = Literal["shared_memory", "direct_state", "public_hearsay", "similar_experience"]
 PragmaticQuadrant = Literal[
     "Q1_confident_standalone", "Q2_hedged_standalone",
     "Q3_confident_followup", "Q4_hedged_followup",
@@ -78,6 +79,10 @@ def require_nonempty_slot(definition: dict) -> dict:
     ]}
 
 
+def scenario_count_bounds(gap_count: int) -> tuple[int, int]:
+    return min(2, gap_count + 1), min(3, gap_count + 1)
+
+
 def decomposition_schema(locked_gaps: frozenset[str] = frozenset()) -> dict:
     schema = Stage1ADraft.model_json_schema()
     properties = schema["properties"]
@@ -97,7 +102,8 @@ def decomposition_schema(locked_gaps: frozenset[str] = frozenset()) -> dict:
     available_gaps = [gap for gap in gap_items["enum"] if gap not in locked_gaps]
 
     def variant(reasons: list[str], aspects: list[str], gap_choices: list[str], gaps: int,
-                scenarios: int, slots: dict, scenes: dict) -> dict:
+                scenario_bounds: tuple[int, int], slots: dict, scenes: dict) -> dict:
+        min_scenarios, max_scenarios = scenario_bounds
         return {
             "type": "object", "required": schema["required"], "additionalProperties": False,
             "properties": {
@@ -108,7 +114,9 @@ def decomposition_schema(locked_gaps: frozenset[str] = frozenset()) -> dict:
                     **gap_schema, "minItems": gaps, "maxItems": gaps,
                     "items": {**gap_items, "enum": gap_choices} if gap_choices else {"type": "string"},
                 },
-                "latent_scenarios": {**properties["latent_scenarios"], "minItems": scenarios, "maxItems": scenarios},
+                "latent_scenarios": {
+                    **properties["latent_scenarios"], "minItems": min_scenarios, "maxItems": max_scenarios,
+                },
             },
         }
 
@@ -117,12 +125,12 @@ def decomposition_schema(locked_gaps: frozenset[str] = frozenset()) -> dict:
         "ongoing_present": [gap for gap in available_gaps if gap != "time_span"],
     }
     variants = [
-        variant(["in_scope"], [value], gap_choices, gaps, min(3, gaps + 1), slots, scenes)
+        variant(["in_scope"], [value], gap_choices, gaps, scenario_count_bounds(gaps), slots, scenes)
         for value, gap_choices in aspect_gap_choices.items()
         for slots, scenes in anchor_cases for gaps in range(len(gap_choices) + 1)
     ]
     variants.append(variant(
-        scope["enum"][1:], aspect["enum"], available_gaps, 0, 0, {"type": "null"}, {**script, "maxItems": 0},
+        scope["enum"][1:], aspect["enum"], available_gaps, 0, (0, 0), {"type": "null"}, {**script, "maxItems": 0},
     ))
     return {"title": schema["title"], "$defs": definitions, "anyOf": variants}
 
@@ -158,10 +166,11 @@ class CandidateLogicDraft(StrictModel):
     scenario_audits: list[ScenarioAudit] = Field(max_length=3)
     outsider_plausibility_note: Text
     outsider_can_falsify_from_commonsense: bool
-    simulated_liar_denial: Text
+    simulated_liar_response: Text
     verifier_grounding_note: Text
     b_can_adjudicate_denial_or_acceptance: bool
     b_dialogue_provenance_note: Text
+    b_source_framing: SourceFraming
     b_has_natural_dialogue_source: bool
 
 
@@ -174,20 +183,18 @@ class DiagnosticFeedbackPacket(StrictModel):
 
 class PackagedUtteranceDraft(StrictModel):
     candidate_id: Text
-    anchor_id: Text
     pragmatic_quadrant: PragmaticQuadrant
     utterance: Text
     replaceable_span: str | None
     expected_true_refutation: Text
     expected_liar_behavior: Text
-    b_premise_attitude: Literal["presupposes_as_fact", "negates_or_questions_premise"]
+    b_premise_attitude: Literal[
+        "presupposes_as_fact", "negates_or_questions_premise", "contrasts_with_true_baseline",
+    ]
     true_claimant_stance: Literal["corrects_or_denies_b", "agrees_with_b"]
-    preserves_false_premise: bool
+    claim_compatibility: Literal["preserves_stated_claim", "contradicts_stated_claim"]
     has_derivative_followup: bool
     is_direct_interrogation_or_binary_choice: bool
-    is_natural_immediate_reply_to_claim: bool
-    single_false_point_only: bool
-    matches_claim_language: bool
 
 
 class ChallengeCard(StrictModel):
@@ -234,7 +241,18 @@ def batch_schema(name: str, field: str, item: type[StrictModel], limit: int) -> 
     envelope = create_model(name, __base__=StrictModel, **{field: (list[item], Field(max_length=limit))})
     return envelope.model_json_schema()
 
-def logic_proposal_schema(mechanisms: tuple[str, ...], scenario_count: int, limit: int) -> dict:
+def allowed_source_framings(instance_access: bool, claim_aspect: ClaimAspect) -> tuple[SourceFraming, ...]:
+    if not instance_access:
+        return ("public_hearsay", "similar_experience")
+    if claim_aspect == "ongoing_present":
+        return ("direct_state", "public_hearsay", "similar_experience")
+    return get_args(SourceFraming)
+
+
+def logic_proposal_schema(
+    mechanisms: tuple[str, ...], scenario_count: int, limit: int, *,
+    instance_access: bool = True, claim_aspect: ClaimAspect = "completed_past",
+) -> dict:
     wire_item = create_model("RoutedCandidate", __base__=CandidateLogicDraft, mechanism=(Literal[mechanisms], ...))
     schema = batch_schema("LogicProposalBatch", "proposals", wire_item, limit)
     definitions = schema["$defs"]
@@ -249,7 +267,11 @@ def logic_proposal_schema(mechanisms: tuple[str, ...], scenario_count: int, limi
             },
         }
 
-    definitions["RoutedCandidate"]["properties"]["scenario_audits"] = {
+    properties = definitions["RoutedCandidate"]["properties"]
+    properties["b_source_framing"]["enum"] = list(allowed_source_framings(
+        instance_access and TYPE1 in mechanisms, claim_aspect,
+    ))
+    properties["scenario_audits"] = {
         "type": "array", "minItems": scenario_count, "maxItems": scenario_count,
         "prefixItems": [
             {"anyOf": [

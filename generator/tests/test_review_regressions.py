@@ -1,15 +1,23 @@
+import ast
 import io
 import json
 import unittest
+from inspect import getsource
+from textwrap import dedent
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
 from cfqg.epistemic_gen import EpistemicGenerator, GeneratorConfig, LLMError, LLMResponse, UsageDetails
 from cfqg.epistemic_gen.cli import main
+from cfqg.epistemic_gen.generator import Run
+from cfqg.epistemic_gen.prompts import package_prompt
 from cfqg.epistemic_gen.schema import (
     TYPE1, TYPE2, TYPE3, Stage1ADraft, decomposition_schema, logic_proposal_schema, packaging_schema,
 )
-from cfqg.epistemic_gen.selector import PRESCRIPTIONS, contradicts_claim, flatten_anchors, locked_claim_gaps, normalized
+from cfqg.epistemic_gen.selector import (
+    PRESCRIPTIONS, REPAIR_GUIDES, align_scenarios, contradicts_claim, expression_errors, flatten_anchors,
+    locked_claim_gaps, normalized,
+)
 
 from test_epistemic_gen import ScriptedClient, decomposition, expression, logic, packaged
 
@@ -29,10 +37,10 @@ class ReviewRegressions(unittest.TestCase):
                          false_premise="双方就读于光明小学")
         options = (
             ({}, "啊！你是我光明小学的同学啊！", "光明小学", None),
-            ({"preserves_false_premise": False}, "啊！你是我实验小学的同学啊！", "实验小学", "ERR_FALSE_PREMISE_DRIFT"),
-            ({"preserves_false_premise": False}, "我记得咱们没读过光明小学。", "光明小学", "ERR_FALSE_PREMISE_DRIFT"),
-            ({"anchor_id": "A2"}, "咱们是光明小学的同学。", "光明小学", "ERR_ANCHOR_MISMATCH"),
-            ({"preserves_false_premise": False}, "咱们当年是光明小学王老师班的。", "光明小学", "ERR_FALSE_PREMISE_DRIFT"),
+            ({"true_claimant_stance": "agrees_with_b"}, "啊！你是我实验小学的同学啊！", "实验小学", "ERR_FALSE_PREMISE_DRIFT"),
+            ({"b_premise_attitude": "negates_or_questions_premise"}, "我记得咱们没读过光明小学。", "光明小学", "ERR_FALSE_PREMISE_DRIFT"),
+            ({"anchor_id": "A2"}, "咱们是光明小学的同学。", "光明小学", "ERR_INVALID_DRAFT"),
+            ({"claim_compatibility": "contradicts_stated_claim"}, "咱们不同班，也不曾一起上课。", "一起上课", "ERR_CONTRADICTS_CLAIM"),
         )
         for marks, utterance, span, expected in options:
             with self.subTest(utterance=utterance, expected=expected):
@@ -43,7 +51,8 @@ class ReviewRegressions(unittest.TestCase):
                     claim="我是你的小学同学。", target_k=1, max_expression_repairs=0,
                 )
                 if expected:
-                    self.assertEqual(result.status, "no_valid_candidate")
+                    status = "generation_error" if expected == "ERR_INVALID_DRAFT" else "no_valid_candidate"
+                    self.assertEqual(result.status, status)
                     self.assertIn(expected, result.diagnostics["dead_reason_counts"])
                 else:
                     card, = result.cards
@@ -165,12 +174,18 @@ class ReviewRegressions(unittest.TestCase):
         def assert_minimal_logic(request):
             self.assertNotIn("latent_scenarios", request["payload"])
             candidate, = request["payload"]["candidates"]
-            self.assertEqual(candidate["logic"], {"anchor_id": "A1", "mechanism": TYPE2, "false_premise": premise})
+            self.assertEqual(request["payload"]["claim_aspect"], "completed_past")
+            self.assertEqual(candidate["logic"], {
+                "anchor_id": "A1", "mechanism": TYPE2, "false_premise": premise,
+                "b_source_framing": "public_hearsay",
+            })
             return candidate
 
         def package(request):
             assert_minimal_logic(request)
-            return packaged(request, utterance="听说页面没有额外提示。", preserves_false_premise=False)
+            return packaged(
+                request, utterance="听说页面没有额外提示。", b_premise_attitude="negates_or_questions_premise",
+            )
 
         def repair(request):
             candidate = assert_minimal_logic(request)
@@ -189,12 +204,13 @@ class ReviewRegressions(unittest.TestCase):
         premise = "咱们一起参加活动的场地是西厅。"
         for utterance, marks in (
             ("我记得咱们是在东厅，不是在西厅。", {"b_premise_attitude": "negates_or_questions_premise"}),
+            ("我记得咱们是在西厅，不是在东厅。", {"b_premise_attitude": "contrasts_with_true_baseline"}),
             ("我记得咱们是在西厅。", {"true_claimant_stance": "agrees_with_b", "expected_true_refutation": "对，在西厅。"}),
         ):
             with self.subTest(marks=marks):
                 def package(request):
                     return packaged(
-                        request, utterance=utterance, replaceable_span="西厅", preserves_false_premise=True, **marks,
+                        request, utterance=utterance, replaceable_span="西厅", **marks,
                     )
 
                 def repair(request):
@@ -315,10 +331,19 @@ class ReviewRegressions(unittest.TestCase):
         schema = packaging_schema({"P1": TYPE1, "P2": TYPE2}, instance_access=True)
         for variant in schema["properties"]["utterances"]["items"]["anyOf"]:
             properties = list(variant["properties"])
+            self.assertEqual(properties, [
+                "candidate_id", "pragmatic_quadrant", "utterance", "replaceable_span",
+                "expected_true_refutation", "expected_liar_behavior", "b_premise_attitude",
+                "true_claimant_stance", "claim_compatibility", "has_derivative_followup",
+                "is_direct_interrogation_or_binary_choice",
+            ])
             first_boolean = next(name for name in properties if variant["properties"][name].get("type") == "boolean")
             for name, choices in (
-                ("b_premise_attitude", ["presupposes_as_fact", "negates_or_questions_premise"]),
+                ("b_premise_attitude", [
+                    "presupposes_as_fact", "negates_or_questions_premise", "contrasts_with_true_baseline",
+                ]),
                 ("true_claimant_stance", ["corrects_or_denies_b", "agrees_with_b"]),
+                ("claim_compatibility", ["preserves_stated_claim", "contradicts_stated_claim"]),
             ):
                 self.assertIn(name, variant["required"])
                 self.assertEqual(variant["properties"][name]["enum"], choices)
@@ -326,7 +351,7 @@ class ReviewRegressions(unittest.TestCase):
                 self.assertLess(properties.index(name), properties.index(first_boolean))
             for explanation in ("expected_true_refutation", "expected_liar_behavior"):
                 self.assertLess(properties.index(explanation), properties.index(first_boolean))
-            for name in ("preserves_false_premise", "has_derivative_followup"):
+            for name in ("has_derivative_followup", "is_direct_interrogation_or_binary_choice"):
                 self.assertIn(name, variant["required"])
                 self.assertEqual(variant["properties"][name]["type"], "boolean")
 
@@ -360,9 +385,10 @@ class ReviewRegressions(unittest.TestCase):
             names = list(properties)
             for explanation, verdict in (
                 ("outsider_plausibility_note", "outsider_can_falsify_from_commonsense"),
-                ("simulated_liar_denial", "b_can_adjudicate_denial_or_acceptance"),
+                ("simulated_liar_response", "b_can_adjudicate_denial_or_acceptance"),
                 ("verifier_grounding_note", "b_can_adjudicate_denial_or_acceptance"),
-                ("b_dialogue_provenance_note", "b_has_natural_dialogue_source"),
+                ("b_dialogue_provenance_note", "b_source_framing"),
+                ("b_source_framing", "b_has_natural_dialogue_source"),
             ):
                 self.assertLess(names.index(explanation), names.index(verdict))
             audits = properties["scenario_audits"]
@@ -374,6 +400,141 @@ class ReviewRegressions(unittest.TestCase):
                 self.assertEqual(blind["observability"]["enum"], ["blind"])
                 self.assertEqual(blind["refutation_path"]["enum"], ["none"])
                 self.assertEqual(observable["refutation_path"]["enum"], ["premise_denial", "value_correction"])
+
+    def test_package_prompts_are_physically_routed(self):
+        for repair in (False, True):
+            no_access = package_prompt(instance_access=False, claim_aspect="completed_past", repair=repair)
+            for banned in ("我记得", "我印象里", "我怎么记得", "Q1", "Q3"):
+                self.assertNotIn(banned, no_access)
+            self.assertIn("我朋友之前办同类事项时", no_access)
+            present = package_prompt(instance_access=True, claim_aspect="ongoing_present", repair=repair)
+            self.assertNotIn("我印象里咱们", present)
+            self.assertNotIn("我朋友之前办同类事项时", present)
+            self.assertIn("我看现在页面显示", present)
+            past = package_prompt(instance_access=True, claim_aspect="completed_past", repair=repair)
+            self.assertIn("我印象里咱们", past)
+            self.assertNotIn("我看现在页面显示", past)
+
+    def test_all_candidate_repair_errors_have_guides_and_noop_repairs_fail(self):
+        expression_ast = ast.parse(getsource(expression_errors))
+        package_ast = ast.parse(dedent(getsource(Run.package)))
+        codes = {
+            node.args[0].value for node in ast.walk(expression_ast)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name) and node.func.value.id == "errors"
+            and node.func.attr == "append" and isinstance(node.args[0], ast.Constant)
+        }
+        for node in ast.walk(package_ast):
+            if isinstance(node, ast.Assign) and isinstance(node.value, ast.List) and any(
+                isinstance(target, ast.Subscript) and isinstance(target.value, ast.Name) and target.value.id == "errors"
+                for target in node.targets
+            ):
+                codes.update(item.value for item in node.value.elts if isinstance(item, ast.Constant))
+        self.assertEqual(codes, set(REPAIR_GUIDES))
+        self.assertEqual(len(codes), 12)
+
+        previous = "我记得你当时现场很吵。"
+
+        def repair(request):
+            candidate, = request["payload"]["candidates"]
+            self.assertEqual(candidate["errors"], ["ERR_STANCE_VIOLATION"])
+            self.assertEqual(candidate["repair_instructions"], [REPAIR_GUIDES["ERR_STANCE_VIOLATION"]])
+            self.assertIn("我朋友之前", candidate["repair_instructions"][0])
+            return packaged(request, utterance=previous.rstrip("。") + "！")
+
+        result = self.execute(
+            ("decompose", decomposition()), ("propose", {"proposals": [logic()]}),
+            ("package", lambda request: packaged(request, utterance=previous)),
+            ("repair", repair), target_k=1,
+        )
+        self.assertEqual(result.status, "no_valid_candidate")
+        self.assertEqual(result.diagnostics["dead_reason_counts"], {"ERR_STANCE_VIOLATION": 2})
+
+        def repair_after_changed_label(request):
+            candidate, = request["payload"]["candidates"]
+            self.assertEqual(candidate["errors"], ["ERR_CONTRADICTS_CLAIM"])
+            return packaged(request, utterance="听说当时流程不一样！")
+
+        unchanged = self.execute(
+            ("decompose", decomposition()), ("propose", {"proposals": [logic()]}),
+            ("package", lambda request: packaged(
+                request, utterance="听说当时流程不一样。", claim_compatibility="contradicts_stated_claim",
+            )),
+            ("repair", repair_after_changed_label), target_k=1,
+        )
+        self.assertEqual(unchanged.status, "no_valid_candidate")
+        self.assertEqual(unchanged.diagnostics["dead_reason_counts"], {"ERR_CONTRADICTS_CLAIM": 2})
+
+    def test_anchor_cleanup_uses_scenarios_and_claim_context(self):
+        draft = Stage1ADraft.model_validate(decomposition(
+            gaps=("time_span", "sensory_state"),
+            scenarios=("在临时广场、共享场所和北门相遇，时间在周一。", "在共享场所相遇。"),
+            holistic_slots={
+                "space": ["临时广场", "共享场所", "北门"], "time": ["周一"],
+                "protagonist": ["平台客服 A", "用户 B", "B 的同桌"], "causality": [],
+            },
+            script_scenes=[],
+        ))
+        self.assertEqual(len(align_scenarios(draft)), 2)
+        self.assertEqual(
+            [anchor.detail for anchor in flatten_anchors(draft, "我在北门见过对方。")],
+            ["共享场所", "北门", "B 的同桌"],
+        )
+        self.assertEqual(
+            [anchor.detail for anchor in flatten_anchors(draft, "我见过对方。", "在北门进行。")],
+            ["共享场所", "北门", "B 的同桌"],
+        )
+        draft.holistic_slots.space = ["临时广场"]
+        draft.holistic_slots.protagonist = []
+        self.assertEqual([anchor.detail for anchor in flatten_anchors(draft)], ["临时广场"])
+        self.assertIn("participation_boundary", locked_claim_gaps("我之前自己买过东西。"))
+
+    def test_short_claim_can_replenish_distinct_type2_at_same_anchor(self):
+        first = "整层共享设施突然停止服务。"
+        second = "连续巨响使当场的人无法交谈。"
+
+        def replenish(request):
+            self.assertEqual(request["payload"]["anchors"][0]["allowed_mechanisms"], [TYPE2, TYPE3])
+            self.assertEqual(request["payload"]["feedback"]["accepted_false_premises"], [first])
+            return {"proposals": [logic(false_premise=first), logic(false_premise=second)]}
+
+        result = self.execute(
+            ("decompose", decomposition(
+                holistic_slots={"space": ["活动地"], "time": [], "protagonist": [], "causality": []},
+                script_scenes=[],
+            )),
+            ("propose", {"proposals": [logic(false_premise=first)]}),
+            ("replenish", replenish), ("package", packaged), target_k=2,
+        )
+        self.assertEqual({card.false_premise for card in result.cards}, {first, second})
+        self.assertEqual({card.anchor_id for card in result.cards}, {"A1"})
+        self.assertEqual(result.diagnostics["dead_reason_counts"], {"ERR_DUPLICATE_PREMISE": 1})
+
+    def test_framing_is_restricted_by_access_and_aspect_in_wire_and_runtime(self):
+        external = ["public_hearsay", "similar_experience"]
+        for access, aspect, mechanisms, expected in (
+            (False, "completed_past", (TYPE1, TYPE2), external),
+            (True, "completed_past", (TYPE2, TYPE3), external),
+            (True, "ongoing_present", (TYPE1, TYPE2, TYPE3), ["direct_state", *external]),
+            (True, "completed_past", (TYPE1, TYPE2, TYPE3), ["shared_memory", "direct_state", *external]),
+        ):
+            schema = logic_proposal_schema(mechanisms, 1, 5, instance_access=access, claim_aspect=aspect)
+            routed = schema["$defs"]["RoutedCandidate"]
+            self.assertIn("b_source_framing", routed["required"])
+            self.assertEqual(routed["properties"]["b_source_framing"]["enum"], expected)
+
+        blocked = self.execute(
+            ("decompose", decomposition(access=True, claim_aspect="ongoing_present")),
+            ("propose", {"proposals": [
+                logic(b_source_framing="shared_memory"),
+                logic(assumed_baseline=" Ａ１出现异常。", false_premise="a1出现异常"),
+            ]}),
+            target_k=1, max_logic_replenish_rounds=0,
+        )
+        self.assertEqual(blocked.status, "no_valid_candidate")
+        self.assertEqual(blocked.diagnostics["dead_reason_counts"], {
+            "ERR_IMPLAUSIBLE_PROVENANCE": 1, "ERR_BASELINE_EQUALS_PREMISE": 1,
+        })
 
     def test_dedup_prefers_quality_and_repair_receives_previous_text(self):
         quality_text = "听说当时有 Ａ 类登记。"

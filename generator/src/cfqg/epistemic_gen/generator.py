@@ -9,12 +9,12 @@ from pydantic import ValidationError
 from . import prompts
 from .llm import LLMClient, LLMError, LLMResponse, token_count
 from .schema import (
-    TYPE1, AnchorItem, CandidateLogicDraft, ChallengeCard, DiagnosticFeedbackPacket, Draft,
+    TYPE1, AnchorItem, CandidateLogicDraft, ChallengeCard, ClaimAspect, DiagnosticFeedbackPacket, Draft,
     GenerationResult, GeneratorConfig, PackagedUtteranceDraft, Stage1ADraft,
     decomposition_schema, logic_proposal_schema, packaging_schema,
 )
 from .selector import (
-    PREMISE_DIALOGUE, PRESCRIPTIONS, RankedLogic, align_scenarios, allowed_mechanisms,
+    PREMISE_DIALOGUE, PRESCRIPTIONS, REPAIR_GUIDES, RankedLogic, align_scenarios, allowed_mechanisms,
     contradicts_claim, duplicate_premise, expression_errors, expression_signals, flatten_anchors,
     language_script, locked_claim_gaps, normalized, premise_signature, screen_logic, select_portfolio,
 )
@@ -190,7 +190,7 @@ class Run:
         if self.draft.scope_check != "in_scope":
             return []
 
-        anchors = flatten_anchors(self.draft, self.source["claim"])
+        anchors = flatten_anchors(self.draft, self.source["claim"], self.source["context"])
         if not anchors:
             self.reject("decompose", "ERR_NO_ANCHORS")
             return None
@@ -199,9 +199,12 @@ class Run:
             self.trace["flattened_anchors"] = [anchor.model_dump() for anchor in anchors]
         return anchors
 
-    def propose(self, anchors, instance_access: bool) -> list[RankedLogic]:
+    def propose(self, anchors: list[AnchorItem], instance_access: bool, claim_aspect: ClaimAspect) -> list[RankedLogic]:
         mechanisms = allowed_mechanisms(instance_access)
-        proposal_schema = logic_proposal_schema(mechanisms, len(self.scenarios), self.config.proposal_pool_size)
+        proposal_schema = logic_proposal_schema(
+            mechanisms, len(self.scenarios), self.config.proposal_pool_size,
+            instance_access=instance_access, claim_aspect=claim_aspect,
+        )
         system = prompts.PROPOSE + "\n" + "\n".join(
             f"{mechanism}: {prompts.MECHANISM_GUIDES[mechanism]}" for mechanism in mechanisms
         )
@@ -217,6 +220,7 @@ class Run:
             payload = {
                 "latent_scenarios": self.scenarios,
                 "b_has_instance_access": instance_access,
+                "claim_aspect": claim_aspect,
                 "anchors": [
                     {**anchor_map[key].model_dump(), "allowed_mechanisms": allowed}
                     for key, allowed in available.items()
@@ -252,7 +256,7 @@ class Run:
                     self.reject(stage, "ERR_CONTRADICTS_CLAIM", raw, candidate_id=candidate_id)
                     continue
                 screened = screen_logic(
-                    item, anchor_map, instance_access, len(self.scenarios), candidate_id,
+                    item, anchor_map, instance_access, len(self.scenarios), candidate_id, claim_aspect,
                 )
                 if isinstance(screened, str):
                     if screened == "ERR_SCENARIO_BLINDNESS":
@@ -288,7 +292,7 @@ class Run:
             available = {key: list(mechanisms) for key in anchor_map if key not in covered}
             if allow_new_mechanisms:
                 for key, used in covered.items():
-                    remaining_mechanisms = [mechanism for mechanism in mechanisms if mechanism not in used]
+                    remaining_mechanisms = [mechanism for mechanism in mechanisms if mechanism != TYPE1 or TYPE1 not in used]
                     if remaining_mechanisms:
                         available[key] = remaining_mechanisms
             if not available:
@@ -322,7 +326,8 @@ class Run:
             ]
         return valid
 
-    def package(self, selected: list[RankedLogic], instance_access: bool) -> dict[str, PackagedUtteranceDraft]:
+    def package(self, selected: list[RankedLogic], instance_access: bool,
+                claim_aspect: ClaimAspect) -> dict[str, PackagedUtteranceDraft]:
         accepted: dict[str, PackagedUtteranceDraft] = {}
         pending = {row.candidate_id: row for row in selected}
         quality_order = sorted(selected, key=lambda row: row.rank_key)
@@ -344,20 +349,24 @@ class Run:
                         "anchor_id": row.logic.anchor_id,
                         "mechanism": row.logic.mechanism,
                         "false_premise": row.logic.false_premise,
+                        "b_source_framing": row.logic.b_source_framing,
                     },
                     **({
                         "previous_utterance": previous.get(key, {}).get("utterance"),
                         "previous_pragmatic_quadrant": previous.get(key, {}).get("pragmatic_quadrant"),
                         "previous_replaceable_span": previous.get(key, {}).get("replaceable_span"),
                         "errors": previous_errors[key],
+                        "repair_instructions": [
+                            REPAIR_GUIDES[code] for code in previous_errors[key] if code in REPAIR_GUIDES
+                        ],
                     } if attempt else {}),
                 }
                 for key, row in pending.items()
             ]
             rejected_start = len(self.rejections)
             items = self.batch(
-                stage, prompts.PACKAGE if attempt == 0 else prompts.REPAIR,
-                {"b_has_instance_access": instance_access, "candidates": candidates},
+                stage, prompts.package_prompt(instance_access, claim_aspect, repair=attempt > 0),
+                {"b_has_instance_access": instance_access, "claim_aspect": claim_aspect, "candidates": candidates},
                 "utterances", packaging_schema(
                     {key: row.logic.mechanism for key, row in pending.items()}, instance_access,
                 ), len(pending), self.config.temperature_package,
@@ -365,7 +374,7 @@ class Run:
             drafts = accepted.copy()
             errors: dict[str, list[str]] = {}
             signals_by_id = {}
-            previous = {}
+            prior_drafts, previous = previous, {}
             for raw in items[:len(pending)]:
                 key = raw.get("candidate_id") if isinstance(raw, dict) else None
                 if not isinstance(key, str) or key not in pending:
@@ -387,9 +396,11 @@ class Run:
                 if signals:
                     signals_by_id[key] = signals
                     self.expression_signal_counts.update(signals)
-                reasons = expression_errors(item, row, self.source["claim"], instance_access)
-                if item.anchor_id != row.anchor.anchor_id:
-                    reasons.insert(0, "ERR_ANCHOR_MISMATCH")
+                prior_utterance = prior_drafts.get(key, {}).get("utterance")
+                if attempt and prior_utterance is not None and normalized(item.utterance) == normalized(prior_utterance):
+                    reasons = previous_errors[key]
+                else:
+                    reasons = expression_errors(item, row, self.source["claim"], instance_access)
                 if reasons:
                     errors[key] = reasons
                     for reason in reasons:
@@ -510,9 +521,10 @@ class EpistemicGenerator:
             return run.result()
 
         instance_access = run.draft.b_has_instance_access
-        valid = run.propose(anchors, instance_access)
+        claim_aspect = run.draft.claim_aspect
+        valid = run.propose(anchors, instance_access, claim_aspect)
         selected = select_portfolio(valid, self.config.packaging_pool_size)
-        accepted = run.package(selected, instance_access)
+        accepted = run.package(selected, instance_access, claim_aspect)
         finalists = select_portfolio(
             [row for row in selected if row.candidate_id in accepted], self.config.target_k,
         )

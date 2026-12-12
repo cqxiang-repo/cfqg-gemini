@@ -3,7 +3,10 @@ from dataclasses import dataclass
 from itertools import zip_longest
 from unicodedata import name, normalize
 
-from .schema import MECHANISMS, TYPE1, AnchorItem, CandidateLogicDraft, PackagedUtteranceDraft, Stage1ADraft
+from .schema import (
+    MECHANISMS, TYPE1, AnchorItem, CandidateLogicDraft, ClaimAspect, PackagedUtteranceDraft, Stage1ADraft,
+    allowed_source_framings, scenario_count_bounds,
+)
 
 
 def normalized(text: str) -> str:
@@ -22,7 +25,7 @@ EXPLICIT_TIME = re.compile(
     r"(?:今[天晚]|昨天|昨晚|前天|去年|前年|今年|那[天晚夜次]|当[天晚夜时]|全程|整[天晚年]|全年|"
     + "|".join(NUMBERED_TIME) + ")"
 )
-EXPLICIT_PARTICIPATION = re.compile(r"(?:独自|单独|一个人|一起|一同|共同|每天|每日|天天)")
+EXPLICIT_PARTICIPATION = re.compile(r"(?:自己|亲自|独自|单独|一个人|一起|一同|共同|每天|每日|天天)")
 DAILY = r"(?:每天|每日|天天)"
 CONTINUOUS = r"(?:全程|始终|一直)"
 TOGETHER = r"(?:一起|一同|共同)"
@@ -144,7 +147,8 @@ def align_scenarios(draft: Stage1ADraft) -> list[str] | str:
         return "ERR_LOCKED_GAP"
     if len(gaps) != len(draft.unresolved_gaps):
         return "ERR_DUPLICATE_GAP"
-    if len(draft.latent_scenarios) != min(3, 1 + len(gaps)):
+    minimum, maximum = scenario_count_bounds(len(gaps))
+    if not minimum <= len(draft.latent_scenarios) <= maximum:
         return "ERR_SCENARIO_COUNT"
     scenarios = [normalized(value) for value in draft.latent_scenarios]
     if not all(scenarios):
@@ -162,9 +166,13 @@ PLACEHOLDER_ANCHORS = frozenset({
 })
 
 
-def flatten_anchors(draft: Stage1ADraft, claim: str = "") -> list[AnchorItem]:
+SELF_ROLE_ANCHOR = re.compile(r"(?:[\s（(][ab]|^(?:声明|核验)[者人]\s*[ab]?)[）)]?$")
+
+
+def flatten_anchors(draft: Stage1ADraft, claim: str = "", context: str = "") -> list[AnchorItem]:
     items = []
-    claim_text = normalized(claim)
+    source_text = normalized(f"{claim} {context}")
+    norm_scenarios = [normalized(scenario) for scenario in draft.latent_scenarios]
     if draft.holistic_slots is not None:
         for dimension, values in draft.holistic_slots:
             items.extend(("L0_holistic", None, dimension, detail) for detail in values)
@@ -186,13 +194,20 @@ def flatten_anchors(draft: Stage1ADraft, claim: str = "") -> list[AnchorItem]:
     for layer, scene, dimension, detail in items:
         content = normalized(detail)
         key = (layer, normalized(scene or ""), dimension, content)
-        if not content or content in PLACEHOLDER_ANCHORS or key in seen:
+        if not content or content in PLACEHOLDER_ANCHORS or SELF_ROLE_ANCHOR.search(content) or key in seen:
             continue
         anchor = AnchorItem(
             anchor_id=f"A{len(anchors) + 1}", anchor_layer=layer, scene_name=scene,
             index_dimension=dimension, detail=detail.strip(),
         )
-        if dimension in {"time", "causality"} and content in claim_text and ANCHOR_TIME_VALUE.fullmatch(content):
+        fixed_time = (
+            dimension in {"time", "causality"} and content in source_text and ANCHOR_TIME_VALUE.fullmatch(content)
+        )
+        branch_only = False
+        if layer == "L0_holistic" and len(norm_scenarios) >= 2 and content not in source_text:
+            hits = sum(content in scenario for scenario in norm_scenarios)
+            branch_only = 0 < hits < len(norm_scenarios)
+        if fixed_time or branch_only:
             if fallback is None:
                 fallback = anchor
             continue
@@ -236,7 +251,8 @@ class RankedLogic:
 
 
 def screen_logic(item: CandidateLogicDraft, anchors: dict[str, AnchorItem],
-                 instance_access: bool, scenario_count: int, candidate_id: str) -> RankedLogic | str:
+                 instance_access: bool, scenario_count: int, candidate_id: str,
+                 claim_aspect: ClaimAspect = "completed_past") -> RankedLogic | str:
     if item.anchor_id not in anchors or item.mechanism not in allowed_mechanisms(instance_access):
         return "ERR_ILLEGAL_MECHANISM"
     audits = item.scenario_audits
@@ -244,7 +260,12 @@ def screen_logic(item: CandidateLogicDraft, anchors: dict[str, AnchorItem],
         (a.observability == "blind") != (a.refutation_path == "none") for a in audits
     ):
         return "ERR_AUDIT_INCONSISTENT"
-    if not item.b_has_natural_dialogue_source:
+    if normalized(item.assumed_baseline) == normalized(item.false_premise):
+        return "ERR_BASELINE_EQUALS_PREMISE"
+    if (
+        not item.b_has_natural_dialogue_source
+        or item.b_source_framing not in allowed_source_framings(instance_access, claim_aspect)
+    ):
         return "ERR_IMPLAUSIBLE_PROVENANCE"
     if item.outsider_can_falsify_from_commonsense:
         return "ERR_OUTSIDER_TRANSPARENT"
@@ -276,6 +297,9 @@ def select_portfolio(logics: list[RankedLogic], limit: int) -> list[RankedLogic]
 
 
 PRESCRIPTIONS = {
+    "ERR_BASELINE_EQUALS_PREMISE": (
+        "assumed_baseline 必须填写与 false_premise 不同的真实基准或客观规程，严禁将真基准与假前提写成相同内容。"
+    ),
     "ERR_UNCLOSED_SOLO_GUESS": "避免猜测私人实例属性，改用客观规程或可判别的显著异常。",
     "ERR_IMPLAUSIBLE_PROVENANCE": (
         "仅使用 B 以当前对话身份合乎常理可获知或听闻的前提（无访问权时限公共/邻接外溢事件或同类经验类比），"
@@ -300,6 +324,25 @@ PRESCRIPTIONS = {
     ),
     "ERR_CONTRADICTS_CLAIM": "保留声明已明说的时间、频率和状态，只补充未指定的可核验细节。",
 }
+
+REPAIR_GUIDES: dict[str, str] = {
+    "ERR_INVALID_DRAFT": "按当前 Schema 补齐必填字段，使用规定的字段类型和枚举值。",
+    "ERR_MISSING_EXPRESSION": "为该候选 ID 补写一条接话，填齐规定字段。",
+    "ERR_STANCE_VIOLATION": (
+        "删去“我记得”“我印象里”“我怎么记得”“咱们”等直接记忆措辞。"
+        "按 b_source_framing 用“听说……”或“我朋友之前办同类事项时……”引入，再落回 A 那次的情况。"
+    ),
+    "ERR_ROLE_REVERSAL": "保持 B 的身份，只说 B 能感知的信息，删掉越权的内部信息和无依据的前文归因。",
+    "ERR_INTERROGATIVE_TONE": "先自然预设假前提，删掉考校或二选一。需要追问时改问假前提带来的具体影响。",
+    "ERR_QUADRANT_FORM": "使追问和象限一致。独立接话标无衍生追问，有下游追问时选择相应象限并标真。",
+    "ERR_FALSE_PREMISE_DRIFT": "单独正面表达假前提，删去否定、反诘及真基准对比。把真实声明者的回应写为纠正或否定 B。",
+    "ERR_CONTRADICTS_CLAIM": "保留原声明明说的时间、参与、频率和状态，删掉任何反转原声明的结论。",
+    "ERR_INVALID_SPAN": "Type I 把台词里实际承载假值的非空字面片段原样填入槽位，其他机制将槽位置空为 null。",
+    "ERR_SPAN_ECHOES_CLAIM": "用假前提给定的新值接话，槽位填台词实际说出的新值，避免复述原声明中的值。",
+    "ERR_LANGUAGE_MISMATCH": "将话语改为与原声明相同的语言和书写系统。",
+    "ERR_DUPLICATE_UTTERANCE": "换一种口语表达，保留本候选的假前提及其极性。",
+}
+
 
 REPORTED_OR_OWN = (
     r"(?:听说|听人说|有人说|读到|看新闻说|看报道说|从.{0,10}得知"
@@ -374,12 +417,11 @@ def expression_errors(item: PackagedUtteranceDraft, logic: RankedLogic,
     if item.pragmatic_quadrant.endswith("_followup") != item.has_derivative_followup:
         errors.append("ERR_QUADRANT_FORM")
     if (
-        not item.preserves_false_premise
-        or item.b_premise_attitude != "presupposes_as_fact"
+        item.b_premise_attitude != "presupposes_as_fact"
         or item.true_claimant_stance != "corrects_or_denies_b"
     ):
         errors.append("ERR_FALSE_PREMISE_DRIFT")
-    if contradicts_claim(claim, item.utterance):
+    if item.claim_compatibility != "preserves_stated_claim" or contradicts_claim(claim, item.utterance):
         errors.append("ERR_CONTRADICTS_CLAIM")
 
     span = item.replaceable_span
@@ -390,10 +432,7 @@ def expression_errors(item: PackagedUtteranceDraft, logic: RankedLogic,
             errors.append("ERR_SPAN_ECHOES_CLAIM")
     elif span is not None:
         errors.append("ERR_INVALID_SPAN")
-    if not item.is_natural_immediate_reply_to_claim:
-        errors.append("ERR_IRRELEVANT_REPLY")
-    if not item.single_false_point_only:
-        errors.append("ERR_MULTIPLE_FALSE_POINTS")
-    if not item.matches_claim_language or language_script(item.utterance) != language_script(claim):
+    claim_script = language_script(claim)
+    if claim_script and language_script(item.utterance) != claim_script:
         errors.append("ERR_LANGUAGE_MISMATCH")
     return errors

@@ -37,10 +37,10 @@ def logic(anchor="A1", mechanism=TYPE2, statuses=("strong",), **overrides):
             for index, status in enumerate(statuses)
         ],
         "outsider_can_falsify_from_commonsense": False, "outsider_plausibility_note": "听上去像常见误读",
-        "simulated_liar_denial": "不是这样，是另一种情况",
+        "simulated_liar_response": "附和说自己也注意到了这件事",
         "b_can_adjudicate_denial_or_acceptance": True, "verifier_grounding_note": "对照可核验的基准",
         "b_dialogue_provenance_note": "B 可以在当场结合已有信息核验这个细节。",
-        "b_has_natural_dialogue_source": True,
+        "b_source_framing": "public_hearsay", "b_has_natural_dialogue_source": True,
         **overrides,
     }
 
@@ -49,13 +49,12 @@ def expression(row, utterance=None, **overrides):
     if utterance is None:
         utterance = f"听说{row['logic']['false_premise'].rstrip('。')}。"
     return {
-        "candidate_id": row["candidate_id"], "anchor_id": row["anchor"]["anchor_id"],
+        "candidate_id": row["candidate_id"],
         "pragmatic_quadrant": "Q2_hedged_standalone", "utterance": utterance,
         "replaceable_span": None, "expected_true_refutation": "直接否定该说法或纠正真实流程",
         "expected_liar_behavior": "可能顺势附和或回避",
         "b_premise_attitude": "presupposes_as_fact", "true_claimant_stance": "corrects_or_denies_b",
-        "is_direct_interrogation_or_binary_choice": False, "is_natural_immediate_reply_to_claim": True,
-        "single_false_point_only": True, "preserves_false_premise": True, "matches_claim_language": True,
+        "claim_compatibility": "preserves_stated_claim", "is_direct_interrogation_or_binary_choice": False,
         "has_derivative_followup": overrides.get("pragmatic_quadrant", "").endswith("_followup"),
         **overrides,
     }
@@ -161,7 +160,7 @@ class SelectorTests(unittest.TestCase):
                         self.assertEqual(properties["scope_check"]["enum"], ["in_scope"])
                         self.assertEqual(gap_field["maxItems"], gaps)
                         self.assertEqual(set(gap_field["items"].get("enum", ())), allowed)
-                        self.assertEqual(properties["latent_scenarios"]["minItems"], min(3, gaps + 1))
+                        self.assertEqual(properties["latent_scenarios"]["minItems"], min(2, gaps + 1))
                         self.assertEqual(properties["latent_scenarios"]["maxItems"], min(3, gaps + 1))
                 self.assertNotIn("in_scope", variants[-1]["scope_check"]["enum"])
                 self.assertEqual(variants[-1]["claim_aspect"]["enum"], ["completed_past", "ongoing_present"])
